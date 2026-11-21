@@ -1,0 +1,34 @@
+[
+  {
+    "card_id": "immediate-transfer",
+    "title": "Get to a health facility with antivenom",
+    "chunk_id": "S03-013-01",
+    "text_sha256": "d5e7337ab6e98bf4cdc93c591e910b7ab7c2de2448fb5c9cd68b5202cd3d45be",
+    "review_status": "pending",
+    "order": 1
+  },
+  {
+    "card_id": "immobilise",
+    "title": "Keep the bitten limb still",
+    "chunk_id": "S03-013-02",
+    "text_sha256": "a320e727c5871209510fee7172ab73bcbcf24009d15481f9e8e3e7163c5637c1",
+    "review_status": "pending",
+    "order": 2
+  },
+  {
+    "card_id": "transport",
+    "title": "Arrange transport quickly",
+    "chunk_id": "S03-014-01",
+    "text_sha256": "49f11bf6dc8f35419439df03ba31fbe34d3359949d0bb82a4ec64be60f9d5d43",
+    "review_status": "pending",
+    "order": 3
+  },
+  {
+    "card_id": "do-not",
+    "title": "What not to do",
+    "chunk_id": "S03-015-01",
+    "text_sha256": "ed05ad2878a2ebd70fcd541ec32c89ee3c275a5a9c96ed8cbfd1148c787dc428",
+    "review_status": "pending",
+    "order": 4
+  }
+]

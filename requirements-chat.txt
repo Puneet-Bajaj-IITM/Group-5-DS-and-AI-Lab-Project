@@ -1,0 +1,5 @@
+# Runtime dependencies for python -m serpentguard.chat_api.
+numpy
+rank-bm25
+requests
+sentence-transformers

@@ -32,6 +32,38 @@ Building needs Android SDK platform 37 (`platforms;android-37.0`). `permission_h
 
 Testing Bluetooth alerts needs **two real Android phones**, because emulators can't advertise to each other. On a single phone, use **Alerts → Simulate an alert from another phone**.
 
+## Chat connection
+
+From the repository root, start the Python chat service in a separate PowerShell terminal.
+
+```powershell
+py -3.12 -m pip install -r requirements-chat.txt
+$env:PYTHONPATH = 'src'
+py -3.12 -m serpentguard.chat_api
+```
+
+The service loads the existing index under `data/rag/build/` and verifies its pinned source cards. If the index is missing, install the ingestion dependencies `beautifulsoup4` and `lxml`, then run `python scripts/build_rag_index.py --fetch`. PDF ingestion also requires Poppler's `pdftotext` on PATH. The initial embedding-model load may download model files.
+
+The generator defaults to Ollama at `http://localhost:11434/v1` with `gemma4:e2b` (Q4_K_M, about 3.5 GB), chosen over `qwen3.5:2b` and `lfm3:1.7b` on the RAG evals in `results/rag/`. Start Ollama and install that model with `ollama pull gemma4:e2b`, or configure `RAG_LLM_BASE_URL`, `RAG_LLM_MODEL`, and `RAG_LLM_API_KEY` in the backend terminal. The service loads the model at startup so the first question is not slow. Generation requests use a 30-second timeout. When generation fails, the pipeline returns cited source extracts. `GET http://127.0.0.1:8081/health` reports that the corpus and API are ready, independently of model availability.
+
+For a USB-connected Android phone or an emulator, forward the local API port, then launch the app.
+
+```powershell
+adb reverse tcp:8081 tcp:8081
+cd app
+flutter run
+```
+
+Alternatively, the Android emulator can connect directly to the host address.
+
+```powershell
+flutter run --dart-define=CHAT_API_URL=http://10.0.2.2:8081
+```
+
+The default API URL is `http://127.0.0.1:8081`. Debug Android builds already permit local HTTP. Release builds require an HTTPS origin supplied through `CHAT_API_URL`. The bundled Python server binds to loopback for local development. Place a hosted service behind HTTPS with access controls and request limits before exposing it publicly.
+
+Chat sends the current question, up to four recent conversation messages, and the optional identification result. History is saved on the device. Replies include source links, and recognized bite emergencies return pinned source cards without waiting for generation. Existing saved questions migrate automatically and can be sent with Retry.
+
 ## The model
 
 The path from photo to verdict is a Dart port of the model bundle's `reference_pipeline.py` (`lib/inference/`). The full write-up is [section 8 of the Milestone 4 report](../documentation/milestone%204/project-report.md#8-the-model-in-the-app).

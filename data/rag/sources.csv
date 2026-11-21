@@ -1,0 +1,42 @@
+source_id,name,organization,url,fmt,audience,authority,status,ingest,language,published,licence_status,note
+S02,National Action Plan for Prevention and Control of Snakebite Envenoming (NAPSE),NCDC / MoHFW,https://ncdc.mohfw.gov.in/uploads/pdf/NATIONAL-ACTION-PLAN-FOR-PREVENTION-AND-CONTROL-OF-SNAKEBITE-ENVENOMING-NAPSE.pdf,pdf,policy,national_official,current,yes,en,2024,unverified,Policy document; not a clinical protocol
+S03,Standard Treatment Guidelines for Clinical Management of Snake Bite,MoHFW / NHM,https://ncdc.mohfw.gov.in/uploads/pdf/Standard-Treatment-Guidelines-for-Management-of-Snake-Bite.pdf,pdf,clinician,national_official,current,yes,en,2017-08,excerpt_reproduction_statement,Clinician-only; supersedes the 2016 draft (S09)
+S04,Guidelines for Mitigating Human-Snake Conflict,NCDC / MoEFCC,https://ncdc.mohfw.gov.in/uploads/pdf/Guidelines_Human-Snake_LowRes.pdf,pdf,public,national_official,current,yes,en,,unverified,Parts are aimed at authorities not householders
+S05,Information on Medically Important Snakes in India,NCDC / MoHFW,https://ncdc.mohfw.gov.in/uploads/pdf/Final_Medically%20imp%20snakes_English.pdf,pdf,public,national_official,current,yes,en,,unverified,Photos are not decisive for triage
+S06,Guidelines for the Management of Snakebites 2nd ed,WHO SEARO,https://iris.who.int/bitstream/handle/10665/249547/9789290225300-eng.pdf,pdf,clinician,international_official,current,yes,en,2016-08-16,who_copyright,Regional guideline for trained health personnel; existing who-NNN-NN passage ids
+S07,WHO snakebite envenoming fact sheet,WHO,https://www.who.int/news-room/fact-sheets/detail/snakebite-envenoming,html,public,international_official,current,yes,en,2026-09-17,who_copyright,Global not India-specific
+S08,WHO Snakebite Envenoming in India,WHO India,https://www.who.int/india/health-topics/snakebite,html,public,international_official,current,yes,en,,who_copyright,Check figures and date
+S09,Standard Treatment Guidelines full background document (DRAFT),MoHFW / NHM,https://nhm.gov.in/images/pdf/guidelines/nrhm-guidelines/stg/Snakebite_Full.pdf,pdf,clinician,national_official,draft,yes,en,2016-01,unverified,Explicit draft; kept to test the status filter and conflict handling; never retrieved by default
+S36,WHO snakebite treatment page,WHO,https://www.who.int/teams/control-of-neglected-tropical-diseases/snakebite-envenoming/treatment,html,public,international_official,current,yes,en,,who_copyright,Not a patient-level prescription
+S11,Indian Snakebite Initiative - Indian Snakes,Indian Snakebite Initiative,https://www.indiansnakes.org/snakesbiology,html,public,community,current,yes,en,,unverified,Community resource; medical claims need clinical verification
+S12,Indian Snakebite Initiative rat snake profile,Indian Snakebite Initiative,https://www.indiansnakes.org/snakedetails/rat%20snake,html,public,community,current,yes,en,,unverified,Species profile
+S23,Wild Life (Protection) Act 1972 consolidated,Government of India / India Code,https://www.indiacode.nic.in/bitstream/123456789/1726/1/a1972-53.pdf,pdf,legal,national_official,current,yes,en,1972 (amended 2022),unverified,Legal text; reproduction terms unverified
+S14,Reptile Database,The Reptile Database,https://reptile-database.reptarium.cz/,api,taxonomy,taxonomic_authority,current,structured,en,live,unverified,Per-species taxonomy distribution and synonyms; polite rate limit
+S16,GBIF species match and occurrence counts,GBIF,https://api.gbif.org/v1/,api,taxonomy,aggregator_open,current,structured,en,live,per_dataset_CC,Accepted-name and India occurrence counts only
+S01,NCDC snakebite programme hub,NCDC / MoHFW,https://ncdc.mohfw.gov.in/includes/About/CentresAndDivision/NPPCSE.php,html,public,national_official,current,no,en,,unverified,Index page only; crawl seed
+S10,NHM Hindi snakebite poster,NHM / MoHFW,https://nhm.gov.in/New_Updates_2018/Ayushman_Pakhwada/K/Snake_bite.pdf,pdf,public,national_official,current,no,hi,,unverified,Excluded: English-only index in v1
+S13,SERPENT rescue platform,Indian Snakebite Initiative,https://www.bees.indiansnakes.org/,html,service,community,current,no,en,,unverified,Excluded: live service availability cannot be asserted
+S15,Reptile Database portal,The Reptile Database,https://www.reptile-database.org/,html,taxonomy,taxonomic_authority,current,no,en,,unverified,Same source as S14
+S17,GBIF data publishing policy,GBIF,https://www.gbif.org/publishing-data,html,reference,aggregator_open,current,no,en,,unverified,Licensing reference only
+S18,iNaturalist API,iNaturalist,https://www.inaturalist.org/api,api,observation,community,current,no,en,,per_record,Excluded: crowdsourced IDs and per-photo licences
+S19,iNaturalist terms,iNaturalist,https://www.inaturalist.org/pages/terms,html,reference,community,current,no,en,,unverified,Licensing reference only
+S20,Uraga Atlas,Uraga Atlas,https://uraga.in/,html,observation,aggregator,current,no,en,,unverified,Excluded: aggregator of GBIF/iNat/IUCN; JS-only
+S21,Northeast India snake checklist,Journal of Threatened Taxa,https://www.threatenedtaxa.org/index.php/JoTT/article/view/8741,html,taxonomy,journal,current,no,en,2024,unverified,Regional only; later phase
+S22,Fauna of India snakes volume,Zoological Survey of India,https://faunaofindia.nic.in/PDFVolumes/fi/037/index.pdf,pdf,taxonomy,national_official,current,no,en,,unverified,Excluded: gateway error and historic taxonomy
+S24,ITIS search API,ITIS,https://itis.gov/ws_searchApiDescription.html,api,taxonomy,aggregator_open,current,no,en,,unverified,Indian coverage incomplete
+S25,ITIS downloads,ITIS,https://www.itis.gov/downloads/index.html,html,taxonomy,aggregator_open,current,no,en,,unverified,Indian coverage incomplete
+S26,Animal Diversity Web Indian cobra,University of Michigan,https://animaldiversity.org/accounts/Naja_naja/,html,public,academic,current,no,en,2001,unverified,Excluded: outdated single species
+S27,SnakeList India,SnakeList,https://snakelist.com/species/country/india,html,public,aggregator,current,no,en,,unverified,Excluded: aggregator with disputed risk labels
+S28,Snake Finder India,Snake Finder,https://snakefinder.com/country/india,html,public,aggregator,current,no,en,,unverified,Excluded: aggregator with simplistic risk labels
+S29,Serpents of the World India,Serpents of the World,https://serpentsoftheworld.online/countries/india,html,public,aggregator,current,no,en,,unverified,Excluded: unverified provenance
+S30,Wildlife of Everywhere snakes of India,Wildlife of Everywhere,https://india.wildlifeofeverywhere.com/snakes-of-india,html,public,aggregator,current,no,en,,unverified,Excluded: third-party aggregator
+S31,Indian Snakes Dataset v1.0,Zenodo,https://zenodo.org/records/4266398,html,images,academic,current,no,en,2020,unverified,Excluded: image dataset
+S32,Ophiophagus kaalinga taxon record,Plazi / Zenodo,https://zenodo.org/records/13988003,html,taxonomy,journal,current,no,en,2024,unverified,Reference for name review only
+S33,Telangana herpetofauna checklist,Zenodo,https://zenodo.org/records/21839445,html,taxonomy,academic,current,no,en,2026,unverified,Excluded: local checklist
+S34,King cobra nests dataset,Zenodo,https://zenodo.org/records/7309423,html,ecology,academic,current,no,en,2022,unverified,Excluded: off-scope research data
+S35,WHO guidelines 2005 first edition,WHO SEARO,https://www.who.int/publications/i/item/B0241,html,clinician,international_official,superseded,no,en,2005,who_copyright,Superseded by S06; conflict audit only
+S37,WHO snakebite overview,WHO,https://www.who.int/health-topics/snakebite/snakebite,html,public,international_official,current,no,en,,who_copyright,Duplicates specific WHO documents
+S38,GBIF multimedia guidance,GBIF,https://techdocs.gbif.org/en/data-publishing/multimedia-publishing,html,reference,aggregator_open,current,no,en,,unverified,Licensing reference only
+S39,iNaturalist licence help,iNaturalist,https://help.inaturalist.org/en/support/solutions/articles/151000173511-how-do-licenses-work-on-inaturalist-should-i-change-my-licenses-,html,reference,community,current,no,en,,unverified,Licensing reference only
+S40,Biodiversity of India Brahma wiki,Biodiversity of India,https://www.biodiversityofindia.org/index.php?title=Introduction_to_the_Brahma_Database,html,public,community,current,no,en,,unverified,Excluded: crowdsourced wiki
+S41,IUCN Red List data-use guidance,IUCN,https://portals.iucn.org/library/sites/library/files/documents/Rep-2009-007.pdf,pdf,reference,international_official,current,no,en,2009,iucn_restricted,Excluded: IUCN data may not be redistributed

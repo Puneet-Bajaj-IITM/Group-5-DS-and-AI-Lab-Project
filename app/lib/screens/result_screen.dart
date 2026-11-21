@@ -11,6 +11,7 @@ import '../services/classifier.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'first_aid_screen.dart';
+import 'chat_screen.dart';
 
 class ResultScreen extends StatefulWidget {
   const ResultScreen({super.key, required this.identification, this.photoPath});
@@ -110,6 +111,19 @@ class _ResultScreenState extends State<ResultScreen> {
             const SizedBox(height: 14),
             if (_id.isDemo) ...[const DemoBadge(), const SizedBox(height: 12)],
             VerdictBanner(verdict: _id.verdict, reason: _id.reason),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ChatScreen(identification: _id),
+                  ),
+                ),
+                icon: const Icon(Icons.chat_bubble_outline_rounded),
+                label: const Text('Ask about this snake'),
+              ),
+            ),
             const SizedBox(height: 16),
             if (_id.verdict.escalate) ...[
               EmergencyButton(

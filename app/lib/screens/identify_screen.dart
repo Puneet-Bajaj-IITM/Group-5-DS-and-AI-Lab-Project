@@ -15,6 +15,7 @@ import 'result_screen.dart';
 import 'video_check_screen.dart';
 import 'live_review_screen.dart';
 import 'community_screen.dart';
+import 'chat_screen.dart';
 
 class IdentifyScreen extends StatefulWidget {
   const IdentifyScreen({super.key});
@@ -129,6 +130,16 @@ class _IdentifyScreenState extends State<IdentifyScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        actions: [
+          TextButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ChatScreen()),
+            ),
+            icon: const Icon(Icons.chat_bubble_outline_rounded),
+            label: const Text('Chat'),
+          ),
+          const SizedBox(width: 8),
+        ],
         title: Row(
           children: [
             Image.asset(

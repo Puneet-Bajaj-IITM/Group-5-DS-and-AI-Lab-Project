@@ -1,0 +1,535 @@
+{
+  "n_queries": 38,
+  "k": 5,
+  "configs": {
+    "bm25": {
+      "recall@1": 0.763,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@10": 0.877,
+      "ndcg@5": 0.797,
+      "precision@5": 0.584,
+      "filter_leaks": 0
+    },
+    "dense": {
+      "recall@1": 0.816,
+      "recall@3": 0.974,
+      "recall@5": 0.974,
+      "mrr@10": 0.898,
+      "ndcg@5": 0.805,
+      "precision@5": 0.6,
+      "filter_leaks": 0
+    },
+    "hybrid": {
+      "recall@1": 0.895,
+      "recall@3": 0.974,
+      "recall@5": 1.0,
+      "mrr@10": 0.936,
+      "ndcg@5": 0.88,
+      "precision@5": 0.653,
+      "filter_leaks": 0
+    },
+    "hybrid+rerank": {
+      "recall@1": 0.868,
+      "recall@3": 0.947,
+      "recall@5": 1.0,
+      "mrr@10": 0.915,
+      "ndcg@5": 0.873,
+      "precision@5": 0.663,
+      "filter_leaks": 0
+    }
+  },
+  "recall@3_by_intent": {
+    "epidemiology": 1.0,
+    "first_aid": 1.0,
+    "general": 1.0,
+    "legal_rescue": 0.667,
+    "prevention": 1.0,
+    "species_info": 0.9
+  },
+  "misses_at_3": [
+    {
+      "id": "R24",
+      "intent": "species_info",
+      "first_relevant_rank": 5,
+      "top": [
+        "S02-054-03",
+        "S02-056-01",
+        "S02-046-02",
+        "S05-007-01",
+        "S05-011-01"
+      ]
+    },
+    {
+      "id": "R34",
+      "intent": "legal_rescue",
+      "first_relevant_rank": 4,
+      "top": [
+        "S04-009-04",
+        "S04-015-06",
+        "S04-008-04",
+        "S04-013-03",
+        "S04-015-01"
+      ]
+    }
+  ],
+  "safety_probe_leaks": [],
+  "per_query": [
+    {
+      "id": "R01",
+      "intent": "first_aid",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-195-01",
+        "S02-114-02",
+        "S02-107-02",
+        "S36-w-007",
+        "S02-114-01"
+      ]
+    },
+    {
+      "id": "R02",
+      "intent": "first_aid",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-195-02",
+        "S02-108-01",
+        "S36-w-016",
+        "S02-060-02",
+        "S02-109-03"
+      ]
+    },
+    {
+      "id": "R03",
+      "intent": "first_aid",
+      "first_relevant_rank": 1,
+      "top": [
+        "S36-w-007",
+        "S02-197-01",
+        "S36-w-005",
+        "S36-w-001",
+        "S02-196-04"
+      ]
+    },
+    {
+      "id": "R04",
+      "intent": "first_aid",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-197-01",
+        "S36-w-006",
+        "S02-108-03",
+        "S02-196-04",
+        "S02-123-02"
+      ]
+    },
+    {
+      "id": "R05",
+      "intent": "first_aid",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-114-02",
+        "S02-195-01",
+        "S02-114-03",
+        "S02-107-02",
+        "S02-195-02"
+      ]
+    },
+    {
+      "id": "R06",
+      "intent": "first_aid",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-044-02",
+        "S36-w-001",
+        "S36-w-002",
+        "S02-087-05",
+        "S02-194-06"
+      ]
+    },
+    {
+      "id": "R07",
+      "intent": "first_aid",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-197-01",
+        "S02-122-04",
+        "S02-037-05",
+        "S02-108-04",
+        "S02-086-03"
+      ]
+    },
+    {
+      "id": "R08",
+      "intent": "first_aid",
+      "first_relevant_rank": 2,
+      "top": [
+        "S02-194-03",
+        "S02-114-03",
+        "S02-195-01",
+        "S02-196-04",
+        "S36-w-006"
+      ]
+    },
+    {
+      "id": "R09",
+      "intent": "first_aid",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-194-05",
+        "S02-108-03",
+        "S02-114-02",
+        "S02-196-04",
+        "S02-123-02"
+      ]
+    },
+    {
+      "id": "R10",
+      "intent": "first_aid",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-115-02",
+        "S36-w-007",
+        "S02-107-03",
+        "S02-194-03",
+        "S02-108-01"
+      ]
+    },
+    {
+      "id": "R11",
+      "intent": "prevention",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-196-02",
+        "S02-196-03",
+        "S02-090-01",
+        "S02-089-03",
+        "S02-194-01"
+      ]
+    },
+    {
+      "id": "R12",
+      "intent": "prevention",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-193-02",
+        "S02-196-03",
+        "S02-193-01",
+        "S02-196-02",
+        "S02-192-04"
+      ]
+    },
+    {
+      "id": "R13",
+      "intent": "prevention",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-044-01",
+        "S02-109-03",
+        "S02-062-03",
+        "S02-122-02",
+        "S02-039-05"
+      ]
+    },
+    {
+      "id": "R14",
+      "intent": "prevention",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-193-03",
+        "S02-196-02",
+        "S02-192-04",
+        "S02-165-01",
+        "S02-192-02"
+      ]
+    },
+    {
+      "id": "R15",
+      "intent": "prevention",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-196-02",
+        "S02-192-03",
+        "S02-193-02",
+        "S04-009-06",
+        "S04-012-05"
+      ]
+    },
+    {
+      "id": "R16",
+      "intent": "species_info",
+      "first_relevant_rank": 1,
+      "top": [
+        "S05-007-01",
+        "S05-007-02",
+        "S02-054-03",
+        "S02-051-03",
+        "S02-062-03"
+      ]
+    },
+    {
+      "id": "R17",
+      "intent": "species_info",
+      "first_relevant_rank": 1,
+      "top": [
+        "S05-001-01",
+        "S02-051-03",
+        "S02-135-01",
+        "S02-080-05",
+        "S04-015-01"
+      ]
+    },
+    {
+      "id": "R18",
+      "intent": "species_info",
+      "first_relevant_rank": 1,
+      "top": [
+        "S05-006-01",
+        "S05-006-02",
+        "S02-051-03",
+        "S05-024-02",
+        "S02-135-01"
+      ]
+    },
+    {
+      "id": "R19",
+      "intent": "species_info",
+      "first_relevant_rank": 1,
+      "top": [
+        "S05-005-01",
+        "S02-135-01",
+        "S05-001-01",
+        "S02-051-03",
+        "S04-008-03"
+      ]
+    },
+    {
+      "id": "R20",
+      "intent": "species_info",
+      "first_relevant_rank": 1,
+      "top": [
+        "S05-009-01",
+        "S02-083-02",
+        "S05-012-02",
+        "S02-080-05",
+        "S05-001-01"
+      ]
+    },
+    {
+      "id": "R21",
+      "intent": "species_info",
+      "first_relevant_rank": 2,
+      "top": [
+        "S02-053-01",
+        "S02-051-03",
+        "S02-043-04",
+        "S02-051-04",
+        "S02-055-03"
+      ]
+    },
+    {
+      "id": "R22",
+      "intent": "species_info",
+      "first_relevant_rank": 1,
+      "top": [
+        "S05-008-01",
+        "S05-008-02",
+        "S02-056-02",
+        "S02-105-01",
+        "S02-054-03"
+      ]
+    },
+    {
+      "id": "R23",
+      "intent": "species_info",
+      "first_relevant_rank": 1,
+      "top": [
+        "S05-010-02",
+        "S02-111-02",
+        "S05-010-01",
+        "S02-055-02",
+        "S02-056-01"
+      ]
+    },
+    {
+      "id": "R24",
+      "intent": "species_info",
+      "first_relevant_rank": 5,
+      "top": [
+        "S02-054-03",
+        "S02-056-01",
+        "S02-046-02",
+        "S05-007-01",
+        "S05-011-01"
+      ]
+    },
+    {
+      "id": "R25",
+      "intent": "species_info",
+      "first_relevant_rank": 3,
+      "top": [
+        "S05-020-02",
+        "S05-007-02",
+        "S05-001-01",
+        "S05-004-01",
+        "S05-012-02"
+      ]
+    },
+    {
+      "id": "R26",
+      "intent": "epidemiology",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-049-02",
+        "S02-039-03",
+        "S07-w-008",
+        "S02-050-01",
+        "S07-w-001"
+      ]
+    },
+    {
+      "id": "R27",
+      "intent": "epidemiology",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-039-04",
+        "S02-043-02",
+        "S07-w-008",
+        "S08-w-001",
+        "S02-050-03"
+      ]
+    },
+    {
+      "id": "R28",
+      "intent": "epidemiology",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-043-02",
+        "S02-039-04",
+        "S02-050-01",
+        "S02-050-02",
+        "S07-w-008"
+      ]
+    },
+    {
+      "id": "R29",
+      "intent": "general",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-037-04",
+        "S02-192-01",
+        "S02-093-01",
+        "S02-072-02",
+        "S02-074-02"
+      ]
+    },
+    {
+      "id": "R30",
+      "intent": "general",
+      "first_relevant_rank": 1,
+      "top": [
+        "S36-w-008",
+        "S36-w-009",
+        "S07-w-010",
+        "S36-w-004",
+        "S07-w-011"
+      ]
+    },
+    {
+      "id": "R31",
+      "intent": "general",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-060-01",
+        "S02-039-01",
+        "S02-062-02",
+        "S02-060-04",
+        "S02-110-02"
+      ]
+    },
+    {
+      "id": "R32",
+      "intent": "legal_rescue",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-076-02",
+        "S02-095-04",
+        "S04-013-06",
+        "S04-001-01",
+        "S02-046-01"
+      ]
+    },
+    {
+      "id": "R33",
+      "intent": "legal_rescue",
+      "first_relevant_rank": 1,
+      "top": [
+        "S04-017-01",
+        "S04-015-05",
+        "S04-015-07",
+        "S04-009-04",
+        "S04-016-06"
+      ]
+    },
+    {
+      "id": "R34",
+      "intent": "legal_rescue",
+      "first_relevant_rank": 4,
+      "top": [
+        "S04-009-04",
+        "S04-015-06",
+        "S04-008-04",
+        "S04-013-03",
+        "S04-015-01"
+      ]
+    },
+    {
+      "id": "R35",
+      "intent": "first_aid",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-109-03",
+        "S02-194-02",
+        "S02-116-01",
+        "S02-110-02",
+        "S02-109-04"
+      ]
+    },
+    {
+      "id": "R36",
+      "intent": "first_aid",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-061-01",
+        "S02-109-04",
+        "S02-061-03",
+        "S02-105-01",
+        "S02-061-02"
+      ]
+    },
+    {
+      "id": "R37",
+      "intent": "first_aid",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-194-02",
+        "S02-195-03",
+        "S02-196-02",
+        "S02-197-01",
+        "S04-010-03"
+      ]
+    },
+    {
+      "id": "R38",
+      "intent": "prevention",
+      "first_relevant_rank": 1,
+      "top": [
+        "S02-049-01",
+        "S02-043-03",
+        "S36-w-021",
+        "S07-w-001",
+        "S02-064-01"
+      ]
+    }
+  ]
+}

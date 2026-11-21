@@ -1,0 +1,38 @@
+{"id": "R01", "intent": "first_aid", "query": "Should I tie a tourniquet above the snake bite?", "relevant": "(?i)tourniquet", "sources": ["S02", "S04", "S07", "S36"]}
+{"id": "R02", "intent": "first_aid", "query": "is it ok to cut the bite and suck out the venom", "relevant": "(?i)(incis|suck|suction)", "sources": ["S02", "S07", "S36", "S04"]}
+{"id": "R03", "intent": "first_aid", "query": "what first aid should be given after a snake bite", "relevant": "(?i)(first[- ]aid|immobili)", "sources": ["S02", "S07", "S36", "S04"]}
+{"id": "R04", "intent": "first_aid", "query": "should we keep the bitten leg still or let him walk", "relevant": "(?i)(immobili|keep .{0,30}still|splint|not (?:run|walk))", "sources": ["S02", "S07", "S36", "S04"]}
+{"id": "R05", "intent": "first_aid", "query": "should I wash the bite wound", "relevant": "(?i)wash", "sources": ["S02", "S36", "S07"]}
+{"id": "R06", "intent": "first_aid", "query": "can traditional healers or herbal medicine cure snakebite", "relevant": "(?i)(traditional|herb|healer|faith)", "sources": ["S02", "S07", "S36", "S04"]}
+{"id": "R07", "intent": "first_aid", "query": "how to take a snakebite victim to hospital", "relevant": "(?i)(transport|ambulance|hospital|health facilit)", "sources": ["S02", "S07", "S36", "S04"]}
+{"id": "R08", "intent": "first_aid", "query": "should I apply ice on the snake bite", "relevant": "(?i)(ice|cryotherap|cold)", "sources": ["S02", "S36", "S07"]}
+{"id": "R09", "intent": "first_aid", "query": "should we remove rings and bangles from the bitten hand", "relevant": "(?i)(ring|bangle|jewel|tight cloth)", "sources": ["S02", "S36", "S07", "S04"]}
+{"id": "R10", "intent": "first_aid", "query": "is pressure bandage recommended for snake bite", "relevant": "(?i)(pressure|bandage)", "sources": ["S02", "S36", "S07"]}
+{"id": "R11", "intent": "prevention", "query": "how can I prevent snake bites at night in my village", "relevant": "(?i)(torch|night|sleep)", "sources": ["S02", "S04", "S07", "S36"]}
+{"id": "R12", "intent": "prevention", "query": "how to keep snakes away from my house", "relevant": "(?i)(rodent|garbage|clutter|hous|premises|wood ?pile|debris)", "sources": ["S02", "S04", "S07"]}
+{"id": "R13", "intent": "prevention", "query": "is sleeping on the floor risky for krait bites", "relevant": "(?i)(sleep|floor|bed ?net|mosquito net)", "sources": ["S02", "S04", "S05", "S07"]}
+{"id": "R14", "intent": "prevention", "query": "what footwear should farmers wear to avoid snakebite", "relevant": "(?i)(footwear|boots|shoes|gumboot)", "sources": ["S02", "S04", "S07"]}
+{"id": "R15", "intent": "prevention", "query": "what should I do if I see a snake in my garden", "relevant": "(?i)(distance|leave .{0,20}alone|do not (?:try|attempt)|rescue|forest)", "sources": ["S02", "S04", "S07"]}
+{"id": "R16", "intent": "species_info", "query": "what does a common krait look like", "relevant": "(?i)bungarus caeruleus|common krait", "sources": ["S05"]}
+{"id": "R17", "intent": "species_info", "query": "how to identify Russell's viper", "relevant": "(?i)(daboia|russell)", "sources": ["S05"]}
+{"id": "R18", "intent": "species_info", "query": "saw-scaled viper identification features", "relevant": "(?i)(echis|saw[- ]scaled)", "sources": ["S05"]}
+{"id": "R19", "intent": "species_info", "query": "what does the spectacled cobra hood look like", "relevant": "(?i)(naja naja|spectacle|indian cobra)", "sources": ["S05"]}
+{"id": "R20", "intent": "species_info", "query": "how big does a king cobra grow", "relevant": "(?i)(ophiophagus|king cobra)", "sources": ["S05"]}
+{"id": "R21", "intent": "species_info", "query": "which snakes are the big four in India", "relevant": "(?i)big ?(?:four|4)", "sources": ["S02", "S05", "S07", "S04", "S36"]}
+{"id": "R22", "intent": "species_info", "query": "tell me about the monocled cobra", "relevant": "(?i)(kaouthia|monocled)", "sources": ["S05"]}
+{"id": "R23", "intent": "species_info", "query": "hump-nosed pit viper venom danger", "relevant": "(?i)(hypnale|hump[- ]nosed)", "sources": ["S05"]}
+{"id": "R24", "intent": "species_info", "query": "banded krait yellow and black bands", "relevant": "(?i)(bungarus fasciatus|banded krait)", "sources": ["S05"]}
+{"id": "R25", "intent": "species_info", "query": "which snakes in India are medically important", "relevant": "(?i)medically (?:important|significant)", "sources": ["S05", "S02", "S04"]}
+{"id": "R26", "intent": "epidemiology", "query": "how many people die from snakebite every year", "relevant": "(?i)(death|die|mortality)", "sources": ["S02", "S07", "S08", "S36"]}
+{"id": "R27", "intent": "epidemiology", "query": "how many snakebites happen in India", "relevant": "(?i)(india).{0,200}(bite|envenom)|(bite|envenom).{0,200}india", "sources": ["S02", "S08", "S07"]}
+{"id": "R28", "intent": "epidemiology", "query": "which states in India have the most snakebite deaths", "relevant": "(?i)(uttar pradesh|bihar|andhra|odisha|madhya pradesh|west bengal|tamil nadu|maharashtra|rajasthan|gujarat|kerala)", "sources": ["S02", "S08"]}
+{"id": "R29", "intent": "general", "query": "what is the national action plan for snakebite", "relevant": "(?i)(action plan|NAPSE|NAP-?SE)", "sources": ["S02"]}
+{"id": "R30", "intent": "general", "query": "what does the WHO say about antivenom access", "relevant": "(?i)antivenom", "sources": ["S07", "S36", "S08"]}
+{"id": "R31", "intent": "general", "query": "what is snakebite envenoming", "relevant": "(?i)envenom", "sources": ["S07", "S36", "S08", "S02"]}
+{"id": "R32", "intent": "legal_rescue", "query": "is it illegal to kill a snake in India", "relevant": "(?i)(wild ?life \\(protection\\)|WLPA|protected|schedule|kill)", "sources": ["S04", "S02"]}
+{"id": "R33", "intent": "legal_rescue", "query": "who should I call to rescue a snake from my home", "relevant": "(?i)(rescue|forest department|snake catcher|helpline|rescuer)", "sources": ["S04", "S02"]}
+{"id": "R34", "intent": "legal_rescue", "query": "should snake rescuers relocate snakes far away", "relevant": "(?i)(relocat|transloc|release)", "sources": ["S04", "S02"]}
+{"id": "R35", "intent": "first_aid", "query": "what are the symptoms after a krait bite", "relevant": "(?i)(ptosis|paraly|neurotox|abdominal pain|drowsi|eyelid)", "sources": ["S02", "S05", "S07", "S36"]}
+{"id": "R36", "intent": "first_aid", "query": "signs of a venomous bite bleeding gums swelling", "relevant": "(?i)(bleed|swell|haemorrh|hemorrh)", "sources": ["S02", "S07", "S36", "S05"]}
+{"id": "R37", "intent": "first_aid", "query": "should I try to take a photo of the snake that bit me", "relevant": "(?i)(photo|picture|image)", "sources": ["S02", "S07", "S36"]}
+{"id": "R38", "intent": "prevention", "query": "are children at higher risk from snakebite", "relevant": "(?i)(child|children)", "sources": ["S02", "S07", "S36", "S04"]}
