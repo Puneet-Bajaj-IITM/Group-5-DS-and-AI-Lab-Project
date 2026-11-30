@@ -32,9 +32,9 @@ For each photo it:
 - **This is not medical advice and cannot replace medical care.** If anyone is bitten, call **108** (ambulance,
   India) and go to the nearest hospital with antivenom. Do not wait for an app, and do not try to catch or kill
   the snake.
-- **It can be wrong.** On our validation photos (17,151 photos it was not trained on) it called 97.6% of
-  WHO-listed snakes "Dangerous". It leans towards caution on purpose: it also called 1 in 4 harmless snakes
-  (not WHO-listed, not vipers or cobra relatives) "Dangerous", and answered "Unknown" for about 1 in 5 photos.
+- **It can be wrong.** On our validation photos (17,151 photos it was not trained on) it called 98.8% of
+  WHO-listed snakes "Dangerous". It leans towards caution on purpose: it also called about 1 in 3 harmless snakes
+  (not WHO-listed, not vipers or cobra relatives) "Dangerous", and answered "Unknown" for about 1 in 6 photos.
 - **Accuracy drops** on blurry, dark or very small snakes, on partly hidden snakes, and between close relatives
   that look alike.
 - **Species it does not know** (outside its 184 species, or from outside India) may be named as the nearest
