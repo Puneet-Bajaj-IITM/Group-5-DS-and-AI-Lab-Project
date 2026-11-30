@@ -1,0 +1,14 @@
+{
+ "clips": {
+  "snake": 404,
+  "no_snake": 603
+ },
+ "rule_off": {
+  "off no_snake_started@0.1": 134,
+  "off no_snake_started@0.25": 118,
+  "off no_snake_started@0.4": 110,
+  "off no_snake_started@0.8": 91
+ },
+ "chosen": null,
+ "selection": "before any result was read: among settings that start a sighting on at least 99% of the dev snake\nclips that start one with the rule off, at every latency, and whose median start is at most 1 s later than with\nthe rule off, pick the one that starts on the fewest dev no-snake clips; ties go to the lower mean_cut, then the\nshorter window."
+}
