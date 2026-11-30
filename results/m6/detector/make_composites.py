@@ -53,6 +53,7 @@ PLACE_TRIES, COMPOSITE_TRIES = 30, 10
 JPEG_QUALITY = 95
 FOLDER = "composites"
 WORKERS = os.cpu_count() or 2
+SHEET_TILE, SHEET_ROW, BOX_BGR = 320, 4, (0, 0, 255)  # label_sheet: tile width, tiles per row, box colour
 
 
 def held_observers(metadata, calibration):
@@ -219,6 +220,28 @@ def snake_sources(composites, pool):
     used = set(composites["pasted"].explode().dropna())
     used |= set(composites.loc[composites["base_is_snake"], "base"])
     return pool[pool["path"].isin(used)]
+
+
+def drawn(image_file, label_file):
+    """A photo of a YOLO set with the boxes of its label file drawn on it (BGR)."""
+    image = cv2.imread(str(image_file))
+    h, w = image.shape[:2]
+    for line in Path(label_file).read_text().splitlines():
+        _, cx, cy, bw, bh = map(float, line.split())
+        cv2.rectangle(image, (round((cx - bw / 2) * w), round((cy - bh / 2) * h)),
+                      (round((cx + bw / 2) * w), round((cy + bh / 2) * h)), BOX_BGR, 2)
+    return image
+
+
+def label_sheet(images, labels, stems, target):
+    """The photos named by stems, boxes drawn from their label files, tiled SHEET_ROW to a row into target."""
+    tiles = [drawn(Path(images, f"{s}.jpg"), Path(labels, f"{s}.txt")) for s in stems]
+    tiles = [cv2.resize(t, (SHEET_TILE, SHEET_TILE * t.shape[0] // t.shape[1])) for t in tiles]
+    height = max(t.shape[0] for t in tiles)
+    tiles = [cv2.copyMakeBorder(t, 0, height - t.shape[0], 0, 0, cv2.BORDER_CONSTANT) for t in tiles]
+    tiles += [np.zeros_like(tiles[0])] * (-len(tiles) % SHEET_ROW)
+    rows = [np.concatenate(tiles[k:k + SHEET_ROW], axis=1) for k in range(0, len(tiles), SHEET_ROW)]
+    cv2.imwrite(str(target), np.concatenate(rows, axis=0))
 
 
 def main(args):
