@@ -3,6 +3,7 @@ title: SerpentGuard
 colorFrom: green
 colorTo: yellow
 sdk: gradio
+sdk_version: 6.32.0
 app_file: app.py
 pinned: false
 short_description: Is this snake dangerous? Photo check for Indian snakes.
@@ -40,7 +41,7 @@ Not in git. The app checks every file at start-up and refuses to run on a wrong 
 
 ```bash
 python deploy/space/fetch_models.py --work <folder holding m5-results>   # or --url <folder URL>
-pip install gradio -r deploy/space/requirements.txt
+pip install gradio==6.32.0 -r deploy/space/requirements.txt
 python deploy/space/app.py                                               # http://127.0.0.1:7860
 python -m pytest tests/test_space.py                                     # the checks, without the UI
 ```
@@ -50,7 +51,7 @@ python -m pytest tests/test_space.py                                     # the c
 1. Create a Gradio Space (CPU basic) under the team's Hugging Face account.
 2. Clone it, copy the contents of `deploy/space/` into it, and add the four ONNX files to its `models/` folder
    (Hugging Face stores large files itself; the files stay out of GitHub only).
-3. Push. When the build log shows the Gradio version, add `sdk_version: <that version>` to the front matter above.
+3. Push. The front matter pins Gradio 6.32.0, the version the app was run and tested with locally.
 4. Open the Space, try every preset and one upload, and check the verdicts against `tests/test_space.py`.
 
 To keep the models in a separate Hugging Face model repo instead, upload the four files there and set the Space

@@ -66,8 +66,9 @@ def present(result):
 def build(model):
     import gradio as gr
 
-    def check(path):
-        return present(model.analyse(path))
+    def check(upload):
+        # Gradio's own image decoding is skipped (preprocess=False) so a non-image reaches the engine's friendly error
+        return present(model.analyse(upload.get("path") if isinstance(upload, dict) else upload))
 
     with gr.Blocks(title=TITLE, delete_cache=(CACHE_SECONDS, CACHE_SECONDS)) as demo:
         gr.Markdown(f"# {TITLE}\n{TAGLINE}")
@@ -86,9 +87,10 @@ def build(model):
                         shown = gr.Image(label="What the model looked at (red box: the snake)", interactive=False)
                 gr.Examples(examples=[[str(EXAMPLES_DIR / e["file"])] for e in EXAMPLES], inputs=photo,
                             outputs=[verdict, top3, shown], fn=check, run_on_click=True, cache_examples=False,
+                            preprocess=False,
                             example_labels=[e["title"] for e in EXAMPLES], label="Preset examples")
                 gr.Markdown(CREDITS_NOTE)
-        button.click(check, inputs=photo, outputs=[verdict, top3, shown])
+        button.click(check, inputs=photo, outputs=[verdict, top3, shown], preprocess=False)
     return demo.queue(default_concurrency_limit=CONCURRENCY)
 
 
