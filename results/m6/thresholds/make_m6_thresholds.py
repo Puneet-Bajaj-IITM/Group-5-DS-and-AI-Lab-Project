@@ -1,4 +1,5 @@
-"""The M6 decision thresholds: the snake-check refit (../safety) with the unknown cut Puneet chose on 1 Dec 2026.
+"""The M6 decision thresholds: the snake-check refit at the 0.97 bound (../safety, the app's M5 policy) with the
+unknown cut, both chosen by Puneet on 1 Dec 2026.
 
 The cut is the sweep's 30% quantile of known calibration photos' best cosine (../unknown/unknown_sweep.csv), the
 "balanced" point: on the checking half of the unseen species 11% are still named harmless, and 21% of known
@@ -25,6 +26,7 @@ from serpentguard import decide  # noqa: E402
 import refit_snake_check as rsc  # noqa: E402
 
 CHOSEN_QUANTILE = 0.30
+SAFETY_BOUND = 0.97
 OUT = HERE / "m6_thresholds.json"
 
 
@@ -43,7 +45,7 @@ def main():
     val = rsc.with_snake_check(sets["val"], scores / "scores_val.csv")
     unknown = rsc.snake_check_scores(sets["unknown"])
 
-    refit = decide.Thresholds(**json.loads((M6 / "safety/refit_snake_check.json").read_text())["chosen"]["thresholds"])
+    refit = decide.Thresholds(**json.loads((M6 / "safety/refit_snake_check_0.97.json").read_text())["chosen"]["thresholds"])
     sweep = pd.read_csv(M6 / "unknown/unknown_sweep.csv").set_index("quantile")
     m6 = replace(refit, tau_unknown=float(sweep.loc[CHOSEN_QUANTILE, "tau_unknown"]))
     rows = {name: {"calibration": rn.calib_row(calib, t, prototypes, tables),
@@ -51,7 +53,7 @@ def main():
             for name, t in (("refit", refit), ("m6", m6))}
     for split, key in (("calibration", "recall_behind_gate"), ("validation", "who_recall")):
         assert rows["m6"][split][key] == rows["refit"][split][key], f"the unknown cut moved WHO recall on {split}"
-    assert rows["m6"]["calibration"]["bound_behind_gate"] >= rn.MARK
+    assert rows["m6"]["calibration"]["bound_behind_gate"] >= SAFETY_BOUND
     OUT.write_text(json.dumps({"thresholds": asdict(m6), "snake_cut": rsc.SNAKE_CUT, "tau_prior": 0.5,
                                "unknown_quantile": CHOSEN_QUANTILE, "rows": rows}, indent=1, default=str) + "\n")
     for name, r in rows.items():
