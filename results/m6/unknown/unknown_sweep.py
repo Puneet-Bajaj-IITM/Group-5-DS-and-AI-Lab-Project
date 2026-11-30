@@ -1,11 +1,12 @@
 """How far "unknown" can go: the unfamiliarity cut (tau_unknown) against the cost on known harmless snakes.
 
-DR0 checks for danger first; "unknown" can only replace a "not_listed" (harmless, named) answer, so no cut here
-changes WHO recall. Two numbers trade:
+DR0 checks for danger first, so "unknown" replaces a "not_listed" (harmless, named) answer, or a "dangerous" that
+rested only on the genus guard (which needs a familiar photo); make_m6_thresholds.py checks WHO recall holds.
+Two numbers trade:
   unseen named harmless  photos of species the model never trained on that get a species name and "not listed"
   known lost to unknown  photos of known species that would have been "not_listed" and become "unknown"
 
-The 97 held-back species are split in two by species (seed 42): the cut is read on the fitting half and the
+The 49 held-back species in the unknown pool are split in two by species (seed 42): the cut is read on the fitting half and the
 calibration photos only; the checking half and validation are only scored. Thresholds otherwise are the M6
 snake-check refit (results/m6/safety/refit_snake_check.json).
 
