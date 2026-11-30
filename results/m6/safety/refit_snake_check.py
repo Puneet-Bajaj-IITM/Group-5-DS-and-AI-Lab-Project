@@ -47,7 +47,9 @@ def snake_check_scores(outputs):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--m5-data", type=Path, required=True)
+    parser.add_argument("--mark", type=float, default=0.95, help="0.97 = the app's stricter bound (tool/m5/refit_strict.py)")
     args = parser.parse_args()
+    out = OUT if args.mark == 0.95 else OUT.with_name(f"{OUT.stem}_{args.mark:.2f}.json")
     # the M5 helpers resolve their data paths from where they sit, so they are imported from the data folder
     sys.path.insert(0, str(args.m5_data / "g3"))
     global rn
@@ -75,7 +77,7 @@ def main():
                "thresholds": asdict(thresholds)}
         result["search"].append(row)
         print(f"target {target:.4f}: bound behind snake check {row['bound_behind_gate']:.4f}", flush=True)
-        if row["bound_behind_gate"] >= rn.MARK:
+        if row["bound_behind_gate"] >= args.mark:
             result["chosen"] = row
             break
     if result["chosen"]:
@@ -84,8 +86,8 @@ def main():
         order = np.random.default_rng(0).permutation(len(calib["labels"]))
         control = {k: (v[order] if k in rn.SHUFFLED else v) for k, v in calib.items()}
         result["negative_control_shuffled_logits"] = rn.calib_row(control, refitted, prototypes, tables)
-        assert result["negative_control_shuffled_logits"]["bound_behind_gate"] < rn.MARK, "the control passed"
-    OUT.write_text(json.dumps(result, indent=1, default=str) + "\n")
+        assert result["negative_control_shuffled_logits"]["bound_behind_gate"] < args.mark, "the control passed"
+    out.write_text(json.dumps(result, indent=1, default=str) + "\n")
     print(json.dumps({k: result[k] for k in ("snake_check_kept", "frozen_thresholds", "chosen")}, default=str)[:3000])
 
 
