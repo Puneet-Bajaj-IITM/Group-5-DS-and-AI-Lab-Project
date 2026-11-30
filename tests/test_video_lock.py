@@ -75,3 +75,15 @@ def test_slow_phone_still_pools_min_frames():
     assert first_lock(steps, times) == pytest.approx(0.8)
     steps, _ = run([sure(A)] * 6, 1 / 0.8, window_seconds=0.5, min_frames=3)
     assert steps[1]["state"] == "checking" and steps[2]["state"] == "locked"
+
+
+def test_snake_run_ignores_short_bursts():
+    burst = ([sure(A)] * 2 + [None]) * 20
+    assert all(s["state"] == "checking" and s["parts"] is None for s in run(burst, 10, snake_run=3)[0])
+    assert run(burst, 10)[0][-1]["state"] == "locked"
+
+
+def test_snake_run_starts_the_sighting_at_the_run():
+    steps, times = run([sure(A)] * 20, 10, snake_run=3, window_seconds=0.5)
+    assert steps[1]["parts"] is None and steps[2]["parts"] is not None
+    assert first_lock(steps, times) == pytest.approx(0.2 + 0.5)

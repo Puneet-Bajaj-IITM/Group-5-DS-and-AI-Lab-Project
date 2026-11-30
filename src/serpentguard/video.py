@@ -57,6 +57,7 @@ SWITCH_SECONDS = 2.0              # another species must clearly lead this long 
 LOCK_GATE_SHARE = 0.0             # share of the window's frames the gate must call a snake to lock
 LOCK_MIN_FRAMES = 1               # snake frames the pool must hold to lock (and pools at least)
 HOLD_SECONDS = 2.0                # with no snake frame for this long the lock is dropped
+LOCK_SNAKE_RUN = 1                # snake frames in a row before a sighting starts (the app uses 3, M6)
 TIME_EPSILON = 1e-9
 PART_NAMES = ("probs", "who", "genus", "family", "embedding")
 PERFECT_COSINE = 1.0              # the cosines when a frame has no embedding: no distance check
@@ -247,7 +248,8 @@ def pool_parts(window_parts):
 def lock_settings(**overrides):
     """The lock's settings, the module defaults unless overridden (the Dart port reads the same names)."""
     settings = {"window_seconds": LOCK_WINDOW_SECONDS, "margin": LOCK_MARGIN, "switch_seconds": SWITCH_SECONDS,
-                "gate_share": LOCK_GATE_SHARE, "min_frames": LOCK_MIN_FRAMES, "hold_seconds": HOLD_SECONDS}
+                "gate_share": LOCK_GATE_SHARE, "min_frames": LOCK_MIN_FRAMES, "hold_seconds": HOLD_SECONDS,
+                "snake_run": LOCK_SNAKE_RUN}
     unknown = set(overrides) - set(settings)
     if unknown:
         raise TypeError(f"unknown lock settings {sorted(unknown)}")
@@ -268,7 +270,8 @@ def pooled_lock(probs_seq, times, conf, **settings):
     `conf` and leads the runner-up by `margin`. A lock changes only when another species holds `conf`
     and leads the locked one by more than `margin` on every snake frame for `switch_seconds`. With no
     snake frame for `hold_seconds` the lock and the pool are dropped (the user panned away), so the
-    next snake starts afresh. A step holds `state`, `species` (the locked class or None), `event`
+    next snake starts afresh. A sighting starts only after `snake_run` snake frames in a row; until then the
+    step is "checking" with nothing pooled. A step holds `state`, `species` (the locked class or None), `event`
     ("lock" or "switch" on the frame the lock is set or changed), `pooled` and `parts`.
     """
     s = lock_settings(**settings)
@@ -277,17 +280,23 @@ def pooled_lock(probs_seq, times, conf, **settings):
     seen, steps = [], []  # (time, parts or None) of the processed frames of the last `keep` seconds
     locked = rival = since = sighting = last_snake = None
     parts = None
+    run = 0  # snake frames in a row
     for item, now in zip(probs_seq, np.asarray(times, dtype=float)):
         now = float(now)
         event = None
         seen = [(t, p) for t, p in seen if t > now - keep + eps]
         if item is None:
+            run = 0
             seen.append((now, None))
             if last_snake is not None and now - last_snake >= s["hold_seconds"] - eps:
                 locked = rival = since = sighting = last_snake = parts = None
                 seen = []
         else:
             seen.append((now, frame_parts(item)))
+            run += 1
+            if sighting is None and run < s["snake_run"]:
+                steps.append({"state": "checking", "species": None, "event": None, "pooled": None, "parts": None})
+                continue
             sighting = now if sighting is None else sighting
             last_snake = now
         if item is not None:

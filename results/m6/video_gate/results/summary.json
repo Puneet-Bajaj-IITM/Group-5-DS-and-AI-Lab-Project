@@ -1,0 +1,48 @@
+{
+ "instrument_frozen_reproduced": {
+  "negatives": {
+   "rows": 32,
+   "mismatches": 0
+  },
+  "new_test_scores": {
+   "rows": 88,
+   "mismatches": 0
+  },
+  "old_test_second_look": {
+   "rows": 24,
+   "mismatches": 0
+  }
+ },
+ "arms": {
+  "frozen": {
+   "no_snake_clip_runs": 32,
+   "no_snake_ever_dangerous": 32,
+   "no_snake_ever_locked": 32,
+   "snake_clip_runs": 112,
+   "snake_answered": 111,
+   "snake_g5_over_1_change": 0,
+   "snake_final_right": 72,
+   "snake_median_first_answer_s": 1.6
+  },
+  "check": {
+   "no_snake_clip_runs": 32,
+   "no_snake_ever_dangerous": 32,
+   "no_snake_ever_locked": 24,
+   "snake_clip_runs": 112,
+   "snake_answered": 112,
+   "snake_g5_over_1_change": 1,
+   "snake_final_right": 79,
+   "snake_median_first_answer_s": 1.6
+  },
+  "app": {
+   "no_snake_clip_runs": 32,
+   "no_snake_ever_dangerous": 24,
+   "no_snake_ever_locked": 18,
+   "snake_clip_runs": 112,
+   "snake_answered": 112,
+   "snake_g5_over_1_change": 0,
+   "snake_final_right": 79,
+   "snake_median_first_answer_s": 3.2
+  }
+ }
+}
