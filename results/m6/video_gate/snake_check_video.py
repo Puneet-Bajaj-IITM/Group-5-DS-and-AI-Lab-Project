@@ -55,10 +55,16 @@ class SnakeCheck:
 
     def p_snake(self, rgb):
         """`rgb` is already exposure-fixed."""
-        canvas = self.ref.letterbox(rgb, SNAKE_CHECK_SIZE, self.settings["letterbox"]["pad_rgb"])
-        x = self.ref.normalise(canvas, self.settings["normalise"])
-        x = (x if x.ndim == 4 else x[None]).astype(np.float32)
-        return float(self.session.run(["probs"], {self.name: x})[0][0][0])  # the model outputs softmax already
+        return float(self.p_snake_batch([rgb])[0])
+
+    def p_snake_batch(self, rgbs, batch=32):
+        pad, norm = self.settings["letterbox"]["pad_rgb"], self.settings["normalise"]
+        out = []
+        for i in range(0, len(rgbs), batch):
+            x = np.concatenate([self.ref.normalise(self.ref.letterbox(rgb, SNAKE_CHECK_SIZE, pad), norm)
+                                for rgb in rgbs[i:i + batch]]).astype(np.float32)
+            out.append(self.session.run(["probs"], {self.name: x})[0][:, 0])  # the model outputs softmax already
+        return np.concatenate(out)
 
 
 def clip_frames(row, path, saved_file, check, ref, pipeline, co, cache):

@@ -87,3 +87,19 @@ def test_snake_run_starts_the_sighting_at_the_run():
     steps, times = run([sure(A)] * 20, 10, snake_run=3, window_seconds=0.5)
     assert steps[1]["parts"] is None and steps[2]["parts"] is not None
     assert first_lock(steps, times) == pytest.approx(0.2 + 0.5)
+
+
+def test_video_snake_frames_needs_the_window_mean():
+    times = np.arange(10) / 10
+    lookalike = [0.25, 0.1, 0.1, 0.3, 0.1, 0.1, 0.3, 0.1, 0.1, 0.3]
+    assert not video.video_snake_frames(lookalike, times, 0.2, 0.5, 0.5).any()
+    assert video.video_snake_frames(lookalike, times, 0.2, 0.0, 0.5).sum() == 4
+    snake = [0.9] * 10
+    assert video.video_snake_frames(snake, times, 0.2, 0.5, 0.5).all()
+
+
+def test_video_snake_frames_window_is_in_seconds():
+    times = np.array([0.0, 0.1, 1.0])
+    p = [0.0, 0.0, 0.9]
+    assert video.video_snake_frames(p, times, 0.2, 0.5, 0.5).tolist() == [False, False, True]
+    assert video.video_snake_frames(p, times, 0.2, 0.5, 2.0).tolist() == [False, False, False]

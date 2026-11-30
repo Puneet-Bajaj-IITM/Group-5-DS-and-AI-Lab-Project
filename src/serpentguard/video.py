@@ -256,6 +256,23 @@ def lock_settings(**overrides):
     return settings | overrides
 
 
+def video_snake_frames(p_snake, times, cut, mean_cut, window_seconds):
+    """Per processed frame: does it count as a snake frame in video (M6)?
+
+    It must pass the snake check's own cut, and the mean P(snake) of the processed frames of the last
+    `window_seconds` (this one included) must reach `mean_cut`. A clip of a lookalike scrapes past the
+    per-frame cut on some frames, but its frames average well below a real snake's.
+    """
+    p_snake, times = np.asarray(p_snake, dtype=float), np.asarray(times, dtype=float)
+    out = np.zeros(len(p_snake), dtype=bool)
+    start = 0
+    for i, now in enumerate(times):
+        while times[start] <= now - window_seconds + TIME_EPSILON:
+            start += 1
+        out[i] = p_snake[i] >= cut and p_snake[start:i + 1].mean() >= mean_cut
+    return out
+
+
 def pooled_lock(probs_seq, times, conf, **settings):
     """Per processed frame: "checking" until the pooled outputs are sure, then "locked" to one species.
 
