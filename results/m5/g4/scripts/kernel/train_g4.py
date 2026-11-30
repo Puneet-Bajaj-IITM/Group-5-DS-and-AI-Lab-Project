@@ -25,14 +25,22 @@ VARIANT = os.environ.get("G4_VARIANT", "__VARIANT__")
 SETTINGS = {
     "plain": {"backbone": "efficientnet_b0.ra_in1k", "distil_weight": 0.0},
     "distil": {"backbone": "efficientnet_b0.ra_in1k", "distil_weight": 1.0},
-    "shuffled": {"backbone": "efficientnet_b0.ra_in1k", "distil_weight": 0.0, "shuffle_labels": True},
+    "shuffled": {"backbone": "efficientnet_b0.ra_in1k", "distil_weight": 0.0, "shuffle_labels": True, "epochs": 3},
     "distil_oi": {"backbone": "efficientnet_b0.ra_in1k", "distil_weight": 1.0,
                   "class_share": {"snake": 0.45, "lookalike": 0.3, "other": 0.25}, "strict_data": True},
     "distil_oi_v2": {"backbone": "efficientnet_b0.ra_in1k", "distil_weight": 1.0, "seed": 42,
                      "class_share": {"snake": 0.45, "lookalike": 0.3, "other": 0.25}, "strict_data": True,
-                     "require_origin": "negatives_v2"},
+                     "require_origin": ("negatives_v2",)},
     "distil_oi_seed43": {"backbone": "efficientnet_b0.ra_in1k", "distil_weight": 1.0, "seed": 43,
                          "class_share": {"snake": 0.45, "lookalike": 0.3, "other": 0.25}, "strict_data": True},
+    # M6: distil_oi plus new kinds of non-snake (results/m6/snake_check), and its shuffled-label control
+    "distil_oi_v3": {"backbone": "efficientnet_b0.ra_in1k", "distil_weight": 1.0, "seed": 42,
+                     "class_share": {"snake": 0.45, "lookalike": 0.3, "other": 0.25}, "strict_data": True,
+                     "require_origin": ("negatives_v3", "openimages_v3")},
+    "distil_oi_v3_shuffled": {"backbone": "efficientnet_b0.ra_in1k", "distil_weight": 0.0, "seed": 42,
+                              "shuffle_labels": True, "epochs": 3,
+                              "class_share": {"snake": 0.45, "lookalike": 0.3, "other": 0.25}, "strict_data": True,
+                              "require_origin": ("negatives_v3", "openimages_v3")},
 }[VARIANT]
 
 SEED = SETTINGS.get("seed", 42)
@@ -40,7 +48,7 @@ INPUT_SIZE = 256
 PAD_RGB = (124, 116, 104)
 MEAN, STD = np.array([0.485, 0.456, 0.406], np.float32), np.array([0.229, 0.224, 0.225], np.float32)
 CLASSES = ("snake", "lookalike", "other")
-EPOCHS = 12 if VARIANT != "shuffled" else 3
+EPOCHS = SETTINGS.get("epochs", 12)
 SAMPLES_PER_EPOCH = 48_000
 CLASS_SHARE = SETTINGS.get("class_share", {"snake": 0.5, "lookalike": 0.3, "other": 0.2})
 EXPOSURE = {"below": 60, "above": 200, "clip": 2.0, "tiles": (8, 8)}  # pipeline.json "exposure_fix"
@@ -162,9 +170,9 @@ def training_table():
     log("training photos", len(table), "missing", int((~exists).sum()))
     if SETTINGS.get("strict_data") and ((~exists).any() or not (OURS / "nonsnake_val.csv").exists()):
         raise SystemExit("dataset version is not the expected one: photos missing or no nonsnake_val.csv")
-    required = SETTINGS.get("require_origin")
-    if required and not table["path"].str.contains(f"/{required}/", regex=False).any():
-        raise SystemExit(f"dataset version is not the expected one: no {required} photos")
+    for required in SETTINGS.get("require_origin", ()):
+        if not table["path"].str.contains(f"/{required}/", regex=False).any():
+            raise SystemExit(f"dataset version is not the expected one: no {required} photos")
     return table[exists].reset_index(drop=True)
 
 
