@@ -24,7 +24,7 @@ PROBABILITY_TOLERANCE = 1e-6
 SNAKE_SCORE_TOLERANCE = 1e-4  # ONNX fp32 vs the kernel's PyTorch fp32 scores
 SAVED_SCORES = WORK / "m5-results/g4/runs/distil_oi/scores_kernel/scores_val.csv"
 PARITY = ("cobra.jpg", "rat_snake.jpg", "keelback_unknown.jpg")
-# what each preset gave when it was picked (m6-results/space/picks.csv)
+# what each preset gave when it was picked (results/m6/space/picks.csv)
 EXPECTED = {"cobra.jpg": "dangerous", "krait.jpg": "dangerous", "russells_viper.jpg": "dangerous",
             "saw_scaled_viper.jpg": "dangerous", "rat_snake.jpg": "not_listed", "keelback.jpg": "not_listed",
             "keelback_unknown.jpg": "unknown", "dog.jpg": engine.NO_SNAKE, "earthworm.jpg": engine.NO_SNAKE}
