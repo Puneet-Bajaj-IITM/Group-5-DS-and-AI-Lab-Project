@@ -1,0 +1,19 @@
+{
+ "picked": 89,
+ "dropped_owner_in_nb19_val_or_test": 6,
+ "download_failed": 0,
+ "near_copies_of_old": 2,
+ "near_copies_within_new": 0,
+ "kept": 81,
+ "by_category": {
+  "water_scene": 23,
+  "ground_scene": 22,
+  "screen": 19,
+  "stripe_pattern": 17
+ },
+ "owners": 80,
+ "photos_with_a_snake_or_animal_label_excluded": 49319,
+ "licences": {
+  "cc-by-2.0": 81
+ }
+}
