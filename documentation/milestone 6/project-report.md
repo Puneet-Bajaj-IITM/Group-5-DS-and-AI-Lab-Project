@@ -332,8 +332,9 @@ AniDex details are in `app/assets/anidex/README.md`. Its two encoders add about 
 
 ### 3.9 The web demo
 
-For the course's deployment item we built a Gradio page on Hugging Face Spaces (`deploy/space/README.md`).
-It runs the phone's photo path on a free CPU server with the same ONNX files (the fp32 snake check, 16.0 MB, in
+For the course's deployment item we built a Gradio page on Hugging Face Spaces, live at
+[huggingface.co/spaces/Puneet-Bajaj-IITM/SerpentGuard](https://huggingface.co/spaces/Puneet-Bajaj-IITM/SerpentGuard) (`deploy/space/README.md`). It runs the phone's photo path on Hugging Face's
+free tier, with onnxruntime on the CPU, on the same ONNX files (the fp32 snake check, 16.0 MB, in
 place of the phone's fp16 copy) and the M6 thresholds. It has a "How to use" tab (what it does, how to take a photo
 safely, what each verdict means, the limits and a privacy note) and a "Try it" tab with nine preset photos (seven
 snakes, two non-snakes, all CC BY validation photos) and an upload box. Section 6.10 gives its status.
@@ -797,12 +798,14 @@ both the classifier and the snake check, so we do not use it.
 > reports in thirty seconds on 28 November). State the two phones, the distance, whether the alert arrived and was
 > relayed, and the time it took.
 
-**The web demo** (`deploy/space/`). Built, 14 tests pass (the engine against the reference pipeline and
-`decide.py`), launched locally with Gradio 6.32.0 and checked in a browser at 1280 and 375 px wide. The model files
-are not in git; `fetch_models.py` places them and checks each SHA-256, and the page refuses to start on a wrong file.
-
-> PENDING: Hugging Face link. The Space is not yet published; it needs the team's Hugging Face account. Add the URL
-> here and in the repository README once it is live, after trying every preset and one upload on the live page.
+**The web demo** ([huggingface.co/spaces/Puneet-Bajaj-IITM/SerpentGuard](https://huggingface.co/spaces/Puneet-Bajaj-IITM/SerpentGuard), code in `deploy/space/`). 15 tests pass (the
+engine against the reference pipeline and `decide.py`), and we checked it in a browser at 1280 and 375 px wide. The
+model files are not in git: the Space downloads them at start-up from the repository's `m6-space-models` release,
+`fetch_models.py` checks each SHA-256, and the page refuses to start on a wrong file. On the live page the cobra
+preset gives "Dangerous" with the spectacled cobra first (59%), and the dog preset gives "No snake found". The free
+tier Hugging Face gave this account is ZeroGPU, which only starts an app that marks a function for its GPU, so the
+check is marked that way; it still runs on the CPU, and a visitor's daily ZeroGPU allowance limits how many checks
+they can run.
 
 ## 7. Challenges and how we resolved them
 
