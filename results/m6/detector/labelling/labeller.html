@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SerpentGuard snake boxes</title>
+<style>
+  :root { --bg: #111; --fg: #eee; --muted: #999; --box: #36d36b; --pick: #ffcc00; --skip: #e05555; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.4 system-ui, sans-serif; }
+  header { display: flex; gap: 16px; align-items: center; padding: 8px 14px; flex-wrap: wrap; }
+  header b { font-size: 17px; }
+  .muted { color: var(--muted); }
+  #stage { position: relative; margin: 0 auto; width: fit-content; user-select: none; }
+  #photo { display: block; height: calc(100vh - 120px); width: auto; max-width: 100vw; object-fit: contain; }
+  #layer { position: absolute; inset: 0; cursor: crosshair; }
+  .box { position: absolute; border: 3px solid var(--box); box-sizing: border-box; }
+  .box.picked { border-color: var(--pick); }
+  .status { padding: 2px 8px; border-radius: 4px; background: #333; }
+  .status.done { background: #1f5f33; } .status.skip { background: #6b2323; }
+  footer { padding: 6px 14px; color: var(--muted); }
+  button { background: #333; color: var(--fg); border: 1px solid #555; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <b id="title"></b>
+  <span id="counter"></span>
+  <span id="state" class="status"></span>
+  <span class="muted" id="tally"></span>
+  <button id="export">Save labels file</button>
+</header>
+<div id="stage"><img id="photo" alt=""><div id="layer"></div></div>
+<footer>
+  <b>Drag</b> to draw a box around each snake &middot; <b>click</b> a box, then <b>Backspace</b> to delete it &middot;
+  <b>Enter</b> = boxes are right, next &middot; <b>S</b> = skip (fewer than 2 snakes, or can't tell them apart) &middot;
+  <b>&larr; / &rarr;</b> back / forward &middot; <b>U</b> = undo last box. Your work saves itself in this browser; press
+  <b>Save labels file</b> when done and send the file.
+</footer>
+<script>
+const PACK = __PACK__;
+const KEY = "sg-labels-" + PACK.name;
+const MIN_SIDE = 6;
+const photo = document.getElementById("photo"), layer = document.getElementById("layer");
+let labels = {}, index = 0, picked = -1, drag = null;
+try { labels = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { labels = {}; }
+const firstOpen = PACK.items.findIndex(it => !labels[it.id]);
+index = firstOpen < 0 ? 0 : firstOpen;
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(labels)); } catch (e) {} }
+function item() { return PACK.items[index]; }
+function current() {
+  const it = item();
+  if (!labels[it.id]) labels[it.id] = { status: "open", boxes: it.pre.map(b => b.slice()) };
+  return labels[it.id];
+}
+function scale() { return photo.clientWidth / item().w; }
+
+function draw() {
+  const it = item(), lab = current(), s = scale();
+  layer.innerHTML = "";
+  lab.boxes.forEach((b, i) => {
+    const d = document.createElement("div");
+    d.className = "box" + (i === picked ? " picked" : "");
+    Object.assign(d.style, { left: b[0] * s + "px", top: b[1] * s + "px", width: (b[2] - b[0]) * s + "px",
+                             height: (b[3] - b[1]) * s + "px" });
+    d.addEventListener("mousedown", e => { e.stopPropagation(); picked = i; draw(); });
+    layer.appendChild(d);
+  });
+  if (drag && drag.now) {
+    const d = document.createElement("div"); d.className = "box picked";
+    const [x1, y1, x2, y2] = norm([drag.x, drag.y, drag.now[0], drag.now[1]]);
+    Object.assign(d.style, { left: x1 * s + "px", top: y1 * s + "px", width: (x2 - x1) * s + "px", height: (y2 - y1) * s + "px" });
+    layer.appendChild(d);
+  }
+  document.getElementById("title").textContent = PACK.name;
+  document.getElementById("counter").textContent = `photo ${index + 1} of ${PACK.items.length}`;
+  const st = document.getElementById("state");
+  st.textContent = lab.status === "done" ? `done, ${lab.boxes.length} snakes` : lab.status === "skip" ? "skipped" : "to do";
+  st.className = "status " + lab.status;
+  const vals = Object.values(labels);
+  document.getElementById("tally").textContent =
+    `${vals.filter(v => v.status === "done").length} boxed, ${vals.filter(v => v.status === "skip").length} skipped`;
+}
+function show() {
+  picked = -1;
+  photo.onload = () => { layer.style.width = photo.clientWidth + "px"; layer.style.height = photo.clientHeight + "px"; draw(); };
+  photo.src = item().file;
+}
+function norm(b) { return [Math.min(b[0], b[2]), Math.min(b[1], b[3]), Math.max(b[0], b[2]), Math.max(b[1], b[3])]; }
+function point(e) {
+  const r = layer.getBoundingClientRect(), s = scale(), it = item();
+  return [Math.max(0, Math.min(it.w, (e.clientX - r.left) / s)), Math.max(0, Math.min(it.h, (e.clientY - r.top) / s))];
+}
+layer.addEventListener("mousedown", e => { const [x, y] = point(e); drag = { x, y, now: null }; picked = -1; draw(); });
+window.addEventListener("mousemove", e => { if (drag) { drag.now = point(e); draw(); } });
+window.addEventListener("mouseup", () => {
+  if (drag && drag.now) {
+    const b = norm([drag.x, drag.y, drag.now[0], drag.now[1]]).map(v => Math.round(v * 10) / 10);
+    if (b[2] - b[0] >= MIN_SIDE && b[3] - b[1] >= MIN_SIDE) { const lab = current(); lab.boxes.push(b); lab.status = "open"; save(); }
+  }
+  drag = null; draw();
+});
+function go(step) { index = Math.max(0, Math.min(PACK.items.length - 1, index + step)); show(); }
+window.addEventListener("keydown", e => {
+  const lab = current();
+  if (e.key === "Enter") {
+    if (lab.boxes.length < 2) { alert("Box at least 2 snakes, or press S to skip this photo."); return; }
+    lab.status = "done"; save(); go(1);
+  } else if (e.key === "s" || e.key === "S") { lab.status = "skip"; save(); go(1); }
+  else if (e.key === "ArrowRight") go(1);
+  else if (e.key === "ArrowLeft") go(-1);
+  else if ((e.key === "Backspace" || e.key === "Delete") && picked >= 0) {
+    e.preventDefault(); lab.boxes.splice(picked, 1); picked = -1; lab.status = "open"; save(); draw();
+  } else if (e.key === "u" || e.key === "U") { lab.boxes.pop(); lab.status = "open"; save(); draw(); }
+});
+window.addEventListener("resize", () => show());
+document.getElementById("export").addEventListener("click", () => {
+  const out = { pack: PACK.name, saved: new Date().toISOString(), labels };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" }));
+  a.download = `labels_${PACK.name}.json`; a.click();
+});
+show();
+</script>
+</body>
+</html>

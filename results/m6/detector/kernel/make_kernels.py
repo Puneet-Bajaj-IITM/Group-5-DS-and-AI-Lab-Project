@@ -50,7 +50,7 @@ def main(args):
         raise SystemExit("commit the bundled files first: the kernel runs what HEAD holds")
     commit = git("rev-parse", "--short", "HEAD").decode().strip()
     bundle = base64.b64encode(git("archive", "--format=zip", "HEAD", *BUNDLE)).decode()
-    for variant in VARIANTS:
+    for variant in args.variants or VARIANTS:
         slug = f"sg-m6-detector-{variant}"
         folder = args.out / slug
         folder.mkdir(parents=True, exist_ok=True)
@@ -67,4 +67,5 @@ def main(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--variants", nargs="*", choices=sorted(VARIANTS), help="default: all")
     main(parser.parse_args())

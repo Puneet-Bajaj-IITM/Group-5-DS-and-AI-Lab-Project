@@ -6,6 +6,10 @@ The M4 recipe is notebook 20's, unchanged: the experiment subset's 13,501 traini
 photos from make_composites.py. Scored on validation only (score_detector.py); the negative control must fail.
 
 Variant (DET_VARIANT, set by the kernel/make_kernels.py runner): start weights and input size, see VARIANTS.
+The v2 variants (V2) change only the photos, after v1 left phantom boxes on cracks, pipes, bark and water and missed
+most snakes in real multi-snake photos (score_real.py): V2_COMPOSITES composites in place of COMPOSITES, and every
+`negatives_v3` and `openimages_v3` photo (the M6 snake-check junk kinds: water and ground scenes, patterns, screens,
+lizards, slugs) added as backgrounds, from DET_G4V3. Their non-snakes are also pasted on as composite backgrounds.
 Smoke (DET_SMOKE=1): the whole script on a laptop CPU, on local copies laid out as the Kaggle inputs (the DATASETS
 environment variables), with a few photos, one epoch and start weights from DET_START, writing to DET_OUT.
 """
@@ -32,11 +36,16 @@ import score_detector  # noqa: E402
 from serpentguard import data, front_end  # noqa: E402
 from ultralytics import YOLO  # noqa: E402
 
-VARIANTS = {"n640": ("yolo26n.pt", 640), "n320": ("yolo26n.pt", 320), "s640": ("yolo26s.pt", 640)}
+VARIANTS = {"n640": ("yolo26n.pt", 640), "n320": ("yolo26n.pt", 320), "s640": ("yolo26s.pt", 640),
+            "n640v2": ("yolo26n.pt", 640), "s640v2": ("yolo26s.pt", 640)}
+V2 = {"n640v2", "s640v2"}
+V2_COMPOSITES = 8000
+V2_ORIGINS = ("negatives_v3", "openimages_v3")
 DATASETS = {"DET_DATA": "puneetbajajiitm/serpentguard-indian-snakes-clean",
             "DET_MASKS": "puneetbajajiitm/serpentguard-sam-masks",
             "DET_SUBSET": "puneetbajajiitm/serpentguard-m3-subset",
-            "DET_G4": "vikas25s/sg-m5-g4-train"}  # its 18,769 non-snake training and 600 validation non-snakes
+            "DET_G4": "vikas25s/sg-m5-g4-train",   # its 18,769 non-snake training and 600 validation non-snakes
+            "DET_G4V3": "vikas25s/sg-m6-g4-train"}  # the same plus the M6 snake-check junk kinds (V2 only)
 COMPOSITES = 4000          # about a fifth of the training photos; README says why
 NEGATIVES = 1500           # M4's non-snake backgrounds: 10% of its 15,001 training photos
 CALIBRATION_PHOTOS = 7999  # results/m5/g4/README.md
@@ -57,11 +66,12 @@ def config():
     if smoke:
         roots = {name: Path(os.environ[name]) for name in DATASETS}
         return SimpleNamespace(smoke=True, variant=variant, start=os.environ["DET_START"], size=size,
-                               composites=SMOKE["composites"], negatives=SMOKE["negatives"],
+                               v2=variant in V2, composites=SMOKE["composites"], negatives=SMOKE["negatives"],
                                out=Path(os.environ["DET_OUT"]), **roots)
     import kagglehub
     roots = {name: Path(kagglehub.dataset_download(handle)) for name, handle in DATASETS.items()}
-    return SimpleNamespace(smoke=False, variant=variant, start=start, size=size, composites=COMPOSITES,
+    return SimpleNamespace(smoke=False, variant=variant, start=start, size=size, v2=variant in V2,
+                           composites=V2_COMPOSITES if variant in V2 else COMPOSITES,
                            negatives=NEGATIVES, out=KAGGLE_OUT, **roots)
 
 
@@ -95,6 +105,13 @@ def inputs(run):
         detector = present(detector).head(SMOKE["photos"])
         pool = pool[[Path(a).exists() and Path(b).exists() for a, b in zip(pool["image_file"], pool["mask_file"])]]
     negatives = nonsnake[nonsnake["origin"].eq("nb19")].sample(run.negatives, random_state=SEED)
+    if run.v2:
+        junk = pd.read_csv(run.DET_G4V3 / "nonsnake_train.csv")
+        junk = junk[junk["origin"].isin(V2_ORIGINS)].assign(image_file=lambda f: [str(run.DET_G4V3 / p) for p in f["path"]])
+        if run.smoke:
+            junk = junk[[Path(p).exists() for p in junk["image_file"]]].head(SMOKE["negatives"])
+        negatives = pd.concat([negatives, junk], ignore_index=True)
+        nonsnake = pd.concat([nonsnake, junk], ignore_index=True)
     return (metadata, calibration, held, detector, negatives[["path", "image_file"]],
             nonsnake["image_file"].tolist(), pool.reset_index(drop=True))
 
