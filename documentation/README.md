@@ -1,6 +1,6 @@
 # Project documentation
 
-Milestone reports and supporting material for the Group 5 SerpentGuard AI snake detection and classification project.
+This folder holds the milestone reports and supporting material for the Group 5 SerpentGuard AI snake detection and classification project.
 
 - Milestone 1: [project report](milestone%201/project-report.md) · [slides](milestone%201/assets/SerpentGuard_AI_Group5_Presentation.pdf)
 - Milestone 2: [project report](milestone%202/project-report.md) · [slides](milestone%202/SerpentGuard_AI_M2_Presentation.pdf) (the slides show the dataset before the licence filter; the report's numbers are the final ones)
