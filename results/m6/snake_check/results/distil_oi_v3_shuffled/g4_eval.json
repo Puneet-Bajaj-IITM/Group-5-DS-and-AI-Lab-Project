@@ -1,0 +1,321 @@
+{
+ "name": "distil_oi_v3_shuffled",
+ "photos": {
+  "calib": 7999,
+  "val": 17151,
+  "nonsnake_val": 600
+ },
+ "auroc_val": 0.43355081336365225,
+ "rules": [
+  {
+   "rule": "P(snake) >= cut",
+   "target": 0.99,
+   "cutoff": 0.17742772666500292,
+   "calibration_kept": 0.9901237654706838,
+   "false_snake_val": 0.9866666666666667,
+   "false_snake_val_ci": [
+    0.9783333333333334,
+    0.995
+   ],
+   "false_snake_count": 592,
+   "nonsnake_photos": 600,
+   "snakes_kept_val": 0.9903212640662352,
+   "snakes_kept_val_ci": [
+    0.9883978761598794,
+    0.992116408160692
+   ],
+   "snake_photos": 17151,
+   "meets_g4_on_val": false,
+   "false_snake_by_category": {
+    "caecilian": {
+     "photos": 20,
+     "called_a_snake": 1.0
+    },
+    "cat": {
+     "photos": 40,
+     "called_a_snake": 1.0
+    },
+    "dog": {
+     "photos": 40,
+     "called_a_snake": 0.975
+    },
+    "earthworm": {
+     "photos": 20,
+     "called_a_snake": 1.0
+    },
+    "eel": {
+     "photos": 40,
+     "called_a_snake": 0.975
+    },
+    "hand_arm": {
+     "photos": 60,
+     "called_a_snake": 0.983
+    },
+    "legless_lizard": {
+     "photos": 20,
+     "called_a_snake": 1.0
+    },
+    "other_animal": {
+     "photos": 60,
+     "called_a_snake": 0.983
+    },
+    "person": {
+     "photos": 180,
+     "called_a_snake": 0.989
+    },
+    "rope_hose_belt": {
+     "photos": 60,
+     "called_a_snake": 1.0
+    },
+    "tshirt": {
+     "photos": 60,
+     "called_a_snake": 0.967
+    }
+   },
+   "false_snake_by_source": {
+    "Open Images": {
+     "photos": 500,
+     "called_a_snake": 0.986
+    },
+    "iNaturalist lookalikes": {
+     "photos": 100,
+     "called_a_snake": 0.99
+    }
+   },
+   "snakes_kept_by_group": {
+    "sea snakes and sea kraits": {
+     "photos": 715,
+     "kept": 0.9958,
+     "ci": [
+      0.9902500155615381,
+      1.0
+     ]
+    },
+    "blind snakes": {
+     "photos": 1672,
+     "kept": 0.9874,
+     "ci": [
+      0.9805379956184882,
+      0.9937272574902452
+     ]
+    },
+    "shieldtails": {
+     "photos": 91,
+     "kept": 0.989,
+     "ci": [
+      0.9615384615384616,
+      1.0
+     ]
+    },
+    "other water snakes": {
+     "photos": 318,
+     "kept": 0.9906,
+     "ci": [
+      0.9761881047239612,
+      1.0
+     ]
+    },
+    "vine snakes and bronzebacks": {
+     "photos": 1959,
+     "kept": 0.9913,
+     "ci": [
+      0.9848277498178367,
+      0.9963815856866411
+     ]
+    }
+   },
+   "most_missed_species": [
+    {
+     "species": "Indotyphlops braminus",
+     "count": 1621,
+     "mean": 0.9876619370758791,
+     "missed": 20
+    },
+    {
+     "species": "Fowlea piscator",
+     "count": 642,
+     "mean": 0.9813084112149533,
+     "missed": 12
+    },
+    {
+     "species": "Elaphe taeniura",
+     "count": 368,
+     "mean": 0.9728260869565217,
+     "missed": 10
+    },
+    {
+     "species": "Ahaetulla prasina",
+     "count": 1167,
+     "mean": 0.9931448157669237,
+     "missed": 8
+    },
+    {
+     "species": "Chrysopelea ornata",
+     "count": 510,
+     "mean": 0.9862745098039216,
+     "missed": 7
+    },
+    {
+     "species": "Amphiesma stolatum",
+     "count": 411,
+     "mean": 0.9829683698296837,
+     "missed": 7
+    },
+    {
+     "species": "Dendrelaphis tristis",
+     "count": 151,
+     "mean": 0.9668874172185431,
+     "missed": 5
+    },
+    {
+     "species": "Ptyas mucosa",
+     "count": 956,
+     "mean": 0.9947698744769874,
+     "missed": 5
+    },
+    {
+     "species": "Ptyas korros",
+     "count": 400,
+     "mean": 0.9875,
+     "missed": 5
+    },
+    {
+     "species": "Naja naja",
+     "count": 338,
+     "mean": 0.9881656804733728,
+     "missed": 4
+    },
+    {
+     "species": "Xenopeltis unicolor",
+     "count": 230,
+     "mean": 0.9826086956521739,
+     "missed": 4
+    },
+    {
+     "species": "Protobothrops mucrosquamatus",
+     "count": 724,
+     "mean": 0.994475138121547,
+     "missed": 4
+    }
+   ]
+  },
+  {
+   "rule": "control: random score",
+   "target": 0.99,
+   "cutoff": 0.010137569140699632,
+   "calibration_kept": 0.9901237654706838,
+   "false_snake_val": 0.9883333333333333,
+   "false_snake_val_ci": [
+    0.98,
+    0.995
+   ],
+   "false_snake_count": 593,
+   "nonsnake_photos": 600,
+   "snakes_kept_val": 0.9883388723689581,
+   "snakes_kept_val_ci": [
+    0.9866905389937114,
+    0.9898468287063518
+   ],
+   "snake_photos": 17151,
+   "meets_g4_on_val": false,
+   "false_snake_by_category": {
+    "caecilian": {
+     "photos": 20,
+     "called_a_snake": 1.0
+    },
+    "cat": {
+     "photos": 40,
+     "called_a_snake": 1.0
+    },
+    "dog": {
+     "photos": 40,
+     "called_a_snake": 1.0
+    },
+    "earthworm": {
+     "photos": 20,
+     "called_a_snake": 0.95
+    },
+    "eel": {
+     "photos": 40,
+     "called_a_snake": 1.0
+    },
+    "hand_arm": {
+     "photos": 60,
+     "called_a_snake": 0.967
+    },
+    "legless_lizard": {
+     "photos": 20,
+     "called_a_snake": 1.0
+    },
+    "other_animal": {
+     "photos": 60,
+     "called_a_snake": 1.0
+    },
+    "person": {
+     "photos": 180,
+     "called_a_snake": 0.978
+    },
+    "rope_hose_belt": {
+     "photos": 60,
+     "called_a_snake": 1.0
+    },
+    "tshirt": {
+     "photos": 60,
+     "called_a_snake": 1.0
+    }
+   },
+   "false_snake_by_source": {
+    "Open Images": {
+     "photos": 500,
+     "called_a_snake": 0.988
+    },
+    "iNaturalist lookalikes": {
+     "photos": 100,
+     "called_a_snake": 0.99
+    }
+   },
+   "snakes_kept_by_group": {
+    "sea snakes and sea kraits": {
+     "photos": 715,
+     "kept": 0.9874,
+     "ci": [
+      0.9790269644032272,
+      0.9948196518241272
+     ]
+    },
+    "blind snakes": {
+     "photos": 1672,
+     "kept": 0.9886,
+     "ci": [
+      0.9830297499856971,
+      0.9932329283110571
+     ]
+    },
+    "shieldtails": {
+     "photos": 91,
+     "kept": 0.989,
+     "ci": [
+      0.9555555555555556,
+      1.0
+     ]
+    },
+    "other water snakes": {
+     "photos": 318,
+     "kept": 0.9843,
+     "ci": [
+      0.9712622975255888,
+      0.9963238660848955
+     ]
+    },
+    "vine snakes and bronzebacks": {
+     "photos": 1959,
+     "kept": 0.9877,
+     "ci": [
+      0.9832051968352195,
+      0.992680471024697
+     ]
+    }
+   }
+  }
+ ]
+}
