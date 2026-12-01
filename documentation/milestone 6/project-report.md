@@ -29,7 +29,7 @@ fitted on a separate calibration set. In video, a lock pools frames and holds th
 | M6: safety thresholds refitted behind the snake check (calibration fit, validation report) | Calibration bound 0.974; validation WHO recall 0.988 (95% interval 0.982 to 0.994). The cost: 33.6% of harmless snakes called dangerous, up from 22.6% | `results/m6/thresholds/m6_thresholds.json` |
 | M6: an "Unknown" answer for unseen species | Photos of 49 species the model never trained on that get a harmless species name: 37 of 451, down from 118 with the frozen M5 thresholds behind the snake check. About 17% of known validation photos now get "Unknown" | same file |
 | M6: no-snake videos | The app's video path (snake check plus 3 snake frames in a row) still shows "Dangerous" on 24 of 32 no-snake clip runs (32 of 32 in M5). **Not solved** | `results/m6/video_gate/results/summary.json` |
-| M6: two tries that failed | A video rule on the mean P(snake) failed its own bar; a detector retrained on multi-snake photos found more pairs but drew phantom boxes, so the M4 detector stays | sections 6.6 and 6.7 |
+| M6: three tries that failed | A video rule on the mean P(snake) failed its own bar; a detector retrained on multi-snake photos found more pairs but drew phantom boxes, so the M4 detector stays; a snake check retrained with seven new kinds of non-snake started more dev no-snake sightings, so `distil_oi` stays | sections 6.6 to 6.8 |
 | M6: fresh photos from indiansnakes.org (never in our data) | Top-1 species 57.5%; 54 of 55 WHO-listed photos called dangerous | section 6.9 |
 | Indian photos | Score 18 points lower in top-1 than photos from outside India (0.604 against 0.782 on test) | M5 report, section 4.5 |
 
@@ -99,7 +99,7 @@ The TA listed these KPIs on 30 November 2026. Where each stands at the end of M6
 | KPI | Where it stands | Section |
 |---|---|---|
 | WHO Category 1 and 2 recall | Validation 0.988 (0.982 to 0.994) behind the snake check with the M6 thresholds; the M5 test bound was 0.946 with the frozen thresholds | 6.3 |
-| False snakes at most 5% with at least 99% of snakes kept | M5 test: 5.00% and 99.31% (`distil_oi`). The M6 retrain is pending | 6.1, 6.8 |
+| False snakes at most 5% with at least 99% of snakes kept | M5 test: 5.00% and 99.31% (`distil_oi`). The M6 retrain did not beat it (6.8) | 6.1, 6.8 |
 | "Unknown" for unseen species and unrelated inputs | Unseen species named harmless: 37 of 451. A non-snake photo, such as a person, gets "No snake found" | 6.4 |
 | Scenery swap | M5 test gap 0.057 (mark 0.084); models unchanged in M6 | 6.1 |
 | Multi-snake lock; no-snake feeds never "Dangerous" | Both snakes found in 90 of 300 validation pairs; no-snake video still shows "Dangerous" on 24 of 32 runs | 6.5, 6.7 |
@@ -176,7 +176,7 @@ Two WHO-listed species, *Bungarus sindanus* and *Naja sagittifera*, are in the p
 |---|---|---|---|
 | Notebook 19 non-snake set: Open Images V7 (CC BY 2.0) and iNaturalist lookalikes (caecilians, earthworms, eels, legless lizards) | 2,999 photos (2,500 and 499), 11 categories, split 60/20/20 by owner | training the gates; 600 validation and 600 test photos | M4 report, Table 3 and section 7.7 |
 | `distil_oi` negatives (iNaturalist hard negatives and Open Images people, hands, ropes, everyday things) | 13,978 non-snake rows in all | training the M5 snake check | `m6-snakecheck:results/m6/snake_check/README.md`; `results/m5/g4/README.md` |
-| M6 new kinds (`distil_oi_v3`) | 3,186: slugs and snails 498, chameleons 496, lizards 498, screens 449, patterns 343, water scenes 463, ground scenes 439 | the pending snake-check retrain | `m6-snakecheck:results/m6/snake_check/README.md` |
+| M6 new kinds (`distil_oi_v3`) | 3,186: slugs and snails 498, chameleons 496, lizards 498, screens 449, patterns 343, water scenes 463, ground scenes 439 | the M6 snake-check retrain (not kept, 6.8) | `m6-snakecheck:results/m6/snake_check/README.md` |
 
 No non-snake owner in training has a photo in the validation or test split of notebook 19, and no training photo is
 within 8 pHash bits of one (same README).
@@ -352,7 +352,7 @@ milestone reports hold the detail.
 | M3 | to 5 Nov | Chose each stage on a 16.4% subset; tuned; first end-to-end run | MobileViT-S, ArcFace, YOLO26n box crop, DR0, fp16 export | U-Net crop (no gain then), triplet loss, the 5x danger weight, int8 (broke the model), MiniLM retrieval (over the size budget) |
 | M4 | to 17 Nov | Scenery-swap arms, full training of three recipes, non-snake gate, pooled video lock, Flutter app | A3 (mask-box crop, scenery swap), M4 detector and U-Net, the app | Detail crop H2 (lost 0.045 macro-F1 on full data), snake-only input A2 (lost 0.034 macro-F1), head crops (4 of 50 right) |
 | M5 | to 28 Nov | Distillation from B1, mirror pass and prior, the snake check, lock fixes, freeze, one test pass, error analysis | M5_KD, `distil_oi`, the M5 lock | `distil_oi_v2` (5.67% false snakes, worse), two-model averages (no G3 pass, double cost), int8 (broke both models) |
-| M6 | 28 Nov to 10 Dec | Thresholds behind the snake check, "Unknown" cut, the app's video path measured, video rule, detector retrain, snake-check retrain, web demo, fresh-photo test | M6 thresholds, 2 s switch, 3-frame start, halves pass | Video mean rule (failed its bar), retrained detector (phantom boxes) |
+| M6 | 28 Nov to 10 Dec | Thresholds behind the snake check, "Unknown" cut, the app's video path measured, video rule, detector retrain, snake-check retrain, web demo, fresh-photo test | M6 thresholds, 2 s switch, 3-frame start, halves pass | Video mean rule (failed its bar), retrained detector (phantom boxes), retrained snake check (more dev false starts) |
 
 ### 4.1 M1: framing the problem
 
@@ -433,7 +433,7 @@ about which gate the app was running. M6 work, in order:
 2. **1 December, no training:** the safety refit behind the snake check, the unknown sweep, the app's video path on
    the G5 clips, and the video mean rule.
 3. **1 December, Kaggle:** the detector retrain on multi-snake composites (done, not kept) and the snake-check retrain
-   (pending).
+   (done, not kept).
 4. **The app and the web demo:** M6 thresholds in the app (`m6-app`), the Gradio Space (`m6-space`).
 
 ## 5. Evaluation method
@@ -723,12 +723,22 @@ The recipe and the decision rule were fixed before any run (`m6-snakecheck:resul
 4. At every frame speed, fewer of the 603 dev no-snake clips start a sighting than `distil_oi`'s 134 / 118 / 110 / 91,
    and at most 4 fewer of the 404 dev snake clips start one than its 375 / 367 / 358 / 343.
 
-> PENDING: `distil_oi_v3` result. Kaggle kernels `vikas25s/sg-m6-g4-distil-oi-v3` and its shuffled control were
-> running on 1 December 2026. Fill in from `after_run.sh`'s output: the control's false-snake share; validation snakes
-> kept; validation non-snakes called a snake (of 600); dev no-snake and snake starts at the four speeds; and the
-> decision (replace or keep `distil_oi`). If it replaces `distil_oi`, the M6 thresholds must be refitted behind the new
-> check on calibration before it ships, and Table 6's app arm rerun. Validation holds none of the new kinds, so rules
-> 3 and 4 mostly check that nothing got worse; only the chameleon and river dev clips test a new kind directly.
+Result (`m6-snakecheck:results/m6/snake_check/results/decision.json`): rules 1 to 3 pass, rule 4 fails, so
+`distil_oi` stays.
+
+| Check | `distil_oi` (M5) | `distil_oi_v3` | Rule |
+|---|---|---|---|
+| Shuffled control, validation non-snakes called a snake | 98.5% (M5 control) | 98.7% (592 of 600) | 1: pass |
+| Validation snakes kept (cut on calibration) | 99.20% | 99.27% (cut 0.160) | 2: pass |
+| Validation non-snakes called a snake (of 600) | 31 | 31 | 3: pass |
+| Dev no-snake clips starting a sighting (of 603), at 0.1 / 0.25 / 0.4 / 0.8 s | 134 / 118 / 110 / 91 | 147 / 125 / 121 / 101 | 4: fail |
+| Dev snake clips starting a sighting (of 404) | 375 / 367 / 358 / 343 | 378 / 372 / 371 / 360 | |
+
+The new kinds did not make the check stricter. Its cut fell from 0.205 to 0.160 to keep 99% of calibration snakes,
+which is what happened to `distil_oi_v2` in M5: when the model is less sure about snakes in similar settings (vine
+snakes among leaves, water snakes), the cut drops and more lookalike frames pass. Per category, validation lookalikes
+barely moved (caecilians 30%, eels 17.5%, legless lizards 15%). The no-snake video problem stays open: the next step
+is real no-snake video for training and tuning, not more still photos.
 
 ### 6.9 Fresh photos: indiansnakes.org
 
@@ -801,13 +811,13 @@ are not in git; `fetch_models.py` places them and checks each SHA-256, and the p
 | Challenge | How it showed up | What we did | Where it stands |
 |---|---|---|---|
 | The model read the scenery | M2: dangerous species are mostly Indian photos; M3: 17.8% of right answers stayed right with the snake blanked; swap gap 0.168 | Scenery swap in training and the mask-box crop (M4) | Gap 0.052 on validation, 0.057 on test (G1 met) |
-| Non-snakes called a snake | M3's front end called 95.7% of non-snakes a snake; M4's gate 28.3% | Non-snake set and retrained gate (M4); a separate snake check distilled from BioCLIP (M5) | 5.00% on test, exactly at the mark; retrain pending |
+| Non-snakes called a snake | M3's front end called 95.7% of non-snakes a snake; M4's gate 28.3% | Non-snake set and retrained gate (M4); a separate snake check distilled from BioCLIP (M5) | 5.00% on test, exactly at the mark; the M6 retrain did not improve it |
 | Safety bound under 0.95 | M3 0.948 on validation; M5 test 0.926 and 0.946 | Refit behind the snake check at a 0.97 bound (M6) | Validation 0.988; false alarms 33.6%; not scored on test |
 | The app and the report used different gates | The M5 safety goal was declared behind the M4 gate, while the app runs the snake check; members disagreed at the review on which was running | M5 report states which number is the app's; M6 fits thresholds behind the gate the app runs, and `set_thresholds.py` refuses a mismatched cut or tau | Closed for thresholds; the team's shared understanding is checked at the rehearsal |
 | Train/serve skew | M3: app padding differed (89% match); M4: app crops differ from training crops (3.3 points); M4: Flutter's image decoder gave different pixels | Pad the same way everywhere; fine-tune on the app's crops (M5_KD); decode with `BitmapFactory`; golden files on the device | 15 of 15 golden photos match on the S23 FE |
 | A stale model on the phone | A3 and M5_KD files have the same size, so a phone with an M4 build kept A3 after an update | The app checks every model's SHA-256 before running it | Closed |
 | The video lock flickered and never expired | M3 vote: 9 changes on a clip; M4 lock: 2 changes, counted frames, showed another species than the one scored | Rewritten in seconds with expiry, tuned on dev clips (M5); switch 2 s (M6) | At most 1 change on all test clips; G5 tests the lock only |
-| No-snake video shows "Dangerous" | All 8 no-snake test clips in M5 | Snake check on video and 3 frames in a row (M6); a mean rule (failed); snake-check retrain (pending) | 24 of 32 runs still show "Dangerous" |
+| No-snake video shows "Dangerous" | All 8 no-snake test clips in M5 | Snake check on video and 3 frames in a row (M6); a mean rule (failed); snake-check retrain (not kept) | 24 of 32 runs still show "Dangerous" |
 | Several snakes in one photo | The 320 px detector merges two snakes into one box | Halves pass (kept, 90 of 300 pairs); detector retrain on composites (phantom boxes, not kept) | About 70% of pairs still lose one snake |
 | No "Unknown" for unseen species | M3: 7.5% of unknown-pool photos flagged | Unknown cut swept on half the unseen species and calibration (M6) | 37 of 451 unseen photos named harmless; 1 in 6 known photos "Unknown" |
 | int8 broke the models | M3: 8 to 9% top-1 agreement; M5: top-1 0.214 and 16.8% snakes kept | Ship fp16 or fp32 | Models 65.1 MB, over budget |
@@ -938,7 +948,7 @@ Earlier milestones' AI use is recorded in the M4 report, Appendix B.
 | M5_KD | A3 fine-tuned on the app's crops with distillation from B1; its epoch 1 is the frozen and shipped classifier |
 | B1 | Bolon et al. (2022), the published ViT-L; it knows 62 of our 184 species |
 | `distil_oi` | The snake check: EfficientNet-B0, three classes, feature distillation from BioCLIP, Open Images negatives |
-| `distil_oi_v3` | The M6 retrain of the snake check with seven new kinds of non-snake (pending) |
+| `distil_oi_v3` | The M6 retrain of the snake check with seven new kinds of non-snake (not kept, section 6.8) |
 | M4 gate | The M4 detector and U-Net rule that says "no snake" when the box or mask is too weak; replaced by the snake check in the app |
 | DR0 | The decision rules that turn the classifier's outputs into a verdict |
 | theta_d, theta_who, theta_conf, tau_unknown | DR0's thresholds: WHO-listed probability mass; WHO head; top-species confidence; best cosine to a prototype |
@@ -963,7 +973,7 @@ After it, a crash could be fixed and rerun, but no model, threshold or rule coul
 
 | Part | Frozen in M5 | In the app after M6 |
 |---|---|---|
-| Snake check | `distil_oi`, fp16, cut 0.20484977503483762 | same (retrain pending) |
+| Snake check | `distil_oi`, fp16, cut 0.20484977503483762 | same (the retrain was not kept) |
 | Detector, U-Net | M4 YOLO26n and U-Net, crop to the mask's box | same |
 | Classifier | M5_KD epoch 1, mirror pass, prior tau 0.5 | same |
 | Decision thresholds | refit behind the M4 gate: theta_d 0.0920, WHO head off, tau_unknown 0.661 | refit behind the snake check at a 0.97 bound: theta_d 0.0347, theta_who 0.0906, tau_unknown 0.778 |
