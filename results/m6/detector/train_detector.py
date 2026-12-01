@@ -10,6 +10,9 @@ The v2 variants (V2) change only the photos, after v1 left phantom boxes on crac
 most snakes in real multi-snake photos (score_real.py): V2_COMPOSITES composites in place of COMPOSITES, and every
 `negatives_v3` and `openimages_v3` photo (the M6 snake-check junk kinds: water and ground scenes, patterns, screens,
 lizards, slugs) added as backgrounds, from DET_G4V3. Their non-snakes are also pasted on as composite backgrounds.
+The v3 variant (V3) is n640v2 plus one change, after v2 showed synthetic pairs do not carry over to real groups:
+the team's hand-boxed real multi-snake photos (labelling/read_labels.py, from DET_REAL), each repeated REAL_REPEATS
+times so about 300 photos weigh in among some 23,000.
 Smoke (DET_SMOKE=1): the whole script on a laptop CPU, on local copies laid out as the Kaggle inputs (the DATASETS
 environment variables), with a few photos, one epoch and start weights from DET_START, writing to DET_OUT.
 """
@@ -37,15 +40,18 @@ from serpentguard import data, front_end  # noqa: E402
 from ultralytics import YOLO  # noqa: E402
 
 VARIANTS = {"n640": ("yolo26n.pt", 640), "n320": ("yolo26n.pt", 320), "s640": ("yolo26s.pt", 640),
-            "n640v2": ("yolo26n.pt", 640), "s640v2": ("yolo26s.pt", 640)}
-V2 = {"n640v2", "s640v2"}
+            "n640v2": ("yolo26n.pt", 640), "s640v2": ("yolo26s.pt", 640), "n640v3": ("yolo26n.pt", 640)}
+V2 = {"n640v2", "s640v2", "n640v3"}
+V3 = {"n640v3"}
+REAL_REPEATS = 4
 V2_COMPOSITES = 8000
 V2_ORIGINS = ("negatives_v3", "openimages_v3")
 DATASETS = {"DET_DATA": "puneetbajajiitm/serpentguard-indian-snakes-clean",
             "DET_MASKS": "puneetbajajiitm/serpentguard-sam-masks",
             "DET_SUBSET": "puneetbajajiitm/serpentguard-m3-subset",
             "DET_G4": "vikas25s/sg-m5-g4-train",   # its 18,769 non-snake training and 600 validation non-snakes
-            "DET_G4V3": "vikas25s/sg-m6-g4-train"}  # the same plus the M6 snake-check junk kinds (V2 only)
+            "DET_G4V3": "vikas25s/sg-m6-g4-train",  # the same plus the M6 snake-check junk kinds (V2 only)
+            "DET_REAL": "vikas25s/sg-m6-real-multi"}  # read_labels.py output: labelled.csv and images/ (V3 only)
 COMPOSITES = 4000          # about a fifth of the training photos; README says why
 NEGATIVES = 1500           # M4's non-snake backgrounds: 10% of its 15,001 training photos
 CALIBRATION_PHOTOS = 7999  # results/m5/g4/README.md
@@ -66,11 +72,11 @@ def config():
     if smoke:
         roots = {name: Path(os.environ[name]) for name in DATASETS}
         return SimpleNamespace(smoke=True, variant=variant, start=os.environ["DET_START"], size=size,
-                               v2=variant in V2, composites=SMOKE["composites"], negatives=SMOKE["negatives"],
+                               v2=variant in V2, v3=variant in V3, composites=SMOKE["composites"], negatives=SMOKE["negatives"],
                                out=Path(os.environ["DET_OUT"]), **roots)
     import kagglehub
     roots = {name: Path(kagglehub.dataset_download(handle)) for name, handle in DATASETS.items()}
-    return SimpleNamespace(smoke=False, variant=variant, start=start, size=size, v2=variant in V2,
+    return SimpleNamespace(smoke=False, variant=variant, start=start, size=size, v2=variant in V2, v3=variant in V3,
                            composites=V2_COMPOSITES if variant in V2 else COMPOSITES,
                            negatives=NEGATIVES, out=KAGGLE_OUT, **roots)
 
@@ -112,8 +118,22 @@ def inputs(run):
             junk = junk[[Path(p).exists() for p in junk["image_file"]]].head(SMOKE["negatives"])
         negatives = pd.concat([negatives, junk], ignore_index=True)
         nonsnake = pd.concat([nonsnake, junk], ignore_index=True)
+    if run.v3:
+        detector = pd.concat([detector, real_rows(run)], ignore_index=True)
     return (metadata, calibration, held, detector, negatives[["path", "image_file"]],
             nonsnake["image_file"].tolist(), pool.reset_index(drop=True))
+
+
+def real_rows(run):
+    """The hand-boxed real multi-snake photos, REAL_REPEATS times each under distinct paths (the trainer names files by
+    path), with their pixel boxes."""
+    real = pd.read_csv(run.DET_REAL / "labelled.csv", dtype={"photo_id": str})
+    real = real.assign(image_file=[str(run.DET_REAL / "images" / f"{i}.jpg") for i in real["photo_id"]],
+                       snake_boxes=real["snake_boxes"].map(json.loads))
+    if run.smoke:
+        real = real[[Path(p).exists() for p in real["image_file"]]]
+    return pd.concat([real.assign(path=real["path"].str.replace(".jpg", f"__r{k}.jpg", regex=False))
+                      for k in range(REAL_REPEATS)], ignore_index=True)[ID_COLUMNS]
 
 
 def check_sources(composites, pool, metadata, calibration, held):
