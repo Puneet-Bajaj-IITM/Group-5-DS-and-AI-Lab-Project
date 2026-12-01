@@ -39,10 +39,8 @@ set.
 
 **Where the numbers come from.** Every number names its file or report section. Paths are relative to the repository
 root. M1 to M5 results are in `results/m3`, `results/m4` and `results/m5`, and each milestone report is in
-`documentation/milestone N/project-report.md` (called "the M*N* report" below). M6 results are in `results/m6/` on this
-branch, except work still on separate local branches, which is cited as `branch:path`:
-`m6-indiansnakes-local`, `m6-snakecheck`, `m6-space`, `m6-app` and the detector branch
-`worktree-agent-accde3e5a849564c2` (called "the detector branch").
+`documentation/milestone N/project-report.md` (called "the M*N* report" below). M6 results are in `results/m6/`, the
+web demo in `deploy/space/` and the app's thresholds in `app/assets/model/pipeline.json`.
 
 ## 1. Problem, users and goals
 
@@ -175,8 +173,8 @@ Two WHO-listed species, *Bungarus sindanus* and *Naja sagittifera*, are in the p
 | Set | Size | Used for | Source |
 |---|---|---|---|
 | Notebook 19 non-snake set: Open Images V7 (CC BY 2.0) and iNaturalist lookalikes (caecilians, earthworms, eels, legless lizards) | 2,999 photos (2,500 and 499), 11 categories, split 60/20/20 by owner | training the gates; 600 validation and 600 test photos | M4 report, Table 3 and section 7.7 |
-| `distil_oi` negatives (iNaturalist hard negatives and Open Images people, hands, ropes, everyday things) | 13,978 non-snake rows in all | training the M5 snake check | `m6-snakecheck:results/m6/snake_check/README.md`; `results/m5/g4/README.md` |
-| M6 new kinds (`distil_oi_v3`) | 3,186: slugs and snails 498, chameleons 496, lizards 498, screens 449, patterns 343, water scenes 463, ground scenes 439 | the M6 snake-check retrain (not kept, 6.8) | `m6-snakecheck:results/m6/snake_check/README.md` |
+| `distil_oi` negatives (iNaturalist hard negatives and Open Images people, hands, ropes, everyday things) | 13,978 non-snake rows in all | training the M5 snake check | `results/m6/snake_check/README.md`; `results/m5/g4/README.md` |
+| M6 new kinds (`distil_oi_v3`) | 3,186: slugs and snails 498, chameleons 496, lizards 498, screens 449, patterns 343, water scenes 463, ground scenes 439 | the M6 snake-check retrain (not kept, 6.8) | `results/m6/snake_check/README.md` |
 
 No non-snake owner in training has a photo in the validation or test split of notebook 19, and no training photo is
 within 8 pHash bits of one (same README).
@@ -205,7 +203,7 @@ credit in `metadata.csv`. Most are CC BY-NC, which suits a course project and no
 section 12). The public repository holds only credited CC photos. 20 of the M5 snake test clips and 3 no-snake clips
 are YouTube uploads marked "Creative Commons Attribution" with no version, and they need review before we show them
 (M5 report, section 7.4). The indiansnakes.org photos carry their photographers' watermarks and stay out of the
-public repository (`m6-indiansnakes-local:results/m6/indiansnakes/README.md`).
+public repository (`results/m6/indiansnakes/README.md`).
 
 ## 3. System design
 
@@ -334,7 +332,7 @@ AniDex details are in `app/assets/anidex/README.md`. Its two encoders add about 
 
 ### 3.9 The web demo
 
-For the course's deployment item we built a Gradio page on Hugging Face Spaces (`m6-space:deploy/space/README.md`).
+For the course's deployment item we built a Gradio page on Hugging Face Spaces (`deploy/space/README.md`).
 It runs the phone's photo path on a free CPU server with the same ONNX files (the fp32 snake check, 16.0 MB, in
 place of the phone's fp16 copy) and the M6 thresholds. It has a "How to use" tab (what it does, how to take a photo
 safely, what each verdict means, the limits and a privacy note) and a "Try it" tab with nine preset photos (seven
@@ -434,7 +432,7 @@ about which gate the app was running. M6 work, in order:
    the G5 clips, and the video mean rule.
 3. **1 December, Kaggle:** the detector retrain on multi-snake composites (done, not kept) and the snake-check retrain
    (done, not kept).
-4. **The app and the web demo:** M6 thresholds in the app (`m6-app`), the Gradio Space (`m6-space`).
+4. **The app and the web demo:** M6 thresholds in the app (`app/tool/m6/set_thresholds.py`), the Gradio Space (`deploy/space/`).
 
 ## 5. Evaluation method
 
@@ -494,7 +492,7 @@ indiansnakes.org photos, which are fresh. The video clips are an exception we st
 measurement re-reads the M5 G5 clips, including the 22 test clips, to see what the app's gate changes. That is a
 second look at those clips. The kinds of non-snake for the snake-check retrain were also chosen from the names of the
 no-snake test clips that failed, so those 8 clips are no longer a clean test for that model
-(`m6-snakecheck:results/m6/snake_check/README.md`).
+(`results/m6/snake_check/README.md`).
 
 ## 6. Results
 
@@ -644,7 +642,7 @@ Table 6. Video, three arms (`results/m6/video_gate/results/summary.json`).
 
 The app's path fixes the eagle and monitor clips. Six no-snake clips still reach "Dangerous": a chameleon, a river
 scene, eels, a slug, a glass lizard and a slow-worm. The snake check passes 40 to 90% of their frames
-(`results/m6/video_gate/results/frames.csv`; `m6-snakecheck:results/m6/snake_check/README.md`). The waiting costs
+(`results/m6/video_gate/results/frames.csv`; `results/m6/snake_check/README.md`). The waiting costs
 about 1.6 s before the first answer. These clips were scored in M5, so this is a second look at them (section 5.5).
 
 ### 6.6 M6: a video rule that failed
@@ -675,13 +673,13 @@ time does not separate them. A better snake check has to.
 box. PR #44 reruns the detector on the two halves of the photo when the top box is unsure. On 300 validation pairs
 (two validation photos joined side by side or stacked), both snakes are found in 90 pairs, up from 42, with no new
 phantom boxes: 1 of 1,000 one-snake photos and 0 of 600 non-snakes get 2 or more boxes
-(`worktree-agent-accde3e5a849564c2:results/m6/detector/README.md`). About 70% of pairs still lose one snake.
+(`results/m6/detector/README.md`). About 70% of pairs still lose one snake.
 
 **The detector retrain (tried, not kept).** We trained YOLO26n again with 4,000 multi-snake composites added to the M4
 recipe: snakes cut out with their SAM masks and pasted onto training photos, half of them touching or crossing, from
 training photographers only. Two sizes, 320 px (n320) and 640 px (n640), on Vikas's Kaggle account. The mark, set
-before the run, was more pairs found with no more phantom boxes (`results/m6/detector/runs/summary_n320.json` and
-`summary_n640.json` in the detector branch's worktree; commit `45a5bb2`).
+before the run, was more pairs found with no more phantom boxes (`results/m6/detector/summary_n320.json` and
+`summary_n640.json`).
 
 Table 8. Validation, with the app's halves pass.
 
@@ -695,7 +693,7 @@ Table 8. Validation, with the app's halves pass.
 
 The new detectors find more pairs but also draw a second box where there is one snake or none. The phantoms we looked
 at were cracks, a glove, a leaf, a branch, a bracelet and a pipe. We then fitted a minimum score for second boxes on
-half of each set and checked it on the other half (`worktree-agent-accde3e5a849564c2:results/m6/detector/second_box_cut.json`):
+half of each set and checked it on the other half (`results/m6/detector/second_box_cut.json`):
 the cut removes the phantoms but leaves fewer pairs than M4 (n320 38, n640 17, M4 46 of 158). So M4 stays. n640 does
 miss fewer single snakes (31 against M4's 44 of 520 on the checking half), which is worth a second try. Our photos are
 at most 500 px on the long side, so training at 640 px only upscales them.
@@ -713,7 +711,7 @@ change rule on one clip. The app uses 2 s from M6.
 The no-snake video failures are kinds of photo the snake check has never seen. More of the kinds it already knew did
 not help in M5 (`distil_oi_v2` got 5.67%). So `distil_oi_v3` is `distil_oi` exactly, with 3,186 photos of seven new
 kinds added to the "other" class (section 2.5), about 7% of training draws. A shuffled-label control runs beside it.
-The recipe and the decision rule were fixed before any run (`m6-snakecheck:results/m6/snake_check/README.md`).
+The recipe and the decision rule were fixed before any run (`results/m6/snake_check/README.md`).
 
 `distil_oi_v3` replaces `distil_oi` only if all four hold:
 
@@ -723,7 +721,7 @@ The recipe and the decision rule were fixed before any run (`m6-snakecheck:resul
 4. At every frame speed, fewer of the 603 dev no-snake clips start a sighting than `distil_oi`'s 134 / 118 / 110 / 91,
    and at most 4 fewer of the 404 dev snake clips start one than its 375 / 367 / 358 / 343.
 
-Result (`m6-snakecheck:results/m6/snake_check/results/decision.json`): rules 1 to 3 pass, rule 4 fails, so
+Result (`results/m6/snake_check/results/decision.json`): rules 1 to 3 pass, rule 4 fails, so
 `distil_oi` stays.
 
 | Check | `distil_oi` (M5) | `distil_oi_v3` | Rule |
@@ -746,14 +744,14 @@ The test split comes from iNaturalist, like the training photos, and the M5 live
 than test. So after the M5 review we ran the app's pipeline on the species pages of indiansnakes.org, the website of
 the Indian Snakebite Initiative [7]. 160 of its 266 species are among our classes; up to 4 photos each gave 478 scored
 photos (one file could not be decoded). None is within 4 pHash bits of any of our 121,566 photos; the closest is 6
-bits away (`m6-indiansnakes-local:results/m6/indiansnakes/README.md`).
+bits away (`results/m6/indiansnakes/README.md`).
 
 This ran on 28 November with the app's thresholds of that day: the M5 classifier and snake check with the stricter
 post-test refit behind the M4 gate (theta_d 0.0394), not the M6 thresholds
-(`m6-indiansnakes-local:app/assets/model/pipeline.json`).
+(`app/assets/model/pipeline.json` before M6).
 
 Table 9. indiansnakes.org, 478 photos of 160 species; intervals from 1,000 resamples of whole species
-(`m6-indiansnakes-local:results/m6/indiansnakes/site_summary.json`, `README.md`).
+(`results/m6/indiansnakes/site_summary.json`, `README.md`).
 
 | Measure | indiansnakes.org | Locked test, for comparison |
 |---|---:|---:|
@@ -772,7 +770,7 @@ top-1 row compares like with like.
 
 ### 6.10 The app and deployment
 
-**App with M6 thresholds** (`m6-app`, `app/tool/m6/set_thresholds.py`). `pipeline.json` now holds the M6 thresholds,
+**App with M6 thresholds** (`app/tool/m6/set_thresholds.py`). `pipeline.json` now holds the M6 thresholds,
 with the frozen M5 set kept beside them. The tool refuses to write if the thresholds were fitted for a different snake
 check cut or prior tau. The golden decisions were regenerated: of the 200 rows, none that was "dangerous" became
 "not on the WHO list". `flutter test`: 166 passed, 3 skipped.
@@ -799,7 +797,7 @@ both the classifier and the snake check, so we do not use it.
 > reports in thirty seconds on 28 November). State the two phones, the distance, whether the alert arrived and was
 > relayed, and the time it took.
 
-**The web demo** (`m6-space:deploy/space/`). Built, 14 tests pass (the engine against the reference pipeline and
+**The web demo** (`deploy/space/`). Built, 14 tests pass (the engine against the reference pipeline and
 `decide.py`), launched locally with Gradio 6.32.0 and checked in a browser at 1280 and 375 px wide. The model files
 are not in git; `fetch_models.py` places them and checks each SHA-256, and the page refuses to start on a wrong file.
 
@@ -881,7 +879,7 @@ guideline is "All rights reserved"; we store only passage ids and page numbers, 
 permission (M3 report, section 7). The indiansnakes.org photos and some video clips cannot be shown publicly.
 
 **Privacy.** The web demo uses an uploaded photo only to answer and asks users not to upload photos of people
-(`m6-space:deploy/space/how_to_use.md`). Community review shares a sighting only after the user confirms, with a
+(`deploy/space/how_to_use.md`). Community review shares a sighting only after the user confirms, with a
 separate choice about training consent (M4 report, section 10.2).
 
 ## 9. Tools and reproducibility
@@ -897,7 +895,7 @@ separate choice about training consent (M4 report, section 10.2).
 | Demo | Gradio 6.32.0 on Hugging Face Spaces |
 | Teachers | B1 (distillation into the classifier), BioCLIP (distillation into the snake check), BioCLIP 2 and OpenCLIP (AniDex) |
 
-Sources: M3 report, section 8; M5 report, section 2.4; `m6-space:deploy/space/README.md`.
+Sources: M3 report, section 8; M5 report, section 2.4; `deploy/space/README.md`.
 
 **Reproducing.** Each data step is one notebook that reads named inputs and saves a private Kaggle dataset, so any
 step reruns alone (M2 report, section 3). Every random choice uses a fixed seed. FREEZE.md records every frozen model's
@@ -997,11 +995,11 @@ The frozen pipeline was scored once on test (section 6.1). The app's column has 
 | M6 thresholds | `results/m6/thresholds/m6_thresholds.json` |
 | M6 unknown sweep | `results/m6/unknown/` |
 | M6 video path, video rule, lock switch | `results/m6/video_gate/`, `results/m6/video_rule/`, `results/m6/lock_switch/` |
-| M6 multi-snake checks | `results/m6/multi_snake/`; detector retrain on the detector branch, `results/m6/detector/` |
-| Snake-check retrain | `m6-snakecheck:results/m6/snake_check/` |
-| indiansnakes.org test | `m6-indiansnakes-local:results/m6/indiansnakes/` |
-| App | `app/`; M5 app notes in `documentation/milestone 5/app-m5.md`; M6 thresholds tool `m6-app:app/tool/m6/set_thresholds.py` |
-| Web demo | `m6-space:deploy/space/` |
+| M6 multi-snake checks | `results/m6/multi_snake/`; detector retrain in `results/m6/detector/` |
+| Snake-check retrain | `results/m6/snake_check/` |
+| indiansnakes.org test | `results/m6/indiansnakes/` |
+| App | `app/`; M5 app notes in `documentation/milestone 5/app-m5.md`; M6 thresholds tool `app/tool/m6/set_thresholds.py` |
+| Web demo | `deploy/space/` |
 
 ## References
 
