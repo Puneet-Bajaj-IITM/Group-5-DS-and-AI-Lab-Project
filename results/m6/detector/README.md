@@ -1,6 +1,6 @@
 # M6 detector: find every snake when a photo holds two or more
 
-Prepared, not yet run. The M4 detector (YOLO26n, 320 px) merges two snakes side by side into one low-scoring box.
+Run on 1 Dec 2026 (n320, n640); M4 stays. The retrained detectors find both snakes in 128 and 139 of 300 pairs (M4 90) but add second boxes on 17 and 18 of 1,000 one-snake photos and 9 and 5 of 600 non-snakes, failing the mark set before the run; a second-box score cut fitted on half the sets leaves fewer pairs than M4 on the other half (`second_box_cut.json`). Run summaries: `summary_n320.json`, `summary_n640.json`. The M4 detector (YOLO26n, 320 px) merges two snakes side by side into one low-scoring box.
 With the app's halves pass (PR #44) both snakes are found in 90 of 300 validation pairs. This retrain adds
 synthetic multi-snake photos to the M4 recipe and trains at 640 px, with 320 px as the comparison.
 
