@@ -825,12 +825,14 @@ are not in git; `fetch_models.py` places them and checks each SHA-256, and the p
 
 ### 7.1 The negative results of M6
 
-We report three M6 tries that did not work, because they tell the next team where not to look:
+We report four M6 findings from tries that did not work, because they tell the next team where not to look:
 
 - **Averaging P(snake) over time does not stop no-snake video.** Every setting lost more than 1% of snake clips before
   it blocked much (section 6.6).
 - **More pairs found means more phantom boxes** with this recipe. A cut on the second box's score removes both
   (section 6.7).
+- **New kinds of still photo do not make the snake check stricter.** The retrained check kept its validation
+  numbers but its cut fell, and more dev no-snake clips started a sighting (section 6.8).
 - **Fixing thresholds does not fix the classifier.** The 0.97 refit meets the safety bound on validation only by
   calling one harmless snake in three dangerous. The M3 report already found that every decision rule lies on one
   recall against false-alarm curve (M3 report, section 2.3); moving along it is all a threshold can do.
