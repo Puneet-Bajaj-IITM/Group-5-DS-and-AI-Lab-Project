@@ -15,6 +15,11 @@ import '../util/geo.dart';
 import '../widgets/common.dart';
 import 'first_aid_screen.dart';
 
+/// Shown with every snake result: on real photos of several snakes the app boxes all of them in only 1 of 55
+/// (results/m6/detector/README.md), so it must not imply it found them all.
+const missedSnakeNote =
+    'The app can miss a snake that touches or hides behind another. If you see more, photograph each one on its own.';
+
 class ResultScreen extends StatefulWidget {
   const ResultScreen({super.key, required this.identification, this.photoPath, this.sighting});
 
@@ -227,6 +232,10 @@ class _ResultScreenState extends State<ResultScreen> {
                   childrenPadding: EdgeInsets.zero,
                   children: [for (final t in _id.top.skip(1)) _SpeciesRow(score: t)],
                 ),
+            ],
+            if (_id.snakeFound) ...[
+              const SizedBox(height: 8),
+              Text(missedSnakeNote, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
             ],
             const SectionTitle('First aid'),
             OutlinedButton.icon(

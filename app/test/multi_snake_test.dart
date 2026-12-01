@@ -97,6 +97,23 @@ void main() {
     expect(boxLabels(tester), ['${krait.displayName} · 80%']);
   });
 
+  // Real Open Images photos: the app boxes every snake in only 1 of 55 groups (results/m6/detector/README.md),
+  // so every snake result says a snake can be missed; a photo with no snake says nothing about it.
+  testWidgets('one snake: says another snake can be missed', (tester) async {
+    await pumpResult(tester, photo(dangerous));
+    expect(find.text(missedSnakeNote), findsOneWidget);
+  });
+
+  testWidgets('several snakes: still says one more can be missed', (tester) async {
+    await pumpResult(tester, photo(notListed, others: [dangerous]));
+    expect(find.text(missedSnakeNote), findsOneWidget);
+  });
+
+  testWidgets('no snake found: no missed-snake note', (tester) async {
+    await pumpResult(tester, rule.fromAnswer(ModelAnswer.noSnake));
+    expect(find.text(missedSnakeNote), findsNothing);
+  });
+
   testWidgets('could be dangerous: "Snake · not sure", no species and no percentages', (tester) async {
     await pumpResult(tester, photo(unknown));
     expect(boxLabels(tester), ['Snake · not sure']);
