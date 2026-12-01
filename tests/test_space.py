@@ -64,6 +64,12 @@ def test_vendored_files_match_their_sources():
     assert sync.stale(WORK) == []
 
 
+def test_vendored_code_needs_nothing_outside_the_space():
+    # the Space runs from /app, so a path built from parents[2] fails there (IndexError at import)
+    for path in (SPACE / "vendor").glob("*.py"):
+        assert "parents[" not in path.read_text(), path.name
+
+
 def test_presets_are_licensed_and_credited(presets):
     credits = (SPACE / "examples/CREDITS.md").read_text()
     assert set(presets) == set(EXPECTED)

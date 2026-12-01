@@ -7,8 +7,6 @@ compares and exits 1 on a difference (tests/test_space.py runs it when the sourc
 Usage: python deploy/space/sync.py [--work <ds-lab-feasibility folder>] [--check]
 """
 import argparse
-import filecmp
-import shutil
 import sys
 from pathlib import Path
 
@@ -28,16 +26,32 @@ VENDORED = {
     "models/species.json": ("repo", "app/assets/species.json"),
 }
 
+# The frozen file finds reference_pipeline through the work folder's layout; in the Space it sits beside it, and the
+# Space's shallow /app path has no parents[2], so the line is dropped from the copy.
+PATCHES = {
+    "vendor/reference_frozen.py": ('sys.path.insert(0, str(HERE.parents[2] / "m4-final/for-jayesh"))\n', ""),
+}
+
 
 def sources(work):
     roots = {"repo": REPO, "work": Path(work)}
     return {HERE / dest: roots[root] / rel for dest, (root, rel) in VENDORED.items()}
 
 
+def expected(dest, src):
+    """The bytes the vendored file should hold: the source, with its patch applied."""
+    data = src.read_bytes()
+    if patch := PATCHES.get(str(dest.relative_to(HERE))):
+        old, new = (part.encode() for part in patch)
+        if old not in data:
+            sys.exit(f"patch for {dest.relative_to(HERE)} no longer matches its source")
+        data = data.replace(old, new)
+    return data
+
+
 def stale(work):
-    """Vendored files that are missing or differ from their source."""
-    return [dest for dest, src in sources(work).items()
-            if not dest.exists() or not filecmp.cmp(src, dest, shallow=False)]
+    """Vendored files that are missing or differ from their (patched) source."""
+    return [dest for dest, src in sources(work).items() if not dest.exists() or dest.read_bytes() != expected(dest, src)]
 
 
 def main():
@@ -54,7 +68,7 @@ def main():
         sys.exit(1 if changed else 0)
     for dest in changed:
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(sources(args.work)[dest], dest)
+        dest.write_bytes(expected(dest, sources(args.work)[dest]))
         print("copied", dest.relative_to(HERE))
 
 
