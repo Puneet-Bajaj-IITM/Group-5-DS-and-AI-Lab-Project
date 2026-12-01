@@ -32,7 +32,8 @@ NO_SNAKE, ERROR = "no_snake", "error"
 DISPLAY_MAX_SIDE = 1024
 BOX_COLOUR = (255, 40, 40)
 BOX_WIDTH_SHARE = 0.006
-READ_ERRORS = (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError)
+# ImportError: when ultralytics is loaded it patches Image.open, which then tries pi_heif on unreadable files
+READ_ERRORS = (UnidentifiedImageError, OSError, ValueError, ImportError, Image.DecompressionBombError)
 UNREADABLE = "We could not read that file as a photo. Please upload a JPG or PNG photo."
 NO_FILE = "Please upload a photo or pick one of the examples first."
 
