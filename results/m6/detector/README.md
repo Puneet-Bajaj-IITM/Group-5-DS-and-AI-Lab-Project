@@ -97,3 +97,11 @@ in place of 4,000. Two variants: `n640v2` (YOLO26n) and `s640v2` (YOLO26s), both
 - validation one-snake photos with 2+ boxes: at most 3 of 1,000; validation non-snakes with 2+ boxes: at most 1 of 600;
 - both negative controls at or under 5%.
 The detector that passes with the most real snakes boxed goes to the app. The real photos are only scored, never fitted.
+
+**Result (1 Dec 2026): both fail; M4 stays.** Validation with the app's rule: pairs with both snakes found n640v2 172
+and s640v2 142 of 300 (v1 n640 139), one-snake photos with 2+ boxes 22 and 23 of 1,000 (mark 3), non-snakes with 2+
+boxes 2 and 2 of 600 (mark 1). Real photos (`score_real.json`): snakes boxed 57 and 55 of 140 (mark: more than 58),
+every snake boxed in 6 and 4 of 55 photos, one-snake photos with 2+ boxes 12 and 8 of 500 (mark 5). Controls 0.
+The junk backgrounds did not remove the extra boxes, and more composites raised the stitched pairs without moving
+real multi-snake photos at all: what synthetic pairs teach does not carry over to real groups of snakes. Training
+took 74 min (n640v2) and 120 min (s640v2) on a T4 (`summary_n640v2.json`, `summary_s640v2.json`).
