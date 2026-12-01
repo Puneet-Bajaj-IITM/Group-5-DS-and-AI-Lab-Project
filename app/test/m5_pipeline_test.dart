@@ -24,7 +24,9 @@ void main() {
     expect(check.cutoff, 0.20484977503483762);
     expect(check.inputSize, 256);
     expect(settings.classifier.priorTau, 0.5);
-    expect(settings.thresholds.thetaWho, double.infinity);
+    // M6's 0.97-bound refit uses the WHO head (finite theta_who); the frozen M5 set does not.
+    expect(settings.thresholds.thetaWho.isFinite, isTrue);
+    expect(settings.frozenThresholds!.thetaWho, double.infinity);
   });
 
   test('the snake check calls a snake at the cut-off and above', () {

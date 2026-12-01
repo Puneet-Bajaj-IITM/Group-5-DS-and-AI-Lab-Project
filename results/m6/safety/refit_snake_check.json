@@ -1,0 +1,249 @@
+{
+ "variant": "flip + prior",
+ "tau": 0.5,
+ "snake_cut": 0.20484977503483762,
+ "snake_check_kept": {
+  "calibration": 0.9901237654706838,
+  "validation": 0.991953821934581
+ },
+ "frozen_thresholds": {
+  "calibration": {
+   "bound_behind_gate": 0.9496594689232565,
+   "recall_behind_gate": 0.9646643109540636,
+   "false_alarm_calibration": 0.1932411674347158,
+   "unknown_share_calibration": 0.07750968871108889
+  },
+  "validation": {
+   "photos": 17151,
+   "who_listed": 2131,
+   "who_recall": 0.9680900985452839,
+   "who_recall_ci": [
+    0.956520477428146,
+    0.9777152211872566
+   ],
+   "false_alarm": 0.22554184226369656,
+   "verdicts": {
+    "total": 17151,
+    "dangerous": 6719,
+    "not_listed": 8677,
+    "unknown": 1755,
+    "reasons": {
+     "who_listed_mass": 4998,
+     "who_head": 0,
+     "top_species_dangerous": 4418,
+     "venomous_family_mass": 3979,
+     "dangerous_genus": 13,
+     "no_snake": 138,
+     "unclear_between_species": 1117,
+     "unfamiliar": 665,
+     "poor_image": 0
+    }
+   },
+   "unknown_species_verdicts": {
+    "total": 451,
+    "dangerous": 211,
+    "not_listed": 118,
+    "unknown": 122,
+    "reasons": {
+     "who_listed_mass": 159,
+     "who_head": 0,
+     "top_species_dangerous": 126,
+     "venomous_family_mass": 111,
+     "dangerous_genus": 0,
+     "no_snake": 0,
+     "unclear_between_species": 63,
+     "unfamiliar": 96,
+     "poor_image": 0
+    }
+   }
+  }
+ },
+ "search": [
+  {
+   "target": 0.95,
+   "bound_behind_gate": 0.9386379505978877,
+   "recall_behind_gate": 0.9558303886925795,
+   "false_alarm_calibration": 0.18341013824884791,
+   "unknown_share_calibration": 0.08326040755094387,
+   "thresholds": {
+    "temperature": 1.5851841617545683,
+    "temperature_who": 0.7729837681215675,
+    "theta_d": 0.10247437570188977,
+    "theta_who": Infinity,
+    "tau_unknown": 0.6611798278209527,
+    "theta_conf": 0.354303269142032,
+    "theta_v": 0.5,
+    "theta_genus": 0.5
+   }
+  },
+  {
+   "target": 0.9525,
+   "bound_behind_gate": 0.9386379505978877,
+   "recall_behind_gate": 0.9558303886925795,
+   "false_alarm_calibration": 0.18341013824884791,
+   "unknown_share_calibration": 0.08326040755094387,
+   "thresholds": {
+    "temperature": 1.5851841617545683,
+    "temperature_who": 0.7729837681215675,
+    "theta_d": 0.10247437570188977,
+    "theta_who": Infinity,
+    "tau_unknown": 0.6611798278209527,
+    "theta_conf": 0.354303269142032,
+    "theta_v": 0.5,
+    "theta_genus": 0.5
+   }
+  },
+  {
+   "target": 0.955,
+   "bound_behind_gate": 0.9496594689232565,
+   "recall_behind_gate": 0.9646643109540636,
+   "false_alarm_calibration": 0.1932411674347158,
+   "unknown_share_calibration": 0.07750968871108889,
+   "thresholds": {
+    "temperature": 1.5851841617545683,
+    "temperature_who": 0.7729837681215675,
+    "theta_d": 0.09202129880019957,
+    "theta_who": Infinity,
+    "tau_unknown": 0.6611798278209527,
+    "theta_conf": 0.354303269142032,
+    "theta_v": 0.5,
+    "theta_genus": 0.5
+   }
+  },
+  {
+   "target": 0.9575,
+   "bound_behind_gate": 0.9496594689232565,
+   "recall_behind_gate": 0.9646643109540636,
+   "false_alarm_calibration": 0.1932411674347158,
+   "unknown_share_calibration": 0.07750968871108889,
+   "thresholds": {
+    "temperature": 1.5851841617545683,
+    "temperature_who": 0.7729837681215675,
+    "theta_d": 0.09202129880019957,
+    "theta_who": Infinity,
+    "tau_unknown": 0.6611798278209527,
+    "theta_conf": 0.354303269142032,
+    "theta_v": 0.5,
+    "theta_genus": 0.5
+   }
+  },
+  {
+   "target": 0.96,
+   "bound_behind_gate": 0.9496594689232565,
+   "recall_behind_gate": 0.9646643109540636,
+   "false_alarm_calibration": 0.1932411674347158,
+   "unknown_share_calibration": 0.07750968871108889,
+   "thresholds": {
+    "temperature": 1.5851841617545683,
+    "temperature_who": 0.7729837681215675,
+    "theta_d": 0.09202129880019957,
+    "theta_who": Infinity,
+    "tau_unknown": 0.6611798278209527,
+    "theta_conf": 0.354303269142032,
+    "theta_v": 0.5,
+    "theta_genus": 0.5
+   }
+  },
+  {
+   "target": 0.9625,
+   "bound_behind_gate": 0.9496594689232565,
+   "recall_behind_gate": 0.9646643109540636,
+   "false_alarm_calibration": 0.1932411674347158,
+   "unknown_share_calibration": 0.07750968871108889,
+   "thresholds": {
+    "temperature": 1.5851841617545683,
+    "temperature_who": 0.7729837681215675,
+    "theta_d": 0.09202129880019957,
+    "theta_who": Infinity,
+    "tau_unknown": 0.6611798278209527,
+    "theta_conf": 0.354303269142032,
+    "theta_v": 0.5,
+    "theta_genus": 0.5
+   }
+  },
+  {
+   "target": 0.965,
+   "bound_behind_gate": 0.9583333333333334,
+   "recall_behind_gate": 0.9717314487632509,
+   "false_alarm_calibration": 0.21228878648233487,
+   "unknown_share_calibration": 0.06725840730091262,
+   "thresholds": {
+    "temperature": 1.5851841617545683,
+    "temperature_who": 0.7729837681215675,
+    "theta_d": 0.07269143597756854,
+    "theta_who": Infinity,
+    "tau_unknown": 0.6611798278209527,
+    "theta_conf": 0.354303269142032,
+    "theta_v": 0.5,
+    "theta_genus": 0.5
+   }
+  }
+ ],
+ "chosen": {
+  "target": 0.965,
+  "bound_behind_gate": 0.9583333333333334,
+  "recall_behind_gate": 0.9717314487632509,
+  "false_alarm_calibration": 0.21228878648233487,
+  "unknown_share_calibration": 0.06725840730091262,
+  "thresholds": {
+   "temperature": 1.5851841617545683,
+   "temperature_who": 0.7729837681215675,
+   "theta_d": 0.07269143597756854,
+   "theta_who": Infinity,
+   "tau_unknown": 0.6611798278209527,
+   "theta_conf": 0.354303269142032,
+   "theta_v": 0.5,
+   "theta_genus": 0.5
+  }
+ },
+ "refit_validation": {
+  "photos": 17151,
+  "who_listed": 2131,
+  "who_recall": 0.9760675739089629,
+  "who_recall_ci": [
+   0.9661851208837512,
+   0.9840736151189113
+  ],
+  "false_alarm": 0.2503762793497893,
+  "verdicts": {
+   "total": 17151,
+   "dangerous": 7075,
+   "not_listed": 8511,
+   "unknown": 1565,
+   "reasons": {
+    "who_listed_mass": 5403,
+    "who_head": 0,
+    "top_species_dangerous": 4418,
+    "venomous_family_mass": 3979,
+    "dangerous_genus": 12,
+    "no_snake": 138,
+    "unclear_between_species": 948,
+    "unfamiliar": 614,
+    "poor_image": 0
+   }
+  },
+  "unknown_species_verdicts": {
+   "total": 451,
+   "dangerous": 228,
+   "not_listed": 116,
+   "unknown": 107,
+   "reasons": {
+    "who_listed_mass": 179,
+    "who_head": 0,
+    "top_species_dangerous": 126,
+    "venomous_family_mass": 111,
+    "dangerous_genus": 0,
+    "no_snake": 0,
+    "unclear_between_species": 51,
+    "unfamiliar": 86,
+    "poor_image": 0
+   }
+  }
+ },
+ "negative_control_shuffled_logits": {
+  "bound_behind_gate": 0.32851722048011806,
+  "recall_behind_gate": 0.36042402826855124,
+  "false_alarm_calibration": 0.3566820276497696,
+  "unknown_share_calibration": 0.06663332916614577
+ }
+}

@@ -1,0 +1,121 @@
+kind,species,path,licence,verdict,top1,p_snake,right
+snake,Naja naja,val/naja_naja/inaturalist_5417854.jpg,cc-by,dangerous,Naja kaouthia,0.9701416492462158,False
+snake,Naja naja,val/naja_naja/inaturalist_33233990.jpg,cc-by,dangerous,Ptyas mucosa,0.9668982625007629,False
+snake,Naja naja,val/naja_naja/inaturalist_33233995.jpg,cc-by,dangerous,Ptyas mucosa,0.9757035970687866,False
+snake,Naja naja,val/naja_naja/inaturalist_33233996.jpg,cc-by,dangerous,Ptyas mucosa,0.9720404744148254,False
+snake,Naja naja,val/naja_naja/inaturalist_52744144.jpg,cc-by,dangerous,Naja naja,0.9687972664833069,True
+snake,Naja naja,val/naja_naja/inaturalist_68693922.jpg,cc-by,dangerous,Naja naja,0.977809727191925,True
+snake,Naja naja,val/naja_naja/inaturalist_89446471.jpg,cc-by,dangerous,Oligodon arnensis,0.9752972722053528,False
+snake,Naja naja,val/naja_naja/inaturalist_89446540.jpg,cc-by,dangerous,Coelognathus helena,0.974973738193512,False
+snake,Naja naja,val/naja_naja/inaturalist_113856917.jpg,cc-by-sa,dangerous,Naja naja,0.9588986039161682,True
+snake,Naja naja,val/naja_naja/inaturalist_113856920.jpg,cc-by-sa,dangerous,Naja naja,0.9597522616386414,True
+snake,Naja naja,val/naja_naja/inaturalist_113856926.jpg,cc-by-sa,dangerous,Dendrelaphis tristis,0.9638708829879761,False
+snake,Naja naja,val/naja_naja/inaturalist_178903390.jpg,cc-by,dangerous,Naja naja,0.9673461318016052,True
+snake,Naja naja,val/naja_naja/inaturalist_218459396.jpg,cc-by,dangerous,Naja naja,0.9675812125205994,True
+snake,Naja naja,val/naja_naja/inaturalist_218459436.jpg,cc-by,dangerous,Naja naja,0.9650478363037109,True
+snake,Naja naja,val/naja_naja/inaturalist_218459494.jpg,cc-by,dangerous,Naja naja,0.9719812273979187,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_168987290.jpg,cc-by,dangerous,Bungarus caeruleus,0.973358154296875,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_202400585.jpg,cc-by,dangerous,Bungarus caeruleus,0.9801539182662964,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_330308579.jpg,cc-by,dangerous,Bungarus caeruleus,0.9734491109848022,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_330308608.jpg,cc-by,dangerous,Bungarus caeruleus,0.968596339225769,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_330308639.jpg,cc-by,dangerous,Bungarus caeruleus,0.9636343717575073,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_330308668.jpg,cc-by,dangerous,Bungarus caeruleus,0.9789271950721741,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_330308692.jpg,cc-by,dangerous,Bungarus caeruleus,0.9750643372535706,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_389358504.jpg,cc-by,dangerous,Bungarus caeruleus,0.9640027284622192,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_389358530.jpg,cc-by,dangerous,Bungarus caeruleus,0.9641717076301575,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_435041467.jpg,cc-by,dangerous,Bungarus caeruleus,0.960575520992279,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_435041478.jpg,cc-by,dangerous,Bungarus caeruleus,0.9556416273117065,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_435041502.jpg,cc-by,dangerous,Bungarus caeruleus,0.9584651589393616,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_435041524.jpg,cc-by,dangerous,Bungarus caeruleus,0.9633098244667053,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_435041548.jpg,cc-by,dangerous,Bungarus caeruleus,0.9530141949653625,True
+snake,Bungarus caeruleus,val/bungarus_caeruleus/inaturalist_444825947.jpg,cc-by,dangerous,Bungarus caeruleus,0.9729312062263489,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_10970044.jpg,cc-by,dangerous,Daboia russelii,0.9668786525726318,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_19740312.jpg,cc-by,dangerous,Daboia russelii,0.9715486764907837,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_32528083.jpg,cc-by,dangerous,Daboia russelii,0.9772032499313354,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_32528104.jpg,cc-by,dangerous,Daboia russelii,0.9765197038650513,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_53050253.jpg,cc-by,dangerous,Daboia russelii,0.9371617436408997,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_53050290.jpg,cc-by,dangerous,Daboia russelii,0.9672712683677673,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_53050309.jpg,cc-by,dangerous,Daboia russelii,0.9652107357978821,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_53050326.jpg,cc-by,dangerous,Daboia russelii,0.9656440615653992,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_59775685.jpg,cc-by,dangerous,Daboia russelii,0.9543682932853699,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_59775697.jpg,cc-by,dangerous,Daboia russelii,0.9642340540885925,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_90905808.jpg,cc-by,dangerous,Daboia russelii,0.9614656567573547,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_90905817.jpg,cc-by,dangerous,Daboia russelii,0.9569834470748901,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_90905821.jpg,cc-by,dangerous,Daboia russelii,0.968592643737793,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_98688389.jpg,cc-by,dangerous,Daboia russelii,0.958236813545227,True
+snake,Daboia russelii,val/daboia_russelii/inaturalist_199370629.jpg,cc-by,dangerous,Daboia russelii,0.9643267393112183,True
+snake,Echis carinatus,val/echis_carinatus/inaturalist_29759031.jpg,cc-by,dangerous,Echis carinatus,0.966566801071167,True
+snake,Echis carinatus,val/echis_carinatus/inaturalist_113099684.jpg,cc-by-sa,dangerous,Echis carinatus,0.9609615206718445,True
+snake,Echis carinatus,val/echis_carinatus/inaturalist_223433607.jpg,cc-by,dangerous,Echis carinatus,0.9772588014602661,True
+snake,Echis carinatus,val/echis_carinatus/inaturalist_223513546.jpg,cc-by,dangerous,Echis carinatus,0.9652714729309082,True
+snake,Echis carinatus,val/echis_carinatus/inaturalist_223513703.jpg,cc-by,dangerous,Echis carinatus,0.971045970916748,True
+snake,Echis carinatus,val/echis_carinatus/inaturalist_223513722.jpg,cc-by,dangerous,Echis carinatus,0.9497501254081726,True
+snake,Echis carinatus,val/echis_carinatus/inaturalist_223513866.jpg,cc-by,dangerous,Echis carinatus,0.9651451110839844,True
+snake,Echis carinatus,val/echis_carinatus/inaturalist_223692721.jpg,cc-by,dangerous,Echis carinatus,0.969079852104187,True
+snake,Echis carinatus,val/echis_carinatus/inaturalist_223692832.jpg,cc-by,dangerous,Eryx conicus,0.9685941934585571,False
+snake,Echis carinatus,val/echis_carinatus/inaturalist_264295819.jpg,cc-by,dangerous,Echis carinatus,0.9780624508857727,True
+snake,Echis carinatus,val/echis_carinatus/inaturalist_264295866.jpg,cc-by,dangerous,Echis carinatus,0.9709758758544922,True
+snake,Echis carinatus,val/echis_carinatus/inaturalist_264295902.jpg,cc-by,dangerous,Echis carinatus,0.971224308013916,True
+snake,Echis carinatus,val/echis_carinatus/inaturalist_280493651.jpg,cc-by,dangerous,Echis carinatus,0.9525794386863708,True
+snake,Echis carinatus,val/echis_carinatus/inaturalist_283015165.jpg,cc-by,dangerous,Echis carinatus,0.9627789258956909,True
+snake,Echis carinatus,val/echis_carinatus/inaturalist_309337841.jpg,cc-by,dangerous,Echis carinatus,0.9744133949279785,True
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_11948353.jpg,cc-by,not_listed,Ptyas mucosa,0.9515377283096313,True
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_11949720.jpg,cc-by,dangerous,Ptyas mucosa,0.960961103439331,False
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_11949722.jpg,cc-by,dangerous,Ptyas mucosa,0.9636105895042419,False
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_59275386.jpg,cc-by,dangerous,Ptyas mucosa,0.9504148960113525,False
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_59381183.jpg,cc-by,dangerous,Ptyas mucosa,0.9485584497451782,False
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_59381267.jpg,cc-by,dangerous,Ptyas mucosa,0.9713918566703796,False
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_92602227.jpg,cc-by,dangerous,Ptyas mucosa,0.3062558174133301,False
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_92602244.jpg,cc-by,no_snake,,0.07252922654151917,False
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_108218525.jpg,cc-by,unknown,Ptyas mucosa,0.9740636348724365,False
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_108218528.jpg,cc-by,not_listed,Ptyas mucosa,0.9629283547401428,True
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_108218530.jpg,cc-by,not_listed,Ptyas mucosa,0.9702206254005432,True
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_108218531.jpg,cc-by,unknown,Ptyas mucosa,0.9572970271110535,False
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_108218532.jpg,cc-by,not_listed,Ptyas mucosa,0.9606965184211731,True
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_108218534.jpg,cc-by,unknown,Ptyas mucosa,0.9655203819274902,False
+snake,Ptyas mucosa,val/ptyas_mucosa/inaturalist_108218536.jpg,cc-by,dangerous,Ptyas mucosa,0.9623111486434937,False
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_5473886.jpg,cc-by,unknown,Fowlea piscator,0.9630721807479858,False
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_5473887.jpg,cc-by,unknown,Fowlea piscator,0.9702324867248535,False
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_5473888.jpg,cc-by,unknown,Fowlea piscator,0.9652864933013916,False
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_46345542.jpg,cc-by,unknown,Fowlea piscator,0.9643287658691406,False
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_52275633.jpg,cc-by-sa,unknown,Fowlea piscator,0.9262105226516724,False
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_52275644.jpg,cc-by-sa,unknown,Fowlea piscator,0.9607592225074768,False
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_52275653.jpg,cc-by-sa,unknown,Fowlea piscator,0.9691916704177856,False
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_52968987.jpg,cc-by,not_listed,Fowlea piscator,0.9542005658149719,True
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_62846314.jpg,cc-by,dangerous,Python molurus,0.9673098921775818,False
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_62846319.jpg,cc-by,dangerous,Ptyas mucosa,0.39913323521614075,False
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_68184280.jpg,cc-by,unknown,Fowlea piscator,0.9657938480377197,False
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_112519819.jpg,cc-by-sa,unknown,Fowlea piscator,0.9720675945281982,False
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_112519821.jpg,cc-by-sa,unknown,Fowlea piscator,0.9748491644859314,False
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_114168465.jpg,cc-by-sa,not_listed,Fowlea piscator,0.9608483910560608,True
+snake,Fowlea piscator,val/fowlea_piscator/inaturalist_114168467.jpg,cc-by-sa,unknown,Fowlea piscator,0.9793158173561096,False
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_02c65fc2dddbd85f.jpg,cc-by-2.0,no_snake,,0.014104170724749565,True
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_0ca2db447051276e.jpg,cc-by-2.0,no_snake,,0.010817253962159157,True
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_1125f7cfcc8fab82.jpg,cc-by-2.0,no_snake,,0.009649248793721199,True
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_15322a2b633e1fdb.jpg,cc-by-2.0,no_snake,,0.11512895673513412,True
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_1d4614baaa513506.jpg,cc-by-2.0,no_snake,,0.011932815425097942,True
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_211c3b0bc8dcb5be.jpg,cc-by-2.0,no_snake,,0.012275682762265205,True
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_269a4fe6979a50c9.jpg,cc-by-2.0,no_snake,,0.01699656993150711,True
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_2e690e87302c31b6.jpg,cc-by-2.0,no_snake,,0.008844486437737942,True
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_32e4ca5bc2214424.jpg,cc-by-2.0,no_snake,,0.01891748048365116,True
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_34961cea9977c655.jpg,cc-by-2.0,no_snake,,0.015639130026102066,True
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_3966165eb0a5ee23.jpg,cc-by-2.0,no_snake,,0.006772462744265795,True
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_3afe227550adb4e6.jpg,cc-by-2.0,no_snake,,0.011235764250159264,True
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_41db136bd41e0039.jpg,cc-by-2.0,no_snake,,0.010046160779893398,True
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_42fb2efed0abbc76.jpg,cc-by-2.0,no_snake,,0.013019152916967869,True
+nonsnake,rope_hose_belt,images/rope_hose_belt/openimages_4704eebc2d714741.jpg,cc-by-2.0,no_snake,,0.01501764077693224,True
+nonsnake,earthworm,images/earthworm/inaturalist_119816171.jpg,cc-by,no_snake,,0.025687357410788536,True
+nonsnake,earthworm,images/earthworm/inaturalist_120036029.jpg,cc-by,no_snake,,0.031495753675699234,True
+nonsnake,earthworm,images/earthworm/inaturalist_150736222.jpg,cc0,no_snake,,0.019925229251384735,True
+nonsnake,earthworm,images/earthworm/inaturalist_258369267.jpg,cc-by,no_snake,,0.0243043415248394,True
+nonsnake,earthworm,images/earthworm/inaturalist_258927992.jpg,cc-by,no_snake,,0.00920278299599886,True
+nonsnake,earthworm,images/earthworm/inaturalist_264811830.jpg,cc-by,no_snake,,0.016780328005552292,True
+nonsnake,earthworm,images/earthworm/inaturalist_326616341.jpg,cc-by,no_snake,,0.011083262041211128,True
+nonsnake,earthworm,images/earthworm/inaturalist_377337458.jpg,cc-by,no_snake,,0.020426155999302864,True
+nonsnake,earthworm,images/earthworm/inaturalist_414698365.jpg,cc-by,no_snake,,0.015441243536770344,True
+nonsnake,earthworm,images/earthworm/inaturalist_503353921.jpg,cc0,no_snake,,0.02712463028728962,True
+nonsnake,earthworm,images/earthworm/inaturalist_536137226.jpg,cc0,no_snake,,0.020684141665697098,True
+nonsnake,earthworm,images/earthworm/inaturalist_580242551.jpg,cc0,no_snake,,0.016451628878712654,True
+nonsnake,earthworm,images/earthworm/inaturalist_587870668.jpg,cc-by,no_snake,,0.07550539076328278,True
+nonsnake,earthworm,images/earthworm/inaturalist_624328160.jpg,cc-by,no_snake,,0.01869964599609375,True
+nonsnake,earthworm,images/earthworm/inaturalist_631215445.jpg,cc-by,no_snake,,0.012502727098762989,True

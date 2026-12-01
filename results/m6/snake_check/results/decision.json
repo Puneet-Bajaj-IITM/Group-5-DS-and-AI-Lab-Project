@@ -1,0 +1,51 @@
+{
+ "rules": {
+  "1 control >= 90% false snakes": true,
+  "2 >= 99.0% val snakes kept": true,
+  "3 <= 31 of 600 val non-snakes": true,
+  "4 fewer dev no-snake starts at every latency, snake starts down <= 4": false
+ },
+ "replace_distil_oi": false,
+ "control_false": 0.9866666666666667,
+ "v3_false": 31,
+ "v3_kept": 0.9927117952305988,
+ "v3_cut": 0.1604374173868688,
+ "dev_starts": {
+  "distil_oi": {
+   "0.1": {
+    "snake": 375,
+    "no_snake": 134
+   },
+   "0.25": {
+    "snake": 367,
+    "no_snake": 118
+   },
+   "0.4": {
+    "snake": 358,
+    "no_snake": 110
+   },
+   "0.8": {
+    "snake": 343,
+    "no_snake": 91
+   }
+  },
+  "distil_oi_v3": {
+   "0.1": {
+    "snake": 378,
+    "no_snake": 147
+   },
+   "0.25": {
+    "snake": 372,
+    "no_snake": 125
+   },
+   "0.4": {
+    "snake": 371,
+    "no_snake": 121
+   },
+   "0.8": {
+    "snake": 360,
+    "no_snake": 101
+   }
+  }
+ }
+}
