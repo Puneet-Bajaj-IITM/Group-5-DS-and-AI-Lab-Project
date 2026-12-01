@@ -76,3 +76,24 @@ GPU time is estimated from the M4 run (1,148 s for 15,001 photos x 20 epochs at 
 **On the phone**, the live box takes 50 ms at 320 px today. A 640 px detector has 4x the pixels, and its phone time is **unmeasured**. Up to about 4x (200 ms) per run is possible, and the halves pass runs the detector three times when the top box is unsure. If 640 px found pairs on its own, the halves pass could go. The app reads one `input_size` (320) for every model, so a 640 px detector would also need its own input size in `pipeline.json` and the Dart code.
 
 **Next move.** Keep the M4 detector and the halves pass. To rerun, use the two commands above.
+
+## v2: junk backgrounds and 8,000 composites (pushed 1 Dec 2026, mark fixed before any result)
+
+**Why.** On real multi-snake photos v1 still mostly gives one box. We scored every detector on 55 Open Images photos
+with 2 to 5 human-boxed snakes (140 snakes) and 500 one-snake Open Images photos, matching boxes to snakes one to one
+(`score_real.py`, photo IDs in `real_multi_ids.txt`; the photos stay outside git). M4 boxes every snake in 1 of the
+55 photos (46 of 140 snakes), n640 in 6 (58 snakes). Keeping every box the detector outputs, with no NMS or
+containment rule, still gives at most 54 (M4) and 74 (n640) of 140, so the app's box rule is not what loses them. Two
+checks on extra boxes (snake check on the crop, U-Net mask cover) did not remove v1's phantoms without removing real
+second snakes (`verify_boxes.py`).
+
+**What changes.** Only the photos (`train_detector.py`, V2): every `negatives_v3` and `openimages_v3` photo from the
+M6 snake check (water and ground scenes, patterns, screens, lizards, slugs) added as backgrounds, and 8,000 composites
+in place of 4,000. Two variants: `n640v2` (YOLO26n) and `s640v2` (YOLO26s), both at 640 px.
+
+**Pass mark.** All of these, with the app's box rule:
+- real photos (`score_real.py`): more snakes boxed than n640's 58 of 140;
+- real one-snake photos with 2+ boxes: at most 5 of 500;
+- validation one-snake photos with 2+ boxes: at most 3 of 1,000; validation non-snakes with 2+ boxes: at most 1 of 600;
+- both negative controls at or under 5%.
+The detector that passes with the most real snakes boxed goes to the app. The real photos are only scored, never fitted.
