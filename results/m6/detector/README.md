@@ -142,3 +142,10 @@ paid model calls.
 
 **Laptop smoke (1 Dec).** `n640v3` with 11 photos boxed by the old model as stand-in labels: 60 detector photos
 (16 + 11 x 4), label files match their pixel boxes, export (1, 5, 8400). Not a result.
+
+**Result (8 Dec 2026): v3 fails; M4 stays.** Real photos (`score_real.json`): snakes boxed 61 of 140 (mark: more
+than 58, met), every snake boxed in 8 of 55 photos, one-snake photos with 2+ boxes 14 of 500 (mark 5). Validation with
+the app's rule: one-snake photos with 2+ boxes 19 of 1,000 (mark 3), non-snakes with 2+ boxes 3 of 600 (mark 1), pairs
+with both snakes found 173 of 300 (n640v2 172). Controls 0. Rescoring M4, n640, n640v2 and s640v2 in the same run gave
+their 1 Dec numbers exactly. Seed-to-seed spread is unmeasured, so +3 real snakes is a direction, not a proven gain;
+the phantoms are v1's and v2's. Training 77 min, 96 min in all, on Puneet's T4 (`summary_n640v3.json`).

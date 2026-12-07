@@ -2493,5 +2493,489 @@
     "boxes": 2
    }
   ]
+ },
+ "n640v3": {
+  "multi_photos": 55,
+  "multi_all_found": 8,
+  "snakes": 140,
+  "snakes_found": 61,
+  "multi_two_plus_boxes": 10,
+  "one_photos": 500,
+  "one_2plus": 14,
+  "one_no_box": 27,
+  "control_all_found": 0,
+  "control_ok": true,
+  "per_photo": [
+   {
+    "id": "016e81efab19caeb",
+    "found": [
+     false,
+     true
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "02c2ae0e286b3dde",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "032dba2913b03d02",
+    "found": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "042a69d2be4d7897",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "063c59c7b08cf8aa",
+    "found": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "07a39ab749f5a098",
+    "found": [
+     false,
+     false
+    ],
+    "boxes": 0
+   },
+   {
+    "id": "0ab147184cd5263b",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "0abfb2b626127ef4",
+    "found": [
+     false,
+     true
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "0b814415f1ecc0bd",
+    "found": [
+     false,
+     true
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "0d7e9c99bb0cd238",
+    "found": [
+     false,
+     true
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "0e537eddc5853448",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "0f10a09374f4e487",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "0f13f448693ab6ed",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "0f25dd002d26158b",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "106f22acee49d317",
+    "found": [
+     false,
+     false,
+     false
+    ],
+    "boxes": 0
+   },
+   {
+    "id": "1289e20129913a7f",
+    "found": [
+     true,
+     false,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "13b4d53ef273b3ea",
+    "found": [
+     true,
+     false,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "14c6eed0d1db6d2d",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 2
+   },
+   {
+    "id": "19903f932522bcb4",
+    "found": [
+     false,
+     true
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "1be83aeb9c6eff5e",
+    "found": [
+     false,
+     false,
+     false
+    ],
+    "boxes": 0
+   },
+   {
+    "id": "1fc2136fe0df1ec2",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "227bea1305adf9dd",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "3230bab9456631b8",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "3e2d0ca30508a8b0",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "408592b4ecf411cc",
+    "found": [
+     false,
+     true
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "42b51ec1c4b0c455",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "4c91ecee60a49147",
+    "found": [
+     true,
+     false,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "621f02baa15120dd",
+    "found": [
+     true,
+     true
+    ],
+    "boxes": 2
+   },
+   {
+    "id": "6b158f387d49e8d5",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "6b4b93b894047577",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 2
+   },
+   {
+    "id": "6d532ce72f8d0b81",
+    "found": [
+     false,
+     false
+    ],
+    "boxes": 0
+   },
+   {
+    "id": "6f513e34b28ff0a2",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "7466d696024c83d8",
+    "found": [
+     true,
+     false,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "75dbdeb51b6c31a9",
+    "found": [
+     true,
+     true
+    ],
+    "boxes": 2
+   },
+   {
+    "id": "770448d4e2eda248",
+    "found": [
+     true,
+     true
+    ],
+    "boxes": 2
+   },
+   {
+    "id": "7843a394aaa05dcd",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "7f7122dccbc076b9",
+    "found": [
+     true,
+     true,
+     true
+    ],
+    "boxes": 3
+   },
+   {
+    "id": "8872c151553b411e",
+    "found": [
+     false,
+     true
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "956881c7751b3dd0",
+    "found": [
+     true,
+     true
+    ],
+    "boxes": 2
+   },
+   {
+    "id": "a1162a0ad3891170",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "a1c581a56342be93",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "b42bffa0d87f7135",
+    "found": [
+     true,
+     true,
+     true
+    ],
+    "boxes": 3
+   },
+   {
+    "id": "bbd6ee3ac7aa37d7",
+    "found": [
+     false,
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "c443c0917894a2fa",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "ca746f4b4ba2082f",
+    "found": [
+     true,
+     false,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "cc78cb0dc3504d39",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "da7545f67bdb8af7",
+    "found": [
+     false,
+     true
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "de9455e8b419bb0d",
+    "found": [
+     true,
+     true
+    ],
+    "boxes": 2
+   },
+   {
+    "id": "e893646b244f957c",
+    "found": [
+     false,
+     true
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "eccf23c18c0dfd8a",
+    "found": [
+     false,
+     true
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "f1b0393391a68bc3",
+    "found": [
+     false,
+     true
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "f4b111c966ed467a",
+    "found": [
+     true,
+     true
+    ],
+    "boxes": 2
+   },
+   {
+    "id": "f548917dc25c5b31",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "f6a0a5466ad78aba",
+    "found": [
+     true,
+     false
+    ],
+    "boxes": 1
+   },
+   {
+    "id": "fb1c492ffad0006b",
+    "found": [
+     false,
+     true,
+     false
+    ],
+    "boxes": 1
+   }
+  ]
  }
 }
