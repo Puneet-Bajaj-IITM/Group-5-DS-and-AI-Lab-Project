@@ -1,4 +1,4 @@
-"""One Kaggle kernel folder per detector variant (train_detector.VARIANTS), all private, GPU T4, on Jayesh's account.
+"""One Kaggle kernel folder per detector variant (train_detector.VARIANTS), all private, GPU T4, on Puneet's account.
 
 Each folder holds kernel-metadata.json and a runner script carrying the committed repo files train_detector.py needs
 (git archive of HEAD, so the kernel runs exactly what is committed); the runner unpacks them, installs the M4 kernel's
@@ -18,7 +18,7 @@ REPO = HERE.parents[3]
 sys.path.insert(0, str(HERE.parent))
 from train_detector import DATASETS, VARIANTS  # noqa: E402
 
-OWNER = "jayeshbansal497"
+OWNER = "puneetbajajiitm"
 BUNDLE = ["src", "data/classes.csv", "data/m3", "app/assets/model/pipeline.json",
           "results/m4-final/for-jayesh/reference_pipeline.py", "results/m6/multi_snake/extra_boxes.py",
           "results/m6/multi_snake/split_pass.py", "results/m6/detector/make_composites.py",
