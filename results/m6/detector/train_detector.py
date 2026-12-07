@@ -49,9 +49,9 @@ V2_ORIGINS = ("negatives_v3", "openimages_v3")
 DATASETS = {"DET_DATA": "puneetbajajiitm/serpentguard-indian-snakes-clean",
             "DET_MASKS": "puneetbajajiitm/serpentguard-sam-masks",
             "DET_SUBSET": "puneetbajajiitm/serpentguard-m3-subset",
-            "DET_G4": "vikas25s/sg-m5-g4-train",   # its 18,769 non-snake training and 600 validation non-snakes
-            "DET_G4V3": "vikas25s/sg-m6-g4-train",  # the same plus the M6 snake-check junk kinds (V2 only)
-            "DET_REAL": "vikas25s/sg-m6-real-multi"}  # read_labels.py output: labelled.csv and images/ (V3 only)
+            "DET_G4": "jayeshbansal497/sg-m5-g4-train",   # its 18,769 non-snake training and 600 validation non-snakes
+            "DET_G4V3": "jayeshbansal497/sg-m6-g4-train",  # the same plus the M6 snake-check junk kinds (V2 only)
+            "DET_REAL": "jayeshbansal497/sg-m6-real-multi"}  # read_labels.py output: labelled.csv and images/ (V3 only)
 COMPOSITES = 4000          # about a fifth of the training photos; README says why
 NEGATIVES = 1500           # M4's non-snake backgrounds: 10% of its 15,001 training photos
 CALIBRATION_PHOTOS = 7999  # results/m5/g4/README.md

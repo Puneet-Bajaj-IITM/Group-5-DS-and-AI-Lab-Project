@@ -116,8 +116,14 @@ we box real ones. The four of us label about 1,600 CC-licensed iNaturalist photo
 **What changes.** One thing against `n640v2` (`train_detector.py`, V3): the photos marked done, read by
 `labelling/read_labels.py` (clipped, slivers and repeat boxes dropped, at least 2 boxes each), each repeated 4 times
 (REAL_REPEATS), so about 300 photos weigh about 1,200 among some 23,000. Variant `n640v3`, YOLO26n at 640 px, from the
-Kaggle dataset `vikas25s/sg-m6-real-multi` (`labelled.csv`, `images/`, `CREDITS.csv`). Before training we look at
+Kaggle dataset `jayeshbansal497/sg-m6-real-multi` (`labelled.csv`, `images/`, `CREDITS.csv`). Before training we look at
 `check_sheet.jpg` (16 photos with their boxes, every nested one first) and fix any wrong label by hand.
+
+**Labels in (8 Dec).** Only packs 3 and 4 came back: 801 photos looked at, 82 marked done, 81 usable (176 snakes).
+Of the 13 nested photos, 2 gave one coiled viper a second box on its own tail (428246234, 600300091); we dropped them,
+leaving 79 photos and 172 snakes, about 316 photo-views, a quarter of what was planned. Vikas's Kaggle token stopped
+working, so the run and its datasets moved to Jayesh's account; the non-snake copies match v2's inputs (18,769 +
+3,186 = 21,955 non-snakes, as v2's log shows).
 
 **Pass mark.** The same as v2, so the three versions compare directly:
 - real photos (`score_real.py`): more snakes boxed than n640's 58 of 140;
@@ -130,7 +136,7 @@ judge v1 and v2, so they are no longer untouched, but nothing was fitted to them
 Passing the mark is not enough for the app: the 640 px detector must also fit the phone's time budget, which is
 measured on a phone separately (above, "On the phone").
 
-**Cost.** One T4 run on Vikas's Kaggle, about 75 min (n640v2 took 74 min; 1,200 more photo-views add about 5%). No
+**Cost.** One T4 run on Jayesh's Kaggle, about 75 min (n640v2 took 74 min; 1,200 more photo-views add about 5%). No
 paid model calls.
 
 **Laptop smoke (1 Dec).** `n640v3` with 11 photos boxed by the old model as stand-in labels: 60 detector photos
