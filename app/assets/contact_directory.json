@@ -1,8 +1,34 @@
 {
   "schema_version": 1,
-  "revision": 20261125,
+  "revision": 20261208,
   "coverage": "Pilot directory; not nationwide coverage",
   "contacts": [
+    {
+      "id": "upforest-helpline",
+      "name": "Uttar Pradesh Forest Department wildlife helpline",
+      "phone": "1926",
+      "kind": "rescuer",
+      "locality": "Uttar Pradesh statewide",
+      "state": "Uttar Pradesh",
+      "source_url": "https://upforest.org/WLMS/home/Default.aspx",
+      "source_checked_at": "2026-12-08",
+      "verification_method": "official_website_not_called",
+      "notes": "Official UP Forest Department wildlife conflict helpline. Ask for the local authorized snake-rescue contact; confirm coverage and availability. Statewide line, not a distance-ranked responder.",
+      "location": null
+    },
+    {
+      "id": "dfo-farrukhabad",
+      "name": "Farrukhabad Divisional Forest Officer office",
+      "phone": "+915692241113",
+      "kind": "rescuer",
+      "locality": "Farrukhabad",
+      "state": "Uttar Pradesh",
+      "source_url": "https://farrukhabad.nic.in/directory/",
+      "source_checked_at": "2026-12-08",
+      "verification_method": "official_website_not_called",
+      "notes": "District forest office referral, not a confirmed individual snake handler. Ask for the authorized local rescuer; call to confirm current number and coverage. Office location is not mapped.",
+      "location": null
+    },
     {
       "id": "ws-delhi",
       "name": "Wildlife SOS Delhi helpline",

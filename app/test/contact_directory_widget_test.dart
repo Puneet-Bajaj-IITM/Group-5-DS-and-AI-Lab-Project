@@ -7,6 +7,7 @@ import 'package:serpentguard/screens/sos_screen.dart';
 import 'package:serpentguard/services/classifier.dart';
 import 'package:serpentguard/services/store.dart';
 import 'package:serpentguard/state/app_state.dart';
+import 'package:serpentguard/util/geo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers.dart';
@@ -59,5 +60,27 @@ void main() {
     expect(find.text('Saved'), findsOneWidget);
     expect(tester.takeException(), isNull);
     expect(state.contacts.single.kind.name, 'rescuer');
+  });
+
+  testWidgets('preloaded location defaults to nearby contacts instead of distant mapped contacts', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final catalog = loadCatalog();
+    final state = AppState(catalog: catalog, classifier: DemoClassifier(catalog, loadRules()),
+        store: await Store.open());
+    // Farrukhabad coordinates: no mapped pilot centre is nearby.
+    state.position = const GeoPoint(27.39, 79.58);
+    addTearDown(state.dispose);
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: state,
+        child: const MaterialApp(home: ContactsScreen())));
+    // The app shell has a repeating animation, so pump the directory future
+    // without waiting for the entire screen tree to become animation-free.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('25 km'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

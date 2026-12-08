@@ -56,6 +56,10 @@ class _ContactDirectoryPanelState extends State<ContactDirectoryPanel> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
+    // AppState can know the location before this panel is first built (for
+    // example, after app startup). Keep the nearby filter consistent with the
+    // explicit "Use my location" action in that case too.
+    if (state.position != null) _radiusKm ??= 25;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Find rescuers and vets', style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 8),
@@ -85,8 +89,8 @@ class _ContactDirectoryPanelState extends State<ContactDirectoryPanel> {
             value: _radiusKm,
             items: const [
               DropdownMenuItem(value: null, child: Text('All distances')),
-              DropdownMenuItem(value: 25, child: Text('Mapped within 25 km')),
-              DropdownMenuItem(value: 100, child: Text('Mapped within 100 km')),
+              DropdownMenuItem(value: 25, child: Text('25 km')),
+              DropdownMenuItem(value: 100, child: Text('100 km')),
             ],
             onChanged: (value) => setState(() => _radiusKm = value),
           ),

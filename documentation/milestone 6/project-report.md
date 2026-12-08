@@ -123,7 +123,7 @@ The TA listed these KPIs on 30 November 2026. This is where each one stands at t
 | Scenery swap | M5 test gap 0.057 (mark 0.084); models unchanged in M6 | 6.1 |
 | Multi-snake lock; no-snake feeds never "Dangerous" | Each boxed snake has its own lock (unit-tested, unmeasured on real clips); both snakes found in 90 of 300 joined validation pairs, every snake in 1 of 55 real photos of touching snakes. No-snake video still shows "Dangerous" on 24 of 32 runs | 6.5, 6.7 |
 | Latency | Photo 2.5 s, live verdict 655 ms on a Galaxy S23 FE (M5). The Dart preprocessing (63% of photo time) is open | 6.10 |
-| Offline rescuer lookup, addresses, two-phone Bluetooth SOS | Offline directory with 10 sourced numbers; two-phone test open | 3.8, 6.10 |
+| Offline rescuer lookup, addresses, two-phone Bluetooth SOS | Offline directory with 12 sourced contacts, including Farrukhabad Forest Department and UP Forest Department referrals; Vikas reports a two-phone nearby alert arrived within 10 s. Local responder coordinates and third-phone relay are not established | 3.8, 6.10 |
 
 ## 2. Data
 
@@ -886,9 +886,22 @@ section 9). int8 broke both the classifier and the snake check, so we do not use
 > PENDING (Jayesh Bansal): full-screen 9:16 live camera. `live_review_screen.dart` sized the preview to the sensor's
 > landscape ratio. State the fix, how the boxes are mapped to the new fit, and the phone it was checked on.
 
-> PENDING (Vikas): two-phone Bluetooth SOS. M5 observed only an nRF phone-to-laptop radio check (eight advertisement
-> reports in thirty seconds on 28 November). State the two phones, the distance, whether the alert arrived and was
-> relayed, and the time it took.
+**Vikas: manual two-phone nearby-alert check.** Vikas reports that an alert sent from one Android phone appeared on
+the other within 10 seconds. The sender result, receiving-phone notification and received-alert list are shown below.
+The app displayed 30 m north in the notification and 60 m northeast in the alert list; these are changing app
+estimates, not a separately measured phone-to-phone distance. The screenshots show both phones with nearby alerts
+enabled and the receiving phone's pass-alerts toggle on. They support one-hop delivery; they do not demonstrate a
+third-phone relay. Phone models, Android versions and test date were not recorded. This is a Bluetooth nearby snake
+alert test, not a test of the separate SMS/call SOS flow.
+
+The supplied screenshots have been copied for this report with the third-party name and face, and the street-level
+address, blurred or covered:
+
+![Sender phone result used to start the nearby-alert test](evidence/vikas/two_phone_01_sender_result.png)
+
+![Receiving phone notification for an alert sent from another phone](evidence/vikas/two_phone_02_received_notification.png)
+
+![Nearby-alert screen showing the received report and relay setting](evidence/vikas/two_phone_03_received_alert_list.png)
 
 **The web demo** ([huggingface.co/spaces/Puneet-Bajaj-IITM/SerpentGuard](https://huggingface.co/spaces/Puneet-Bajaj-IITM/SerpentGuard), code in `deploy/space/`). 15 tests pass (the
 engine against the reference pipeline and `decide.py`), and we checked it in a browser at 1280 and 375 px wide. The
@@ -945,7 +958,14 @@ Four M6 findings tell the next team where not to look:
 | What replaced the 3.5 GB Gemma model, and the chat's deployed size | Manas Rastogi | Open, see the block below |
 | Live camera demo video | Manas Rastogi, Jayesh Bansal | Open |
 | Regional names for 175 of 184 species; native-speaker check | team | Open |
+| Named individual snake-handler contacts and verified local responder pins for Farrukhabad | Vikas | Open; official forest-office referral and state helpline added, but the checked UP rescuer portal exposes registration rather than a public searchable roster. Phone availability and service coverage have not been confirmed by call; no office pin is published in the source |
 | Appendix A and sign-off rows | each member | Open |
+
+The contact bundle uses the [UP Forest Department wildlife-conflict helpline](https://upforest.org/WLMS/home/Default.aspx),
+the [Farrukhabad district directory](https://farrukhabad.nic.in/directory/) for the DFO office, and the
+[UP Snakebite Mitigation rescuer-registration page](https://rahat.up.nic.in/sbms/save_rescuer.php). That registration
+page does not expose a public roster of named local handlers. The district office number is a referral point; it is
+not represented as a personally verified snake expert or a map-pinned responder.
 
 > PENDING (Jayesh Bansal): AniDex "Unknown". Today a species score under 50% shows a warning and the scan is not saved
 > (`app/assets/anidex/README.md`). State the change, the photos it was checked on (non-animals and people), and the
@@ -1023,7 +1043,7 @@ member fills in their own M1 and M6 rows.
 | Member | M1 | M2 | M3 | M4 | M5 | M6 |
 |---|---|---|---|---|---|---|
 | Jayesh Bansal (team lead) | | Coordination and distributing the work | | The Flutter app (PR #21); the model in the app, video check, live-camera adapter, regional names (PR #25) | Boxes, street addresses, live video, background image work, release-build fix (PR #32); every snake named in live camera (PR #39); AniDex (PR #35) | |
-| Vikas | | Preprocessing pipeline (notebook 06), presentation, help with the analysis | Presentation | Community backend and notebook 26 (PR #19); SQLite drafts, cached review, sync, live-camera screen (PR #24); bundle verification; retrieval experiment; M4 deck | Offline rescuer and vet directory; Bluetooth radio check (`vikas-contact-ble.md`) | |
+| Vikas | | Preprocessing pipeline (notebook 06), presentation, help with the analysis | Presentation | Community backend and notebook 26 (PR #19); SQLite drafts, cached review, sync, live-camera screen (PR #24); bundle verification; retrieval experiment; M4 deck | Offline rescuer and vet directory; Bluetooth radio check (`vikas-contact-ble.md`) | Farrukhabad forest-office referral; two-phone nearby-alert evidence (<10 s reported); contact-radius fix and tests; M6 evidence/report update |
 | Puneet Bajaj | | Data collection, cleaning, splits, licence filter, Kaggle datasets, mask pipeline, notebooks 01 to 05 and 07 | Ablations | Arms, non-snake set and gate, full training, video lock, model bundle, safety refit for the app's front end | | |
 | Manas Rastogi | | Exploratory analysis; extra-source research; first versions of notebooks 08 and 09 | | Startup screen, launcher branding, CameraX fix (PRs #22, #28) | Live camera on the M5 path (PR #37); phone latency, memory and golden photos on the S23 FE | |
 
@@ -1043,7 +1063,7 @@ checked. The M5 rows are carried over unchanged from the M5 report, Appendix A. 
 | Puneet Bajaj | M5 | Claude code | | helped write report and code | Reviewed by team |
 | Manas Rastogi | M5 | | | | |
 | Jayesh Bansal | M6 | | | | |
-| Vikas | M6 | | | | |
+| Vikas | M6 | Codex (OpenAI) | Find the cause of distant rescuer results, review the PR feedback, add official Farrukhabad referrals, and document the two-phone alert check with screenshots | Default the directory to a 25 km radius even when location was already available; add Farrukhabad DFO office and UP Forest Department helpline entries without invented map pins; add sanitized phone-test screenshots and report limitations | Flutter analysis and focused contact/SOS tests; screenshots manually supplied by Vikas; one-hop delivery under 10 s is user-reported, not an instrumented latency measurement; third-hop relay and expert availability remain unverified |
 | Puneet Bajaj | M6 | | | | |
 | Manas Rastogi | M6 | | | | |
 

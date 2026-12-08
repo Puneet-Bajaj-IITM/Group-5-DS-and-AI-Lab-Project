@@ -23,7 +23,7 @@ class DirectoryContact {
             ? null
             : GeoPoint.fromJson(j['location'] as Map<String, dynamic>) {
     if (id.isEmpty || name.isEmpty || locality.isEmpty || state.isEmpty ||
-        !RegExp(r'^\+91[0-9]{10}$').hasMatch(phone) ||
+        !RegExp(r'^(?:\+91[0-9]{10,11}|[0-9]{4,6})$').hasMatch(phone) ||
         source.scheme != 'https' || source.host.isEmpty ||
         j['verification_method'] != 'official_website_not_called' ||
         (location != null &&
