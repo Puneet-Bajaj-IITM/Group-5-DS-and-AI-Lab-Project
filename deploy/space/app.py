@@ -63,9 +63,19 @@ def present(result):
     return "\n\n".join(lines), top3, image
 
 
+def zero_gpu(fn):
+    """Mark fn as the Space's GPU function: a ZeroGPU Space will not start without one. A no-op off Hugging Face."""
+    try:
+        import spaces
+    except ImportError:
+        return fn
+    return spaces.GPU(fn)
+
+
 def build(model):
     import gradio as gr
 
+    @zero_gpu
     def check(upload):
         # Gradio's own image decoding is skipped (preprocess=False) so a non-image reaches the engine's friendly error
         return present(model.analyse(upload.get("path") if isinstance(upload, dict) else upload))

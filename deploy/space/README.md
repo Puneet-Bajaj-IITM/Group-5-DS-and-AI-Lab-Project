@@ -4,6 +4,7 @@ colorFrom: green
 colorTo: yellow
 sdk: gradio
 sdk_version: 6.32.0
+python_version: "3.12"
 app_file: app.py
 pinned: false
 short_description: Is this snake dangerous? Photo check for Indian snakes.
@@ -11,10 +12,7 @@ short_description: Is this snake dangerous? Photo check for Indian snakes.
 
 # SerpentGuard: Hugging Face Space
 
-The Milestone 6 web demo. It runs the phone app's photo path on the frozen M5 models with the M6 decision
-thresholds, on the free CPU tier: snake check, U-Net crop, classifier on the crop and its mirror image with the
-training prior, decision rules. It has a "How to use" tab (`how_to_use.md`) and a "Try it" tab with nine preset
-photos and an upload box.
+This is the Milestone 6 web demo. It runs the phone app's photo path on the frozen M5 models, with the M6 decision thresholds, on the free CPU tier. The steps are the snake check, the U-Net crop, the classifier on the crop and on its mirror image with the training prior, and the decision rules. The page has a "How to use" tab (`how_to_use.md`) and a "Try it" tab with nine preset photos and an upload box.
 
 | File | What it is |
 |---|---|
@@ -28,7 +26,7 @@ photos and an upload box.
 
 ## The models
 
-Not in git. The app checks every file at start-up and refuses to run on a wrong one.
+The models are not in git. The app checks every file at start-up and refuses to run on a wrong one.
 
 | File | Bytes | SHA-256 | Source |
 |---|---:|---|---|
@@ -49,14 +47,10 @@ python -m pytest tests/test_space.py                                     # the c
 ## Deploy
 
 1. Create a Gradio Space (CPU basic) under the team's Hugging Face account.
-2. Clone it, copy the contents of `deploy/space/` into it, and add the four ONNX files to its `models/` folder
-   (Hugging Face stores large files itself; the files stay out of GitHub only).
-3. Push. The front matter pins Gradio 6.32.0, the version the app was run and tested with locally.
+2. Clone it, copy the contents of `deploy/space/` into it, and add the four ONNX files to its `models/` folder. Hugging Face stores large files itself, so the files stay out of GitHub only.
+3. Push. The front matter pins Gradio 6.32.0, the version we ran and tested the app with locally.
 4. Open the Space, try every preset and one upload, and check the verdicts against `tests/test_space.py`.
 
-To keep the models in a separate Hugging Face model repo instead, upload the four files there and set the Space
-variable `SERPENTGUARD_MODELS_URL` to `https://huggingface.co/<owner>/<repo>/resolve/main`; the app fetches and
-checks them at start-up.
+To keep the models in a separate Hugging Face model repo instead, upload the four files there and set the Space variable `SERPENTGUARD_MODELS_URL` to `https://huggingface.co/<owner>/<repo>/resolve/main`. The app then fetches and checks them at start-up.
 
-After any change to the reference code, the thresholds or the species list, run `python deploy/space/sync.py` and
-commit the copies; never edit the files in `vendor/` or `models/` by hand.
+After any change to the reference code, the thresholds or the species list, run `python deploy/space/sync.py` and commit the copies. Never edit the files in `vendor/` or `models/` by hand.

@@ -8,7 +8,6 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / "m4-final/for-jayesh"))
 from reference_pipeline import *  # noqa: E402,F401,F403
 import reference_pipeline as _ref  # noqa: E402
 
