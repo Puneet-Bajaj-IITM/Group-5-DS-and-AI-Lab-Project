@@ -45,7 +45,8 @@ other names (`distil_oi`, M5_KD, DR0, theta_d and the rest) are defined where th
 | M6: safety thresholds refitted behind the snake check (calibration fit, validation report) | Calibration bound 0.974; validation WHO recall 0.988 (95% interval 0.982 to 0.994). The cost: 33.6% of harmless snakes called dangerous, up from 22.6% | `results/m6/thresholds/m6_thresholds.json` |
 | M6: an "Unknown" answer for unseen species | Photos of 49 species the model never trained on that get a harmless species name: 37 of 451, down from 118 with the frozen M5 thresholds behind the snake check. About 17% of known validation photos now get "Unknown" | same file |
 | M6: no-snake videos | The app's video path (snake check plus 3 snake frames in a row) still shows "Dangerous" on 24 of 32 no-snake clip runs (32 of 32 in M5). **Not solved** | `results/m6/video_gate/results/summary.json` |
-| M6: three tries that failed | A video rule on the mean P(snake) failed its own bar; a detector retrained on multi-snake photos found more pairs but drew phantom boxes, so the M4 detector stays; a snake check retrained with seven new kinds of non-snake started more dev no-snake sightings, so `distil_oi` (the M5 snake check) stays | sections 6.6 to 6.8 |
+| M6: several snakes in one photo | Each boxed snake gets its own name, and in video its own lock; every result warns that a touching snake can be missed. Both snakes found in 90 of 300 joined validation pairs; on real photos of touching snakes, every snake boxed in 1 of 55. Three detector retrains did not meet their marks; the best, on 79 team-boxed photos, boxed 61 of 140 real snakes against 46 | section 6.7 |
+| M6: two tries not kept | A video rule on the mean P(snake) did not meet its own bar; a snake check retrained with seven new kinds of non-snake started more dev no-snake sightings, so `distil_oi` (the M5 snake check) stays | sections 6.6, 6.8 |
 | M6: fresh photos from indiansnakes.org (never in our data) | Top-1 species 57.5%; 54 of 55 WHO-listed photos called dangerous | section 6.9 |
 | Indian photos | Score 18 points lower in top-1 than photos from outside India (0.604 against 0.782 on test) | M5 report, section 4.5 |
 
@@ -120,7 +121,7 @@ The TA listed these KPIs on 30 November 2026. This is where each one stands at t
 | False snakes at most 5% with at least 99% of snakes kept | M5 test: 5.00% and 99.31% (`distil_oi`). The M6 retrain did not beat it (6.8) | 6.1, 6.8 |
 | "Unknown" for unseen species and unrelated inputs | Unseen species named harmless: 37 of 451. A non-snake photo, such as a person, gets "No snake found" | 6.4 |
 | Scenery swap | M5 test gap 0.057 (mark 0.084); models unchanged in M6 | 6.1 |
-| Multi-snake lock; no-snake feeds never "Dangerous" | Both snakes found in 90 of 300 validation pairs; no-snake video still shows "Dangerous" on 24 of 32 runs | 6.5, 6.7 |
+| Multi-snake lock; no-snake feeds never "Dangerous" | Each boxed snake has its own lock (unit-tested, unmeasured on real clips); both snakes found in 90 of 300 joined validation pairs, every snake in 1 of 55 real photos of touching snakes. No-snake video still shows "Dangerous" on 24 of 32 runs | 6.5, 6.7 |
 | Latency | Photo 2.5 s, live verdict 655 ms on a Galaxy S23 FE (M5). The Dart preprocessing (63% of photo time) is open | 6.10 |
 | Offline rescuer lookup, addresses, two-phone Bluetooth SOS | Offline directory with 10 sourced numbers; two-phone test open | 3.8, 6.10 |
 
@@ -379,7 +380,7 @@ milestone reports hold the detail.
 | M3 | to 5 Nov | Chose each stage on a 16.4% subset; tuned; first end-to-end run | MobileViT-S, ArcFace, YOLO26n box crop, DR0, fp16 export | U-Net crop (no gain then), triplet loss, the 5x danger weight, int8 (broke the model), MiniLM retrieval (over the size budget) |
 | M4 | to 17 Nov | Scenery-swap arms, full training of three recipes, non-snake gate, pooled video lock, Flutter app | A3 (mask-box crop, scenery swap), M4 detector and U-Net, the app | Detail crop H2 (lost 0.045 macro-F1 on full data), snake-only input A2 (lost 0.034 macro-F1), head crops (4 of 50 right) |
 | M5 | to 28 Nov | Distillation from B1, mirror pass and prior, the snake check, lock fixes, freeze, one test pass, error analysis | M5_KD, `distil_oi`, the M5 lock | `distil_oi_v2` (5.67% false snakes, worse), two-model averages (no G3 pass, double cost), int8 (broke both models) |
-| M6 | 28 Nov to 10 Dec | Thresholds behind the snake check, "Unknown" cut, the app's video path measured, video rule, detector retrain, snake-check retrain, web demo, fresh-photo test | M6 thresholds, 2 s switch, 3-frame start, halves pass | Video mean rule (failed its bar), retrained detector (phantom boxes), retrained snake check (more dev false starts) |
+| M6 | 28 Nov to 10 Dec | Thresholds behind the snake check, "Unknown" cut, the app's video path measured, video rule, detector retrain, snake-check retrain, web demo, fresh-photo test | M6 thresholds, 2 s switch, 3-frame start, halves pass | Video mean rule (failed its bar), retrained detectors (extra boxes on single snakes), retrained snake check (more dev false starts) |
 
 ### 4.1 M1: framing the problem
 
@@ -709,17 +710,43 @@ time does not separate them. A better snake check has to.
 
 ### 6.7 M6: several snakes at once
 
-**The halves pass (PR #44, kept).** The M4 detector, at 320 px, merges two snakes side by side into one low-scoring
-box. PR #44 reruns the detector on the two halves of the photo when the top box is unsure. We tested it on 300
-validation pairs (two validation photos joined side by side or stacked). Both snakes are found in 90 pairs, up from
-42, with no new phantom boxes: 1 of 1,000 one-snake photos and 0 of 600 non-snakes get 2 or more boxes
-(`results/m6/detector/README.md`). Still, about 70% of pairs lose one snake.
+**Where it stands.** The app names each snake it boxes, in photos and in video, and every result tells the user it can
+miss one. Its limit is the detector. When two snakes sit apart, the app finds both in 90 of 300 validation pairs. When
+real snakes touch, cross or hide one another, it boxes every snake in 1 of 55 photos (46 of 140 snakes). So the app
+handles a second snake in view, not a tangle of snakes. This is the scope we ship with.
 
-**The detector retrain (tried, not kept).** We trained YOLO26n again with 4,000 multi-snake composites added to the M4
-recipe. The composites are snakes cut out with their SAM masks and pasted onto training photos, half of them touching
-or crossing, from training photographers only. We trained two sizes, 320 px (n320) and 640 px (n640), on Vikas's
-Kaggle account. The mark, set before the run, was more pairs found with no more phantom boxes
-(`results/m6/detector/summary_n320.json` and `summary_n640.json`).
+**What ships.**
+
+- **The halves pass (PR #44).** The M4 detector, at 320 px, merges two snakes side by side into one low-scoring box.
+  When the top box is unsure, the app reruns the detector on the two halves of the photo. On 300 validation pairs (two
+  validation photos joined side by side or stacked), both snakes are found in 90, up from 42, with no new extra boxes:
+  1 of 1,000 one-snake photos and 0 of 600 non-snakes get 2 or more (`results/m6/detector/README.md`). About 70% of
+  pairs still lose one snake.
+- **A name for each snake.** Naming a snake from its own detector box works about as well as from the mask crop:
+  top-1 0.747 against 0.730 on 600 validation photos, and the two agree on right or wrong for 92%
+  (`results/m6/multi_snake/box_crop_accuracy.json`).
+- **A lock for each snake in video.** Every boxed snake gets its own track and its own video lock, so two snakes keep
+  two names and a snake that arrives later is named from scratch (`app/lib/inference/snake_tracks.dart`). Unit tests
+  cover this (`app/test/snake_tracks_test.dart`); it is unmeasured on real clips with several snakes, and it can only
+  follow snakes the detector boxes.
+- **Switching to a new snake.** After the review the lock was judged too slow to move to a new snake. On dev clips, a
+  2 s switch keeps every clip at 1 change or fewer, switches on 16 of 16 joined-clip pairs (15 of 16 at 3 s), and
+  shows the new snake 2.8 s into the second clip against 4.0 s (`results/m6/lock_switch/README.md`). A 1 s switch broke
+  the change rule on one clip. The app uses 2 s from M6.
+- **A note on every result:** "The app can miss a snake that touches or hides behind another. If you see more,
+  photograph each one on its own." (`app/lib/screens/result_screen.dart`).
+
+**How we measure it on real photos.** A joined pair is two one-snake photos side by side, with a seam between the
+snakes. Real groups touch, cross and hide one another, so we also score every detector on 55 Open Images photos with
+2 to 5 snakes boxed by people (140 snakes; group and drawing boxes left out), plus 500 one-snake Open Images photos for
+extra boxes. A box counts for one snake only, at IoU 0.3 or more. As a control, each photo's boxes are also scored
+against the next photo's snakes, and that must find almost nothing (`results/m6/detector/score_real.py`). The box rule
+is not what loses snakes: keeping every box the detector outputs, with no merging, still reaches at most 54 (M4) and
+74 (n640) of 140.
+
+**Three detector retrains, each against a mark set before it ran.** Each had to box more snakes without adding boxes
+where there is one snake or none (`results/m6/detector/README.md`). None met the mark, so the M4 detector stays. Each
+taught us something about the data.
 
 Table 8. Validation, with the app's halves pass.
 
@@ -731,22 +758,45 @@ Table 8. Validation, with the app's halves pass.
 | Non-snakes with 2 or more boxes, of 600 | 0 | 9 | 5 |
 | Control: pairs "found" against the wrong boxes | 0 | 0 | 0 |
 
-The new detectors find more pairs, but they also draw a second box where there is one snake or none. The phantoms we
-looked at were cracks, a glove, a leaf, a branch, a bracelet and a pipe. Could a minimum score on second boxes keep the
-gain and drop the phantoms? We fitted one on half of each set and checked it on the other half
-(`results/m6/detector/second_box_cut.json`). The cut removes the phantoms, but it leaves fewer pairs than M4 (n320 38,
-n640 17, M4 46 of 158). So M4 stays.
+Table 9. Real photos, with the app's box rule (`results/m6/detector/score_real.json`).
 
-One result is worth a second try: n640 misses fewer single snakes (31 against M4's 44 of 520 on the checking half).
-Our photos are at most 500 px on the long side, though, so training at 640 px only upscales them.
+| | M4 detector | n640 | n640v2 | s640v2 | n640v3 |
+|---|---:|---:|---:|---:|---:|
+| Snakes boxed, of 140 | 46 | 58 | 57 | 55 | 61 |
+| Photos with every snake boxed, of 55 | 1 | 6 | 6 | 4 | 8 |
+| One-snake photos with 2 or more boxes, of 500 | 1 | 11 | 12 | 8 | 14 |
+| One-snake photos with no box, of 500 | 40 | 17 | 37 | 27 | 27 |
+| Control: photos "all found" against the wrong boxes | 0 | 0 | 0 | 0 | 0 |
 
-Naming each snake from its own detector box works about as well as from the mask crop: top-1 0.747 against 0.730 on
-600 validation photos, and the two agree on right or wrong for 92% (`results/m6/multi_snake/box_crop_accuracy.json`).
+- **v1: pasted pairs (n320, n640).** YOLO26n with 4,000 multi-snake composites added to the M4 recipe: snakes cut out
+  with their SAM masks and pasted onto training photos, half of them touching or crossing, from training photographers
+  only (`summary_n320.json`, `summary_n640.json`). Pairs found rose to 128 and 139 of 300 (Table 8), but the new
+  detectors also drew a second box on one snake or on none: cracks, a glove, a leaf, a branch, a bracelet, a pipe. A
+  minimum score on second boxes, fitted on half of each set and checked on the other, removes those boxes and the
+  extra pairs with them: n320 38, n640 17, M4 46 of 158 (`second_box_cut.json`). Checking each extra box with the
+  snake check on its crop, or with the U-Net mask, did the same (`verify_boxes.json`, `verify_boxes_mask.json`). One
+  gain is real: n640 misses fewer single snakes (31 against M4's 44 of 520 on the checking half). Our photos are at
+  most 500 px on the long side, though, so training at 640 px only upscales them.
+- **v2: more pasted pairs and harder backgrounds (n640v2, s640v2).** 8,000 composites, and the snake check's junk
+  photos (water, ground, patterns, screens, lizards, slugs) as backgrounds. Joined pairs rose to 172 of 300, but real
+  photos did not move (57 of 140), and the extra boxes stayed (12 of 500). What pasted snakes teach does not carry over
+  to real groups.
+- **v3: real photos boxed by the team (n640v3).** Our training data had almost no real photo with several snakes boxed
+  one by one: Grounding DINO's two-box photos are mostly a snake and its own head. So the four of us set out to box about 1,600
+  CC-licensed iNaturalist photos whose description mentions a group, of which about 1 in 5 shows two or more snakes
+  (`results/m6/detector/labelling/`). We tried a model as the
+  labeller first: on 20 Open Images photos, Claude Opus boxed 33 of 43 snakes right and gave the right count in 15 of
+  20, short of the 90% we wanted for training labels. Two of the four packs of about 400 photos came back, which gave
+  79 usable photos with 172 snakes, a quarter of the planned weight. v3 boxes 61 of 140 real snakes, the most of any
+  detector and past the mark of 58, and every snake in 8 of 55 photos. Extra boxes stayed above the mark: 14 of 500
+  real one-snake photos (mark 5), 19 of 1,000 validation one-snake photos (mark 3), 3 of 600 validation non-snakes
+  (mark 1). Controls 0. How far a second seed moves these counts is unmeasured, so +3 snakes is a direction, not a
+  proven gain. Training took 77 min on a T4, 96 min in all.
 
-**Switching to a new snake.** After the review the lock was judged too slow to move to a new snake. On dev clips, a
-2 s switch keeps every clip at 1 change or fewer, switches on 16 of 16 joined-clip pairs (15 of 16 at 3 s), and shows
-the new snake 2.8 s into the second clip against 4.0 s (`results/m6/lock_switch/README.md`). A 1 s switch broke the
-change rule on one clip. The app uses 2 s from M6.
+**What would close it.** Real boxed photos are the only change that moved real groups. The next step is the other two
+packs (about 80 more photos at the same yield), one seed rerun to measure how far the counts move on their own, and the
+same mark. The extra boxes on single snakes are the open problem: no recipe we tried has removed them without losing
+the second snakes too.
 
 ### 6.8 M6: the snake-check retrain
 
@@ -792,7 +842,7 @@ This ran on 28 November with the app's thresholds of that day: the M5 classifier
 post-test refit behind the M4 gate (theta_d 0.0394), not the M6 thresholds (`app/assets/model/pipeline.json` before
 M6).
 
-Table 9. indiansnakes.org, 478 photos of 160 species; intervals from 1,000 resamples of whole species
+Table 10. indiansnakes.org, 478 photos of 160 species; intervals from 1,000 resamples of whole species
 (`results/m6/indiansnakes/site_summary.json`, `README.md`).
 
 | Measure | indiansnakes.org | Locked test, for comparison |
@@ -865,19 +915,21 @@ column says where each one stands now.
 | A stale model on the phone | A3 and M5_KD files have the same size, so a phone with an M4 build kept A3 after an update | The app checks every model's SHA-256 before running it | Closed |
 | The video lock flickered and never expired | M3 vote: 9 changes on a clip; M4 lock: 2 changes, counted frames, showed another species than the one scored | Rewritten in seconds with expiry, tuned on dev clips (M5); switch 2 s (M6) | At most 1 change on all test clips; G5 tests the lock only |
 | No-snake video shows "Dangerous" | All 8 no-snake test clips in M5 | Snake check on video and 3 frames in a row (M6); a mean rule (failed); snake-check retrain (not kept) | 24 of 32 runs still show "Dangerous" |
-| Several snakes in one photo | The 320 px detector merges two snakes into one box | Halves pass (kept, 90 of 300 pairs); detector retrain on composites (phantom boxes, not kept) | About 70% of pairs still lose one snake |
+| Several snakes in one photo | The 320 px detector merges two snakes into one box | Halves pass (90 of 300 pairs, from 42); a name and a video lock per snake; a warning on every result. Three retrains not kept (6.7) | Real photos of touching snakes: 46 of 140 snakes boxed, every snake in 1 of 55 |
 | No "Unknown" for unseen species | M3: 7.5% of unknown-pool photos flagged | Unknown cut swept on half the unseen species and calibration (M6) | 37 of 451 unseen photos named harmless; 1 in 6 known photos "Unknown" |
 | int8 broke the models | M3: 8 to 9% top-1 agreement; M5: top-1 0.214 and 16.8% snakes kept | Ship fp16 or fp32 | Models 65.1 MB, over budget |
 | Free GPU only | Kaggle T4s, 12-hour sessions, about 6 h per full run | Runs spread over three or four accounts; one seed per recipe in M4 | Seed spread measured in M3 (0.0014 to 0.0137) |
 
-### 7.1 The negative results of M6
+### 7.1 What M6 ruled out
 
-Four M6 tries did not work. We report them because they tell the next team where not to look:
+Four M6 findings tell the next team where not to look:
 
 - **Averaging P(snake) over time does not stop no-snake video.** Every setting lost more than 1% of snake clips before
   it blocked much (section 6.6).
-- **With this recipe, more pairs found means more phantom boxes.** A cut on the second box's score removes both
-  (section 6.7).
+- **Joined pairs are not real groups.** Pasted snakes raised the joined validation pairs from 139 to 172 of 300 and
+  left real multi-snake photos where they were (57 of 140 snakes against 58). A test built from our own photos can
+  reward what real use never sees. Only real boxed photos moved real groups (61 of 140), and every recipe that found
+  more second snakes also drew more boxes on single ones (section 6.7).
 - **New kinds of still photo do not make the snake check stricter.** The retrained check kept its validation numbers,
   but its cut fell and more dev no-snake clips started a sighting (section 6.8).
 - **Fixing thresholds does not fix the classifier.** The 0.97 refit meets the safety bound on validation only by

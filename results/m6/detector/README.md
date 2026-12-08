@@ -105,3 +105,47 @@ every snake boxed in 6 and 4 of 55 photos, one-snake photos with 2+ boxes 12 and
 The junk backgrounds did not remove the extra boxes, and more composites raised the stitched pairs without moving
 real multi-snake photos at all: what synthetic pairs teach does not carry over to real groups of snakes. Training
 took 74 min (n640v2) and 120 min (s640v2) on a T4 (`summary_n640v2.json`, `summary_s640v2.json`).
+
+## v3: hand-boxed real multi-snake photos (recipe and mark fixed 1 Dec 2026, before any label came back)
+
+**Why.** v2 says the gap is in the training photos: we have almost no real photo with several snakes boxed one by
+one (Grounding DINO's two-box photos are a snake plus its own head), and pasted pairs do not stand in for them. So
+we box real ones. The four of us label about 1,600 CC-licensed iNaturalist photos whose description mentions a group
+(mating, two snakes, hatchlings); about 1 in 5 shows two or more. Packs, labeller and guide: `labelling/`.
+
+**What changes.** One thing against `n640v2` (`train_detector.py`, V3): the photos marked done, read by
+`labelling/read_labels.py` (clipped, slivers and repeat boxes dropped, at least 2 boxes each), each repeated 4 times
+(REAL_REPEATS), so about 300 photos weigh about 1,200 among some 23,000. Variant `n640v3`, YOLO26n at 640 px, from the
+Kaggle dataset `jayeshbansal497/sg-m6-real-multi` (`labelled.csv`, `images/`, `CREDITS.csv`). Before training we look at
+`check_sheet.jpg` (16 photos with their boxes, every nested one first) and fix any wrong label by hand.
+
+**Labels in (8 Dec).** Only packs 3 and 4 came back: 801 photos looked at, 82 marked done, 81 usable (176 snakes).
+Of the 13 nested photos, 2 gave one coiled viper a second box on its own tail (428246234, 600300091); we dropped them,
+leaving 79 photos and 172 snakes, about 316 photo-views, a quarter of what was planned. Vikas's Kaggle token stopped
+working, and on Jayesh's account the run sat in the queue for over 40 minutes, so the run and its datasets moved
+to Puneet's account; the non-snake copies match v2's inputs (18,769 +
+3,186 = 21,955 non-snakes, as v2's log shows).
+
+**Pass mark.** The same as v2, so the three versions compare directly:
+- real photos (`score_real.py`): more snakes boxed than n640's 58 of 140;
+- real one-snake photos with 2+ boxes: at most 5 of 500;
+- validation one-snake photos with 2+ boxes: at most 3 of 1,000; validation non-snakes with 2+ boxes: at most 1 of 600;
+- both negative controls at or under 5%.
+
+The 55 real test photos are Open Images; none of the training photos come from there. They were already used to
+judge v1 and v2, so they are no longer untouched, but nothing was fitted to them and v3 gets one run, not a sweep.
+Passing the mark is not enough for the app: the 640 px detector must also fit the phone's time budget, which is
+measured on a phone separately (above, "On the phone").
+
+**Cost.** One T4 run on Puneet's Kaggle, about 75 min (n640v2 took 74 min; 1,200 more photo-views add about 5%). No
+paid model calls.
+
+**Laptop smoke (1 Dec).** `n640v3` with 11 photos boxed by the old model as stand-in labels: 60 detector photos
+(16 + 11 x 4), label files match their pixel boxes, export (1, 5, 8400). Not a result.
+
+**Result (8 Dec 2026): v3 fails; M4 stays.** Real photos (`score_real.json`): snakes boxed 61 of 140 (mark: more
+than 58, met), every snake boxed in 8 of 55 photos, one-snake photos with 2+ boxes 14 of 500 (mark 5). Validation with
+the app's rule: one-snake photos with 2+ boxes 19 of 1,000 (mark 3), non-snakes with 2+ boxes 3 of 600 (mark 1), pairs
+with both snakes found 173 of 300 (n640v2 172). Controls 0. Rescoring M4, n640, n640v2 and s640v2 in the same run gave
+their 1 Dec numbers exactly. Seed-to-seed spread is unmeasured, so +3 real snakes is a direction, not a proven gain;
+the phantoms are v1's and v2's. Training 77 min, 96 min in all, on Puneet's T4 (`summary_n640v3.json`).
