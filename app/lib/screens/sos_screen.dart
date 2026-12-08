@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/records.dart';
 import '../models/verdict.dart';
@@ -111,6 +112,25 @@ class SosScreen extends StatelessWidget {
                   ],
                 ),
               ),
+            const SectionTitle('WHO first aid after a suspected bite'),
+            const Text(
+              'Move away from the snake. Keep the person calm and still, '
+              'immobilize the bitten limb with a splint, remove tight items '
+              'near the bite, and get urgent medical care. Do not cut or suck '
+              'the wound, use a tight tourniquet, or rely on traditional remedies. '
+              'If vomiting occurs, place the person on their left side in the '
+              'recovery position. WHO limits pressure immobilization bandaging '
+              'to specific bites; do not apply it unless local medical guidance '
+              'recommends it and someone is trained.',
+            ),
+            TextButton.icon(
+              onPressed: () => launchUrl(
+                Uri.parse('https://www.who.int/teams/control-of-neglected-tropical-diseases/snakebite-envenoming/treatment'),
+                mode: LaunchMode.externalApplication,
+              ),
+              icon: const Icon(Icons.open_in_new),
+              label: const Text('Source: World Health Organization'),
+            ),
             const SectionTitle('Call'),
             ...nationalNumbers.map(
               (n) => Padding(
@@ -310,7 +330,8 @@ class _HospitalCard extends StatelessWidget {
                       if (dist != null)
                         '${formatDistance(dist)} ${compassPoint(bearingDegrees(here!, hospital.location))} (straight line)',
                       if (hospital.emergency == true) 'Emergency department',
-                      if (hospital.isSpecialtyOnly)
+                      if (hospital.isSpecialtyOnly &&
+                          hospital.speciality?.trim().isNotEmpty == true)
                         'Specialty: ${hospital.speciality!.replaceAll(';', ', ')}',
                       if (hospital.address != null) hospital.address!,
                     ].join(' · '),

@@ -41,6 +41,10 @@ class _ContactDirectoryPanelState extends State<ContactDirectoryPanel> {
       await state.refreshLocation();
       if (mounted && state.position == null) {
         setState(() => _actionError = 'Location unavailable. Search by city or state instead.');
+      } else if (mounted) {
+        // Start with genuinely nearby, mappable records. The user can widen
+        // this or choose All distances to browse contacts without coordinates.
+        setState(() => _radiusKm ??= 25);
       }
     } catch (_) {
       if (mounted) setState(() => _actionError = 'Location unavailable. Search by city or state instead.');
@@ -97,6 +101,16 @@ class _ContactDirectoryPanelState extends State<ContactDirectoryPanel> {
         }
         final matches = snapshot.data!.search(query: _query.text, kind: _kind,
             origin: state.position, radiusKm: state.position == null ? null : _radiusKm);
+        if (matches.isEmpty && state.position != null && _radiusKm != null) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              'No contacts with verified mapped locations within '
+              '${_radiusKm!.round()} km. Try a wider radius, All distances, '
+              'or search by city or state. Unmapped contacts cannot be distance-ranked.',
+            ),
+          );
+        }
         if (matches.isEmpty) {
           return const Padding(padding: EdgeInsets.symmetric(vertical: 12),
               child: Text('No matches in this pilot directory. Try another locality or All distances.'));
