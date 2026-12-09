@@ -55,6 +55,9 @@ class AniDexCardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    if (scan != null && !scan!.isKnown) {
+      return _buildUnknown(context, text, scheme);
+    }
     final colour = anidexColour(species.group);
     final breed = scan != null
         ? scan!.breed?.$1
@@ -214,6 +217,62 @@ class AniDexCardScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text('Descriptions from Wikipedia (CC BY-SA); taxonomy and status from GBIF.',
               style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUnknown(BuildContext context, TextTheme text, ColorScheme scheme) {
+    const slate = Color(0xFF475569);
+    final photoWidget = photo != null
+        ? Image.memory(photo!, fit: BoxFit.cover)
+        : const ColoredBox(color: Color(0xFFE2E8F0), child: Icon(Icons.help_outline_rounded, size: 64, color: slate));
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: slate,
+        foregroundColor: Colors.white,
+        title: const Text('NOT IN ANIDEX',
+            style: TextStyle(
+                fontFamily: Brand.display, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: Colors.white)),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        children: [
+          Stack(children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: AspectRatio(aspectRatio: 4 / 3, child: photoWidget),
+            ),
+            Positioned(
+              top: 12,
+              right: 12,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(10)),
+                child: Text('UNKNOWN', style: Brand.label(Colors.white)),
+              ),
+            ),
+          ]),
+          const SizedBox(height: 16),
+          Text('Unknown or unclassified species', style: text.headlineMedium),
+          const SizedBox(height: 4),
+          Text(
+            'Not recognised in the AniDex catalog',
+            style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+          const _Note(
+            icon: Icons.help_outline_rounded,
+            text: 'This photo does not match any of the 154 animals in the AniDex — it may be a person, '
+                'an object, or a species outside the catalog. Nothing was added to your AniDex.',
+            colour: Brand.caution,
+            soft: Brand.cautionSoft,
+          ),
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.photo_camera_rounded),
+            label: const Text('Try another photo'),
+          ),
         ],
       ),
     );

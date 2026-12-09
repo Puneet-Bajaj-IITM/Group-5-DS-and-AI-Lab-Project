@@ -17,6 +17,8 @@ class AniDexScan {
   const AniDexScan({
     required this.species,
     required this.score,
+    required this.maxCosine,
+    required this.isKnown,
     required this.alternatives,
     required this.breeds,
     required this.breed,
@@ -24,6 +26,15 @@ class AniDexScan {
 
   final AniDexSpecies species;
   final double score;
+
+  /// Highest cosine similarity between the photo and any species label in the
+  /// catalog. Softmax alone is shift-invariant and can score >50% on
+  /// out-of-catalog subjects (such as humans or objects).
+  final double maxCosine;
+
+  /// True when both [score] clears [AniDexCatalog.lowConfidence] and
+  /// [maxCosine] clears [AniDexCatalog.minCosine].
+  final bool isKnown;
 
   /// The next two species and their scores.
   final List<(AniDexSpecies, double)> alternatives;
@@ -164,8 +175,10 @@ class AniDexModel {
       await value.dispose();
     }
     debugPrint('AniDex scan: preprocess ${prepared}ms, species+breed models '
-        '${clock.elapsedMilliseconds - prepared - breedMs}+${breedMs}ms -> ${result.species.name} '
-        '${(result.score * 100).round()}% ${result.breed?.$1.name ?? ''}');
+        '${clock.elapsedMilliseconds - prepared - breedMs}+${breedMs}ms -> '
+        '${result.isKnown ? result.species.name : 'unknown'} '
+        '${(result.score * 100).round()}% (cos ${result.maxCosine.toStringAsFixed(3)}) '
+        '${result.breed?.$1.name ?? ''}');
     return result;
   }
 
@@ -262,8 +275,9 @@ List<(int, Float64List)> _weights(int inSize, int outSize) {
 }
 
 /// softmax(scale * rows . e / |e|) over [count] rows starting at row [first]
-/// of a row-major [rows] matrix with [dim] columns.
-Float64List _softmaxScores(Float32List rows, int dim, int first, int count, List<double> e, double scale) {
+/// of a row-major [rows] matrix with [dim] columns, along with the highest
+/// raw cosine similarity (`top / scale`).
+(Float64List, double) _softmaxScores(Float32List rows, int dim, int first, int count, List<double> e, double scale) {
   var norm = 0.0;
   for (final v in e) {
     norm += v * v;
@@ -288,14 +302,14 @@ Float64List _softmaxScores(Float32List rows, int dim, int first, int count, List
   for (var l = 0; l < count; l++) {
     out[l] /= sum;
   }
-  return out;
+  return (out, top / scale);
 }
 
 /// Scores BioCLIP's [embedding] against every species label and adds each
 /// species' label scores. With [breedEmbedding] (the general CLIP's, for a
 /// species with breeds), also ranks that species' breeds.
 AniDexScan score(AniDexCatalog c, List<double> embedding, {List<double>? breedEmbedding}) {
-  final probs = _softmaxScores(c.labels, c.dim, 0, c.labelCount, embedding, c.logitScale);
+  final (probs, maxCosine) = _softmaxScores(c.labels, c.dim, 0, c.labelCount, embedding, c.logitScale);
   final speciesProbs = Float64List(c.species.length);
   for (var l = 0; l < c.labelCount; l++) {
     speciesProbs[c.labelOwner[l]] += probs[l];
@@ -303,17 +317,21 @@ AniDexScan score(AniDexCatalog c, List<double> embedding, {List<double>? breedEm
   final order = List<int>.generate(c.species.length, (i) => i)
     ..sort((a, b) => speciesProbs[b].compareTo(speciesProbs[a]));
   final winner = c.species[order.first];
+  final topScore = speciesProbs[order.first];
+  final known = topScore >= c.lowConfidence && maxCosine >= c.minCosine;
 
   var breeds = <(AniDexBreed, double)>[];
   if (winner.hasBreeds && breedEmbedding != null) {
-    final p = _softmaxScores(
+    final (p, _) = _softmaxScores(
         c.breedLabels, c.breedDim, winner.breedVectorsStart!, winner.breeds.length, breedEmbedding, c.logitScale);
     breeds = [for (var i = 0; i < p.length; i++) (winner.breeds[i], p[i])]..sort((a, b) => b.$2.compareTo(a.$2));
     breeds = breeds.take(3).toList();
   }
   return AniDexScan(
     species: winner,
-    score: speciesProbs[order.first],
+    score: topScore,
+    maxCosine: maxCosine,
+    isKnown: known,
     alternatives: [for (final i in order.skip(1).take(2)) (c.species[i], speciesProbs[i])],
     breeds: breeds,
     breed: breeds.isNotEmpty && breeds.first.$2 >= c.breedMin ? breeds.first : null,

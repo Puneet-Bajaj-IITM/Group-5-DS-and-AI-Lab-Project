@@ -85,8 +85,8 @@ class _AniDexScreenState extends State<AniDexScreen> {
       final model = await _openModel();
       if (mounted) setState(() => _status = 'Looking at your photo…');
       final scan = await model.scan(bytes);
-      // A shaky match (often not an animal, or one not in the AniDex) is shown but not caught.
-      final kind = scan.score >= _catalog!.lowConfidence ? await _collection!.record(scan, bytes) : null;
+      // A shaky or out-of-catalog match (e.g. a human, object, or unlisted species) is not caught.
+      final kind = scan.isKnown ? await _collection!.record(scan, bytes) : null;
       if (!mounted) return;
       setState(() => _status = null);
       await Navigator.of(context).push(MaterialPageRoute(
@@ -95,7 +95,7 @@ class _AniDexScreenState extends State<AniDexScreen> {
           scan: scan,
           photo: bytes,
           kind: kind,
-          entry: _collection!.caught[scan.species.scientific],
+          entry: scan.isKnown ? _collection!.caught[scan.species.scientific] : null,
           lowConfidence: _catalog!.lowConfidence,
         ),
       ));
