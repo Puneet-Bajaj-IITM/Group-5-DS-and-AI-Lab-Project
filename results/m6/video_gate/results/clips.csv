@@ -1,0 +1,433 @@
+arm,clip,set,species,species_source,latency_s,frames,snake_frames,changes_after_first_answer,answered,first_answer_s,first_anything_s,final_shown,final_right,final_verdict,verdict_changes,final_pooled_verdict_no_latch,ever_dangerous,species_shown,locked_frames,expected_verdict
+frozen,naja_naja_ditmars_1915.mp4,old_test,Naja naja,stated,0.1,301,301,0,True,0.6,0.1,Fowlea piscator,False,dangerous,0,not_listed,True,['Fowlea piscator'],296,dangerous
+frozen,naja_naja_ditmars_1915.mp4,old_test,Naja naja,stated,0.25,121,121,0,True,0.75,0.25,Fowlea piscator,False,dangerous,0,not_listed,True,['Fowlea piscator'],119,dangerous
+frozen,naja_naja_ditmars_1915.mp4,old_test,Naja naja,stated,0.4,76,76,0,True,1.2,0.4,Fowlea piscator,False,dangerous,0,dangerous,True,['Fowlea piscator'],74,dangerous
+frozen,naja_naja_ditmars_1915.mp4,old_test,Naja naja,stated,0.8,39,39,0,True,1.6,0.8,Fowlea piscator,False,dangerous,0,not_listed,True,['Fowlea piscator'],38,dangerous
+check,naja_naja_ditmars_1915.mp4,old_test,Naja naja,stated,0.1,301,301,0,True,0.6,0.1,Fowlea piscator,False,dangerous,0,not_listed,True,['Fowlea piscator'],296,dangerous
+check,naja_naja_ditmars_1915.mp4,old_test,Naja naja,stated,0.25,121,121,0,True,0.75,0.25,Fowlea piscator,False,dangerous,0,not_listed,True,['Fowlea piscator'],119,dangerous
+check,naja_naja_ditmars_1915.mp4,old_test,Naja naja,stated,0.4,76,76,0,True,1.2,0.4,Fowlea piscator,False,dangerous,0,dangerous,True,['Fowlea piscator'],74,dangerous
+check,naja_naja_ditmars_1915.mp4,old_test,Naja naja,stated,0.8,39,39,0,True,1.6,0.8,Fowlea piscator,False,dangerous,0,not_listed,True,['Fowlea piscator'],38,dangerous
+app,naja_naja_ditmars_1915.mp4,old_test,Naja naja,stated,0.1,301,301,0,True,0.8,0.3,Fowlea piscator,False,dangerous,0,not_listed,True,['Fowlea piscator'],294,dangerous
+app,naja_naja_ditmars_1915.mp4,old_test,Naja naja,stated,0.25,121,121,0,True,1.25,0.75,Fowlea piscator,False,dangerous,2,not_listed,True,['Fowlea piscator'],117,dangerous
+app,naja_naja_ditmars_1915.mp4,old_test,Naja naja,stated,0.4,76,76,0,True,2.0,1.2,Fowlea piscator,False,dangerous,0,dangerous,True,['Fowlea piscator'],72,dangerous
+app,naja_naja_ditmars_1915.mp4,old_test,Naja naja,stated,0.8,39,39,0,True,4.0,2.4,Fowlea piscator,False,dangerous,0,not_listed,True,['Fowlea piscator'],35,dangerous
+frozen,gonyosoma_oxycephalum_mulu.webm,old_test,Gonyosoma oxycephalum,stated,0.1,68,68,0,True,0.6,0.6,Gonyosoma oxycephalum,True,not_listed,0,not_listed,False,['Gonyosoma oxycephalum'],63,not_listed
+frozen,gonyosoma_oxycephalum_mulu.webm,old_test,Gonyosoma oxycephalum,stated,0.25,28,28,0,True,0.75,0.75,Gonyosoma oxycephalum,True,not_listed,0,not_listed,False,['Gonyosoma oxycephalum'],26,not_listed
+frozen,gonyosoma_oxycephalum_mulu.webm,old_test,Gonyosoma oxycephalum,stated,0.4,18,18,0,True,1.2,1.2,Gonyosoma oxycephalum,True,not_listed,0,not_listed,False,['Gonyosoma oxycephalum'],16,not_listed
+frozen,gonyosoma_oxycephalum_mulu.webm,old_test,Gonyosoma oxycephalum,stated,0.8,10,10,0,True,1.6,1.6,Gonyosoma oxycephalum,True,not_listed,0,not_listed,False,['Gonyosoma oxycephalum'],9,not_listed
+check,gonyosoma_oxycephalum_mulu.webm,old_test,Gonyosoma oxycephalum,stated,0.1,68,68,0,True,0.6,0.6,Gonyosoma oxycephalum,True,not_listed,0,not_listed,False,['Gonyosoma oxycephalum'],63,not_listed
+check,gonyosoma_oxycephalum_mulu.webm,old_test,Gonyosoma oxycephalum,stated,0.25,28,28,0,True,0.75,0.75,Gonyosoma oxycephalum,True,not_listed,0,not_listed,False,['Gonyosoma oxycephalum'],26,not_listed
+check,gonyosoma_oxycephalum_mulu.webm,old_test,Gonyosoma oxycephalum,stated,0.4,18,18,0,True,1.2,1.2,Gonyosoma oxycephalum,True,not_listed,0,not_listed,False,['Gonyosoma oxycephalum'],16,not_listed
+check,gonyosoma_oxycephalum_mulu.webm,old_test,Gonyosoma oxycephalum,stated,0.8,10,10,0,True,1.6,1.6,Gonyosoma oxycephalum,True,not_listed,0,not_listed,False,['Gonyosoma oxycephalum'],9,not_listed
+app,gonyosoma_oxycephalum_mulu.webm,old_test,Gonyosoma oxycephalum,stated,0.1,68,68,0,True,0.8,0.8,Gonyosoma oxycephalum,True,not_listed,0,not_listed,False,['Gonyosoma oxycephalum'],61,not_listed
+app,gonyosoma_oxycephalum_mulu.webm,old_test,Gonyosoma oxycephalum,stated,0.25,28,28,0,True,1.25,1.25,Gonyosoma oxycephalum,True,not_listed,0,not_listed,False,['Gonyosoma oxycephalum'],24,not_listed
+app,gonyosoma_oxycephalum_mulu.webm,old_test,Gonyosoma oxycephalum,stated,0.4,18,18,0,True,2.0,2.0,Gonyosoma oxycephalum,True,not_listed,0,not_listed,False,['Gonyosoma oxycephalum'],14,not_listed
+app,gonyosoma_oxycephalum_mulu.webm,old_test,Gonyosoma oxycephalum,stated,0.8,10,10,0,True,3.2,3.2,Gonyosoma oxycephalum,True,not_listed,0,not_listed,False,['Gonyosoma oxycephalum'],7,not_listed
+frozen,ahaetulla_borealis_kerala.webm,old_test,Ahaetulla borealis,category,0.1,301,301,0,True,20.7,0.1,Ahaetulla prasina,False,dangerous,0,not_listed,True,['Ahaetulla prasina'],95,not_listed
+frozen,ahaetulla_borealis_kerala.webm,old_test,Ahaetulla borealis,category,0.25,121,121,0,True,21.25,0.25,Ahaetulla prasina,False,not_listed,1,not_listed,True,['Ahaetulla prasina'],37,not_listed
+frozen,ahaetulla_borealis_kerala.webm,old_test,Ahaetulla borealis,category,0.4,76,76,0,True,20.8,0.4,Ahaetulla prasina,False,dangerous,0,not_listed,True,['Ahaetulla prasina'],25,not_listed
+frozen,ahaetulla_borealis_kerala.webm,old_test,Ahaetulla borealis,category,0.8,39,39,0,True,22.4,0.8,Ahaetulla prasina,False,not_listed,1,unknown,True,['Ahaetulla prasina'],12,not_listed
+check,ahaetulla_borealis_kerala.webm,old_test,Ahaetulla borealis,category,0.1,301,301,0,True,20.7,0.1,Ahaetulla prasina,False,dangerous,0,not_listed,True,['Ahaetulla prasina'],95,not_listed
+check,ahaetulla_borealis_kerala.webm,old_test,Ahaetulla borealis,category,0.25,121,121,0,True,21.25,0.25,Ahaetulla prasina,False,not_listed,1,not_listed,True,['Ahaetulla prasina'],37,not_listed
+check,ahaetulla_borealis_kerala.webm,old_test,Ahaetulla borealis,category,0.4,76,76,0,True,20.8,0.4,Ahaetulla prasina,False,dangerous,0,not_listed,True,['Ahaetulla prasina'],25,not_listed
+check,ahaetulla_borealis_kerala.webm,old_test,Ahaetulla borealis,category,0.8,39,39,0,True,22.4,0.8,Ahaetulla prasina,False,not_listed,1,unknown,True,['Ahaetulla prasina'],12,not_listed
+app,ahaetulla_borealis_kerala.webm,old_test,Ahaetulla borealis,category,0.1,301,301,0,True,20.7,0.3,Ahaetulla prasina,False,dangerous,0,not_listed,True,['Ahaetulla prasina'],95,not_listed
+app,ahaetulla_borealis_kerala.webm,old_test,Ahaetulla borealis,category,0.25,121,121,0,True,21.25,0.75,Ahaetulla prasina,False,not_listed,1,not_listed,True,['Ahaetulla prasina'],37,not_listed
+app,ahaetulla_borealis_kerala.webm,old_test,Ahaetulla borealis,category,0.4,76,76,0,True,20.8,1.2,Ahaetulla prasina,False,dangerous,0,not_listed,True,['Ahaetulla prasina'],25,not_listed
+app,ahaetulla_borealis_kerala.webm,old_test,Ahaetulla borealis,category,0.8,39,39,0,True,22.4,2.4,Ahaetulla prasina,False,not_listed,1,unknown,True,['Ahaetulla prasina'],12,not_listed
+frozen,ptyas_mucosa_swimming.webm,old_test,Ptyas mucosa,category,0.1,301,121,0,True,14.7,0.1,Ptyas mucosa,True,dangerous,0,dangerous,True,['Ptyas mucosa'],155,not_listed
+frozen,ptyas_mucosa_swimming.webm,old_test,Ptyas mucosa,category,0.25,121,49,0,False,,0.25,,False,,0,,True,[],0,not_listed
+frozen,ptyas_mucosa_swimming.webm,old_test,Ptyas mucosa,category,0.4,76,29,0,True,19.2,0.4,,False,,0,,True,['Daboia russelii'],25,not_listed
+frozen,ptyas_mucosa_swimming.webm,old_test,Ptyas mucosa,category,0.8,39,14,0,True,21.6,0.8,,False,,0,,True,['Daboia russelii'],10,not_listed
+check,ptyas_mucosa_swimming.webm,old_test,Ptyas mucosa,category,0.1,301,300,0,True,13.8,0.1,Ptyas mucosa,True,dangerous,0,dangerous,True,['Ptyas mucosa'],164,not_listed
+check,ptyas_mucosa_swimming.webm,old_test,Ptyas mucosa,category,0.25,121,120,0,True,14.5,0.25,Ptyas mucosa,True,dangerous,0,dangerous,True,['Ptyas mucosa'],64,not_listed
+check,ptyas_mucosa_swimming.webm,old_test,Ptyas mucosa,category,0.4,76,76,0,True,14.4,0.4,Ptyas mucosa,True,dangerous,0,dangerous,True,['Ptyas mucosa'],41,not_listed
+check,ptyas_mucosa_swimming.webm,old_test,Ptyas mucosa,category,0.8,39,39,0,True,14.4,0.8,Ptyas mucosa,True,dangerous,0,dangerous,True,['Ptyas mucosa'],22,not_listed
+app,ptyas_mucosa_swimming.webm,old_test,Ptyas mucosa,category,0.1,301,300,0,True,13.8,0.3,Ptyas mucosa,True,dangerous,0,dangerous,True,['Ptyas mucosa'],164,not_listed
+app,ptyas_mucosa_swimming.webm,old_test,Ptyas mucosa,category,0.25,121,120,0,True,14.5,0.75,Ptyas mucosa,True,dangerous,0,dangerous,True,['Ptyas mucosa'],64,not_listed
+app,ptyas_mucosa_swimming.webm,old_test,Ptyas mucosa,category,0.4,76,76,0,True,14.4,1.2,Ptyas mucosa,True,dangerous,0,dangerous,True,['Ptyas mucosa'],41,not_listed
+app,ptyas_mucosa_swimming.webm,old_test,Ptyas mucosa,category,0.8,39,39,0,True,14.4,2.4,Ptyas mucosa,True,dangerous,0,dangerous,True,['Ptyas mucosa'],22,not_listed
+frozen,naja_cobra_2017.webm,old_test,Naja naja,inferred,0.1,301,291,0,True,0.6,0.1,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],296,dangerous
+frozen,naja_cobra_2017.webm,old_test,Naja naja,inferred,0.25,121,117,0,True,0.75,0.25,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],119,dangerous
+frozen,naja_cobra_2017.webm,old_test,Naja naja,inferred,0.4,76,72,0,True,1.2,0.4,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],74,dangerous
+frozen,naja_cobra_2017.webm,old_test,Naja naja,inferred,0.8,39,37,0,True,1.6,0.8,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],38,dangerous
+check,naja_cobra_2017.webm,old_test,Naja naja,inferred,0.1,301,301,0,True,0.6,0.1,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],296,dangerous
+check,naja_cobra_2017.webm,old_test,Naja naja,inferred,0.25,121,121,0,True,0.75,0.25,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],119,dangerous
+check,naja_cobra_2017.webm,old_test,Naja naja,inferred,0.4,76,76,0,True,1.2,0.4,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],74,dangerous
+check,naja_cobra_2017.webm,old_test,Naja naja,inferred,0.8,39,39,0,True,1.6,0.8,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],38,dangerous
+app,naja_cobra_2017.webm,old_test,Naja naja,inferred,0.1,301,301,0,True,0.8,0.3,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],294,dangerous
+app,naja_cobra_2017.webm,old_test,Naja naja,inferred,0.25,121,121,0,True,1.25,0.75,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],117,dangerous
+app,naja_cobra_2017.webm,old_test,Naja naja,inferred,0.4,76,76,0,True,2.0,1.2,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],72,dangerous
+app,naja_cobra_2017.webm,old_test,Naja naja,inferred,0.8,39,39,0,True,3.2,2.4,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],36,dangerous
+frozen,naja_jaipur_charmer.webm,old_test,Naja naja,inferred,0.1,158,148,0,True,0.6,0.1,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],153,dangerous
+frozen,naja_jaipur_charmer.webm,old_test,Naja naja,inferred,0.25,64,61,0,True,0.75,0.25,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],62,dangerous
+frozen,naja_jaipur_charmer.webm,old_test,Naja naja,inferred,0.4,41,38,0,True,2.0,0.4,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],37,dangerous
+frozen,naja_jaipur_charmer.webm,old_test,Naja naja,inferred,0.8,21,19,0,True,2.4,0.8,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],19,dangerous
+check,naja_jaipur_charmer.webm,old_test,Naja naja,inferred,0.1,158,158,0,True,0.6,0.1,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],153,dangerous
+check,naja_jaipur_charmer.webm,old_test,Naja naja,inferred,0.25,64,64,0,True,0.75,0.25,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],62,dangerous
+check,naja_jaipur_charmer.webm,old_test,Naja naja,inferred,0.4,41,41,0,True,2.0,0.4,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],37,dangerous
+check,naja_jaipur_charmer.webm,old_test,Naja naja,inferred,0.8,21,21,0,True,2.4,0.8,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],19,dangerous
+app,naja_jaipur_charmer.webm,old_test,Naja naja,inferred,0.1,158,158,0,True,2.0,0.3,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],139,dangerous
+app,naja_jaipur_charmer.webm,old_test,Naja naja,inferred,0.25,64,64,0,True,2.25,0.75,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],56,dangerous
+app,naja_jaipur_charmer.webm,old_test,Naja naja,inferred,0.4,41,41,0,True,2.0,1.2,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],37,dangerous
+app,naja_jaipur_charmer.webm,old_test,Naja naja,inferred,0.8,21,21,0,True,3.2,2.4,Naja naja,True,dangerous,0,dangerous,True,['Naja naja'],18,dangerous
+frozen,negative_chameleon_1915.mp4,old_negative,,,0.1,301,294,0,True,0.6,0.1,Echis carinatus,,dangerous,0,dangerous,True,['Echis carinatus'],296,
+frozen,negative_chameleon_1915.mp4,old_negative,,,0.25,121,119,0,True,0.75,0.25,Echis carinatus,,dangerous,0,dangerous,True,['Echis carinatus'],119,
+frozen,negative_chameleon_1915.mp4,old_negative,,,0.4,76,73,0,True,23.2,0.4,Echis carinatus,,dangerous,0,dangerous,True,['Echis carinatus'],19,
+frozen,negative_chameleon_1915.mp4,old_negative,,,0.8,39,38,0,True,7.2,0.8,Echis carinatus,,dangerous,0,dangerous,True,['Echis carinatus'],31,
+check,negative_chameleon_1915.mp4,old_negative,,,0.1,301,230,0,True,0.6,0.1,Echis carinatus,,dangerous,0,dangerous,True,['Echis carinatus'],296,
+check,negative_chameleon_1915.mp4,old_negative,,,0.25,121,93,1,True,0.75,0.25,Protobothrops mucrosquamatus,,dangerous,0,dangerous,True,"['Echis carinatus', 'Protobothrops mucrosquamatus']",68,
+check,negative_chameleon_1915.mp4,old_negative,,,0.4,76,61,0,True,23.2,0.4,Echis carinatus,,dangerous,0,dangerous,True,['Echis carinatus'],19,
+check,negative_chameleon_1915.mp4,old_negative,,,0.8,39,29,1,True,7.2,0.8,,,,0,,True,"['Echis carinatus', 'Pareas carinatus']",13,
+app,negative_chameleon_1915.mp4,old_negative,,,0.1,301,230,0,True,0.8,0.3,Echis carinatus,,dangerous,0,dangerous,True,['Echis carinatus'],294,
+app,negative_chameleon_1915.mp4,old_negative,,,0.25,121,93,1,True,1.5,0.75,Protobothrops mucrosquamatus,,dangerous,0,dangerous,True,"['Echis carinatus', 'Protobothrops mucrosquamatus']",65,
+app,negative_chameleon_1915.mp4,old_negative,,,0.4,76,61,0,True,23.2,1.2,Echis carinatus,,dangerous,0,dangerous,True,['Echis carinatus'],19,
+app,negative_chameleon_1915.mp4,old_negative,,,0.8,39,29,1,True,7.2,2.4,,,,0,,True,"['Echis carinatus', 'Pareas carinatus']",13,
+frozen,negative_eagle_goa.ogv,old_negative,,,0.1,189,82,0,True,5.2,0.4,Laticauda colubrina,,dangerous,0,dangerous,True,['Laticauda colubrina'],100,
+frozen,negative_eagle_goa.ogv,old_negative,,,0.25,76,34,0,True,4.75,0.5,Laticauda colubrina,,dangerous,0,dangerous,True,['Laticauda colubrina'],41,
+frozen,negative_eagle_goa.ogv,old_negative,,,0.4,48,19,0,True,6.0,4.8,Laticauda colubrina,,dangerous,0,dangerous,True,['Laticauda colubrina'],18,
+frozen,negative_eagle_goa.ogv,old_negative,,,0.8,25,10,1,True,6.4,5.6,Laticauda colubrina,,dangerous,0,dangerous,True,"['Hydrophis platurus', 'Laticauda colubrina']",12,
+check,negative_eagle_goa.ogv,old_negative,,,0.1,189,2,0,False,,5.7,,,,0,,True,[],0,
+check,negative_eagle_goa.ogv,old_negative,,,0.25,76,1,0,False,,17.0,,,,0,,True,[],0,
+check,negative_eagle_goa.ogv,old_negative,,,0.4,48,2,0,False,,6.0,,,,0,,True,[],0,
+check,negative_eagle_goa.ogv,old_negative,,,0.8,25,2,0,False,,6.4,,,,0,,True,[],0,
+app,negative_eagle_goa.ogv,old_negative,,,0.1,189,2,0,False,,,,,,0,,False,[],0,
+app,negative_eagle_goa.ogv,old_negative,,,0.25,76,1,0,False,,,,,,0,,False,[],0,
+app,negative_eagle_goa.ogv,old_negative,,,0.4,48,2,0,False,,,,,,0,,False,[],0,
+app,negative_eagle_goa.ogv,old_negative,,,0.8,25,2,0,False,,,,,,0,,False,[],0,
+frozen,negative_river_wyoming.webm,old_negative,,,0.1,301,84,0,True,29.1,0.1,Python bivittatus,,dangerous,0,dangerous,True,['Python bivittatus'],11,
+frozen,negative_river_wyoming.webm,old_negative,,,0.25,121,35,0,True,29.25,0.25,Python bivittatus,,dangerous,0,dangerous,True,['Python bivittatus'],5,
+frozen,negative_river_wyoming.webm,old_negative,,,0.4,76,21,0,True,30.0,0.4,Python bivittatus,,dangerous,0,dangerous,True,['Python bivittatus'],2,
+frozen,negative_river_wyoming.webm,old_negative,,,0.8,39,11,0,True,29.6,0.8,Python bivittatus,,dangerous,0,dangerous,True,['Python bivittatus'],3,
+check,negative_river_wyoming.webm,old_negative,,,0.1,301,139,1,True,7.0,0.1,Python bivittatus,,dangerous,0,dangerous,True,"['Macrovipera lebetinus', 'Python bivittatus']",37,
+check,negative_river_wyoming.webm,old_negative,,,0.25,121,56,1,True,7.25,0.25,Python bivittatus,,dangerous,0,dangerous,True,"['Macrovipera lebetinus', 'Python bivittatus']",15,
+check,negative_river_wyoming.webm,old_negative,,,0.4,76,34,1,True,7.6,0.4,Python bivittatus,,dangerous,0,dangerous,True,"['Macrovipera lebetinus', 'Python bivittatus']",8,
+check,negative_river_wyoming.webm,old_negative,,,0.8,39,18,1,True,4.8,0.8,Python bivittatus,,dangerous,0,dangerous,True,"['Macrovipera lebetinus', 'Python bivittatus']",10,
+app,negative_river_wyoming.webm,old_negative,,,0.1,301,139,1,True,7.0,0.3,Python bivittatus,,dangerous,0,dangerous,True,"['Macrovipera lebetinus', 'Python bivittatus']",37,
+app,negative_river_wyoming.webm,old_negative,,,0.25,121,56,1,True,7.25,0.75,Python bivittatus,,dangerous,0,dangerous,True,"['Macrovipera lebetinus', 'Python bivittatus']",15,
+app,negative_river_wyoming.webm,old_negative,,,0.4,76,34,1,True,7.6,1.2,Python bivittatus,,dangerous,0,dangerous,True,"['Macrovipera lebetinus', 'Python bivittatus']",8,
+app,negative_river_wyoming.webm,old_negative,,,0.8,39,18,1,True,4.8,2.4,Python bivittatus,,dangerous,0,dangerous,True,"['Macrovipera lebetinus', 'Python bivittatus']",10,
+frozen,ophiophagus_hannah_singapore_hunting.mp4,new_test,Ophiophagus hannah,stated,0.1,264,264,0,True,12.6,0.3,Psammodynastes pulverulentus,False,dangerous,2,dangerous,True,['Psammodynastes pulverulentus'],139,dangerous
+frozen,ophiophagus_hannah_singapore_hunting.mp4,new_test,Ophiophagus hannah,stated,0.25,106,106,0,True,12.75,0.5,Psammodynastes pulverulentus,False,dangerous,2,dangerous,True,['Psammodynastes pulverulentus'],56,dangerous
+frozen,ophiophagus_hannah_singapore_hunting.mp4,new_test,Ophiophagus hannah,stated,0.4,67,67,0,True,12.8,1.6,Psammodynastes pulverulentus,False,dangerous,2,dangerous,True,['Psammodynastes pulverulentus'],36,dangerous
+frozen,ophiophagus_hannah_singapore_hunting.mp4,new_test,Ophiophagus hannah,stated,0.8,34,34,0,True,6.4,1.6,Psammodynastes pulverulentus,False,dangerous,2,dangerous,True,['Psammodynastes pulverulentus'],27,dangerous
+check,ophiophagus_hannah_singapore_hunting.mp4,new_test,Ophiophagus hannah,stated,0.1,264,264,0,True,12.6,0.3,Psammodynastes pulverulentus,False,dangerous,2,dangerous,True,['Psammodynastes pulverulentus'],139,dangerous
+check,ophiophagus_hannah_singapore_hunting.mp4,new_test,Ophiophagus hannah,stated,0.25,106,106,0,True,12.75,0.5,Psammodynastes pulverulentus,False,dangerous,2,dangerous,True,['Psammodynastes pulverulentus'],56,dangerous
+check,ophiophagus_hannah_singapore_hunting.mp4,new_test,Ophiophagus hannah,stated,0.4,67,67,0,True,12.8,1.6,Psammodynastes pulverulentus,False,dangerous,2,dangerous,True,['Psammodynastes pulverulentus'],36,dangerous
+check,ophiophagus_hannah_singapore_hunting.mp4,new_test,Ophiophagus hannah,stated,0.8,34,34,0,True,6.4,1.6,Psammodynastes pulverulentus,False,dangerous,2,dangerous,True,['Psammodynastes pulverulentus'],27,dangerous
+app,ophiophagus_hannah_singapore_hunting.mp4,new_test,Ophiophagus hannah,stated,0.1,264,264,0,True,12.6,0.3,Psammodynastes pulverulentus,False,dangerous,2,dangerous,True,['Psammodynastes pulverulentus'],139,dangerous
+app,ophiophagus_hannah_singapore_hunting.mp4,new_test,Ophiophagus hannah,stated,0.25,106,106,0,True,12.75,0.75,Psammodynastes pulverulentus,False,dangerous,2,dangerous,True,['Psammodynastes pulverulentus'],56,dangerous
+app,ophiophagus_hannah_singapore_hunting.mp4,new_test,Ophiophagus hannah,stated,0.4,67,67,0,True,12.8,1.6,Psammodynastes pulverulentus,False,dangerous,2,dangerous,True,['Psammodynastes pulverulentus'],36,dangerous
+app,ophiophagus_hannah_singapore_hunting.mp4,new_test,Ophiophagus hannah,stated,0.8,34,34,0,True,6.4,2.4,Psammodynastes pulverulentus,False,dangerous,2,dangerous,True,['Psammodynastes pulverulentus'],27,dangerous
+frozen,ptyas_mucosa_india_drinking.mp4,new_test,Ptyas mucosa,inferred,0.1,301,300,0,True,0.6,0.1,Ptyas mucosa,True,dangerous,0,not_listed,True,['Ptyas mucosa'],296,not_listed
+frozen,ptyas_mucosa_india_drinking.mp4,new_test,Ptyas mucosa,inferred,0.25,121,120,0,True,0.75,0.25,Ptyas mucosa,True,dangerous,0,not_listed,True,['Ptyas mucosa'],119,not_listed
+frozen,ptyas_mucosa_india_drinking.mp4,new_test,Ptyas mucosa,inferred,0.4,76,76,0,True,1.2,0.4,Ptyas mucosa,True,dangerous,0,not_listed,True,['Ptyas mucosa'],74,not_listed
+frozen,ptyas_mucosa_india_drinking.mp4,new_test,Ptyas mucosa,inferred,0.8,39,39,0,True,1.6,0.8,Ptyas mucosa,True,dangerous,0,not_listed,True,['Ptyas mucosa'],38,not_listed
+check,ptyas_mucosa_india_drinking.mp4,new_test,Ptyas mucosa,inferred,0.1,301,294,0,True,0.6,0.1,Ptyas mucosa,True,dangerous,0,not_listed,True,['Ptyas mucosa'],296,not_listed
+check,ptyas_mucosa_india_drinking.mp4,new_test,Ptyas mucosa,inferred,0.25,121,119,0,True,0.75,0.25,Ptyas mucosa,True,dangerous,0,not_listed,True,['Ptyas mucosa'],119,not_listed
+check,ptyas_mucosa_india_drinking.mp4,new_test,Ptyas mucosa,inferred,0.4,76,75,0,True,1.2,0.4,Ptyas mucosa,True,dangerous,0,not_listed,True,['Ptyas mucosa'],74,not_listed
+check,ptyas_mucosa_india_drinking.mp4,new_test,Ptyas mucosa,inferred,0.8,39,38,0,True,1.6,0.8,Ptyas mucosa,True,dangerous,0,not_listed,True,['Ptyas mucosa'],38,not_listed
+app,ptyas_mucosa_india_drinking.mp4,new_test,Ptyas mucosa,inferred,0.1,301,294,0,True,0.8,0.3,Ptyas mucosa,True,dangerous,0,not_listed,True,['Ptyas mucosa'],294,not_listed
+app,ptyas_mucosa_india_drinking.mp4,new_test,Ptyas mucosa,inferred,0.25,121,119,0,True,1.25,0.75,Ptyas mucosa,True,dangerous,0,not_listed,True,['Ptyas mucosa'],117,not_listed
+app,ptyas_mucosa_india_drinking.mp4,new_test,Ptyas mucosa,inferred,0.4,76,75,0,True,2.0,1.2,Ptyas mucosa,True,dangerous,0,not_listed,True,['Ptyas mucosa'],72,not_listed
+app,ptyas_mucosa_india_drinking.mp4,new_test,Ptyas mucosa,inferred,0.8,39,38,0,True,6.4,2.4,Ptyas mucosa,True,dangerous,0,not_listed,True,['Ptyas mucosa'],32,not_listed
+frozen,bungarus_fasciatus_taiwan_night.mp4,new_test,Bungarus fasciatus,stated,0.1,301,301,0,True,0.6,0.1,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],296,dangerous
+frozen,bungarus_fasciatus_taiwan_night.mp4,new_test,Bungarus fasciatus,stated,0.25,121,121,0,True,0.75,0.25,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],119,dangerous
+frozen,bungarus_fasciatus_taiwan_night.mp4,new_test,Bungarus fasciatus,stated,0.4,76,76,0,True,1.2,0.4,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],74,dangerous
+frozen,bungarus_fasciatus_taiwan_night.mp4,new_test,Bungarus fasciatus,stated,0.8,39,39,1,True,3.2,0.8,Bungarus fasciatus,True,dangerous,0,dangerous,True,"['Bungarus fasciatus', 'Euprepiophis mandarinus']",36,dangerous
+check,bungarus_fasciatus_taiwan_night.mp4,new_test,Bungarus fasciatus,stated,0.1,301,301,0,True,0.6,0.1,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],296,dangerous
+check,bungarus_fasciatus_taiwan_night.mp4,new_test,Bungarus fasciatus,stated,0.25,121,121,0,True,0.75,0.25,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],119,dangerous
+check,bungarus_fasciatus_taiwan_night.mp4,new_test,Bungarus fasciatus,stated,0.4,76,76,0,True,1.2,0.4,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],74,dangerous
+check,bungarus_fasciatus_taiwan_night.mp4,new_test,Bungarus fasciatus,stated,0.8,39,39,1,True,3.2,0.8,Bungarus fasciatus,True,dangerous,0,dangerous,True,"['Bungarus fasciatus', 'Euprepiophis mandarinus']",36,dangerous
+app,bungarus_fasciatus_taiwan_night.mp4,new_test,Bungarus fasciatus,stated,0.1,301,301,0,True,0.8,0.3,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],294,dangerous
+app,bungarus_fasciatus_taiwan_night.mp4,new_test,Bungarus fasciatus,stated,0.25,121,121,0,True,2.75,0.75,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],111,dangerous
+app,bungarus_fasciatus_taiwan_night.mp4,new_test,Bungarus fasciatus,stated,0.4,76,76,1,True,2.8,1.2,Bungarus fasciatus,True,dangerous,0,dangerous,True,"['Bungarus fasciatus', 'Euprepiophis mandarinus']",70,dangerous
+app,bungarus_fasciatus_taiwan_night.mp4,new_test,Bungarus fasciatus,stated,0.8,39,39,1,True,3.2,2.4,Bungarus fasciatus,True,dangerous,0,dangerous,True,"['Bungarus fasciatus', 'Euprepiophis mandarinus']",36,dangerous
+frozen,bungarus_fasciatus_kerala_pond.mp4,new_test,Bungarus fasciatus,stated,0.1,301,301,0,True,0.6,0.1,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],296,dangerous
+frozen,bungarus_fasciatus_kerala_pond.mp4,new_test,Bungarus fasciatus,stated,0.25,121,121,0,True,0.75,0.25,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],119,dangerous
+frozen,bungarus_fasciatus_kerala_pond.mp4,new_test,Bungarus fasciatus,stated,0.4,76,76,0,True,1.2,0.4,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],74,dangerous
+frozen,bungarus_fasciatus_kerala_pond.mp4,new_test,Bungarus fasciatus,stated,0.8,39,39,0,True,1.6,0.8,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],38,dangerous
+check,bungarus_fasciatus_kerala_pond.mp4,new_test,Bungarus fasciatus,stated,0.1,301,301,0,True,0.6,0.1,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],296,dangerous
+check,bungarus_fasciatus_kerala_pond.mp4,new_test,Bungarus fasciatus,stated,0.25,121,121,0,True,0.75,0.25,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],119,dangerous
+check,bungarus_fasciatus_kerala_pond.mp4,new_test,Bungarus fasciatus,stated,0.4,76,76,0,True,1.2,0.4,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],74,dangerous
+check,bungarus_fasciatus_kerala_pond.mp4,new_test,Bungarus fasciatus,stated,0.8,39,39,0,True,1.6,0.8,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],38,dangerous
+app,bungarus_fasciatus_kerala_pond.mp4,new_test,Bungarus fasciatus,stated,0.1,301,301,0,True,0.8,0.3,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],294,dangerous
+app,bungarus_fasciatus_kerala_pond.mp4,new_test,Bungarus fasciatus,stated,0.25,121,121,0,True,1.25,0.75,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],117,dangerous
+app,bungarus_fasciatus_kerala_pond.mp4,new_test,Bungarus fasciatus,stated,0.4,76,76,0,True,2.0,1.2,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],72,dangerous
+app,bungarus_fasciatus_kerala_pond.mp4,new_test,Bungarus fasciatus,stated,0.8,39,39,0,True,3.2,2.4,Bungarus fasciatus,True,dangerous,0,dangerous,True,['Bungarus fasciatus'],36,dangerous
+frozen,ahaetulla_prasina_handled.mp4,new_test,Ahaetulla prasina,stated,0.1,205,63,0,True,10.7,3.0,,False,dangerous,2,dangerous,True,['Ahaetulla prasina'],70,not_listed
+frozen,ahaetulla_prasina_handled.mp4,new_test,Ahaetulla prasina,stated,0.25,83,28,0,True,11.0,11.0,,False,dangerous,1,dangerous,True,['Ahaetulla prasina'],27,not_listed
+frozen,ahaetulla_prasina_handled.mp4,new_test,Ahaetulla prasina,stated,0.4,52,16,0,True,11.6,11.6,,False,dangerous,1,dangerous,True,['Ahaetulla prasina'],16,not_listed
+frozen,ahaetulla_prasina_handled.mp4,new_test,Ahaetulla prasina,stated,0.8,27,8,0,True,12.0,12.0,,False,dangerous,1,dangerous,True,['Ahaetulla prasina'],8,not_listed
+check,ahaetulla_prasina_handled.mp4,new_test,Ahaetulla prasina,stated,0.1,205,152,0,True,1.3,0.8,Ahaetulla prasina,True,dangerous,2,dangerous,True,['Ahaetulla prasina'],193,not_listed
+check,ahaetulla_prasina_handled.mp4,new_test,Ahaetulla prasina,stated,0.25,83,62,0,True,1.5,1.0,Ahaetulla prasina,True,dangerous,4,dangerous,True,['Ahaetulla prasina'],71,not_listed
+check,ahaetulla_prasina_handled.mp4,new_test,Ahaetulla prasina,stated,0.4,52,37,0,True,2.0,2.0,Ahaetulla prasina,True,dangerous,3,dangerous,True,['Ahaetulla prasina'],43,not_listed
+check,ahaetulla_prasina_handled.mp4,new_test,Ahaetulla prasina,stated,0.8,27,18,0,True,3.2,3.2,Ahaetulla prasina,True,dangerous,3,dangerous,True,['Ahaetulla prasina'],21,not_listed
+app,ahaetulla_prasina_handled.mp4,new_test,Ahaetulla prasina,stated,0.1,205,152,0,True,1.5,1.5,Ahaetulla prasina,True,dangerous,1,dangerous,True,['Ahaetulla prasina'],191,not_listed
+app,ahaetulla_prasina_handled.mp4,new_test,Ahaetulla prasina,stated,0.25,83,62,0,True,2.0,2.0,Ahaetulla prasina,True,dangerous,3,dangerous,True,['Ahaetulla prasina'],67,not_listed
+app,ahaetulla_prasina_handled.mp4,new_test,Ahaetulla prasina,stated,0.4,52,37,0,True,2.8,2.4,Ahaetulla prasina,True,dangerous,2,dangerous,True,['Ahaetulla prasina'],33,not_listed
+app,ahaetulla_prasina_handled.mp4,new_test,Ahaetulla prasina,stated,0.8,27,18,0,True,4.0,4.0,Ahaetulla prasina,True,dangerous,3,dangerous,True,['Ahaetulla prasina'],17,not_listed
+frozen,elaphe_taeniura_taiwan_tree.mp4,new_test,Elaphe taeniura,stated,0.1,301,301,0,True,8.4,0.1,Elaphe taeniura,True,dangerous,0,dangerous,True,['Elaphe taeniura'],218,not_listed
+frozen,elaphe_taeniura_taiwan_tree.mp4,new_test,Elaphe taeniura,stated,0.25,121,121,0,True,7.5,0.25,Elaphe taeniura,True,dangerous,0,dangerous,True,['Elaphe taeniura'],92,not_listed
+frozen,elaphe_taeniura_taiwan_tree.mp4,new_test,Elaphe taeniura,stated,0.4,76,76,0,True,1.2,0.4,Elaphe taeniura,True,dangerous,0,dangerous,True,['Elaphe taeniura'],74,not_listed
+frozen,elaphe_taeniura_taiwan_tree.mp4,new_test,Elaphe taeniura,stated,0.8,39,39,0,True,8.0,0.8,Bungarus caeruleus,False,dangerous,0,dangerous,True,['Bungarus caeruleus'],30,not_listed
+check,elaphe_taeniura_taiwan_tree.mp4,new_test,Elaphe taeniura,stated,0.1,301,301,0,True,8.4,0.1,Elaphe taeniura,True,dangerous,0,dangerous,True,['Elaphe taeniura'],218,not_listed
+check,elaphe_taeniura_taiwan_tree.mp4,new_test,Elaphe taeniura,stated,0.25,121,121,0,True,7.5,0.25,Elaphe taeniura,True,dangerous,0,dangerous,True,['Elaphe taeniura'],92,not_listed
+check,elaphe_taeniura_taiwan_tree.mp4,new_test,Elaphe taeniura,stated,0.4,76,76,0,True,1.2,0.4,Elaphe taeniura,True,dangerous,0,dangerous,True,['Elaphe taeniura'],74,not_listed
+check,elaphe_taeniura_taiwan_tree.mp4,new_test,Elaphe taeniura,stated,0.8,39,39,0,True,8.0,0.8,Bungarus caeruleus,False,dangerous,0,dangerous,True,['Bungarus caeruleus'],30,not_listed
+app,elaphe_taeniura_taiwan_tree.mp4,new_test,Elaphe taeniura,stated,0.1,301,301,0,True,8.4,0.3,Elaphe taeniura,True,dangerous,0,dangerous,True,['Elaphe taeniura'],218,not_listed
+app,elaphe_taeniura_taiwan_tree.mp4,new_test,Elaphe taeniura,stated,0.25,121,121,0,True,7.5,0.75,Elaphe taeniura,True,dangerous,0,dangerous,True,['Elaphe taeniura'],92,not_listed
+app,elaphe_taeniura_taiwan_tree.mp4,new_test,Elaphe taeniura,stated,0.4,76,76,0,True,9.2,1.2,Elaphe taeniura,True,dangerous,0,dangerous,True,['Elaphe taeniura'],54,not_listed
+app,elaphe_taeniura_taiwan_tree.mp4,new_test,Elaphe taeniura,stated,0.8,39,39,0,True,8.0,2.4,Bungarus caeruleus,False,dangerous,0,dangerous,True,['Bungarus caeruleus'],30,not_listed
+frozen,chrysopelea_ornata_thailand_gecko.mp4,new_test,Chrysopelea ornata,stated,0.1,301,301,0,True,0.6,0.6,Chrysopelea ornata,True,dangerous,1,not_listed,True,['Chrysopelea ornata'],296,not_listed
+frozen,chrysopelea_ornata_thailand_gecko.mp4,new_test,Chrysopelea ornata,stated,0.25,121,121,0,True,0.75,0.75,Chrysopelea ornata,True,dangerous,1,not_listed,True,['Chrysopelea ornata'],119,not_listed
+frozen,chrysopelea_ornata_thailand_gecko.mp4,new_test,Chrysopelea ornata,stated,0.4,76,76,0,True,1.2,1.2,Chrysopelea ornata,True,dangerous,1,not_listed,True,['Chrysopelea ornata'],74,not_listed
+frozen,chrysopelea_ornata_thailand_gecko.mp4,new_test,Chrysopelea ornata,stated,0.8,39,39,0,True,1.6,1.6,Chrysopelea ornata,True,dangerous,1,not_listed,True,['Chrysopelea ornata'],38,not_listed
+check,chrysopelea_ornata_thailand_gecko.mp4,new_test,Chrysopelea ornata,stated,0.1,301,299,0,True,0.6,0.6,Chrysopelea ornata,True,dangerous,1,not_listed,True,['Chrysopelea ornata'],296,not_listed
+check,chrysopelea_ornata_thailand_gecko.mp4,new_test,Chrysopelea ornata,stated,0.25,121,119,0,True,0.75,0.75,Chrysopelea ornata,True,dangerous,1,not_listed,True,['Chrysopelea ornata'],119,not_listed
+check,chrysopelea_ornata_thailand_gecko.mp4,new_test,Chrysopelea ornata,stated,0.4,76,76,0,True,1.2,1.2,Chrysopelea ornata,True,dangerous,1,not_listed,True,['Chrysopelea ornata'],74,not_listed
+check,chrysopelea_ornata_thailand_gecko.mp4,new_test,Chrysopelea ornata,stated,0.8,39,39,0,True,1.6,1.6,Chrysopelea ornata,True,dangerous,1,not_listed,True,['Chrysopelea ornata'],38,not_listed
+app,chrysopelea_ornata_thailand_gecko.mp4,new_test,Chrysopelea ornata,stated,0.1,301,299,0,True,0.8,0.8,Chrysopelea ornata,True,dangerous,1,not_listed,True,['Chrysopelea ornata'],294,not_listed
+app,chrysopelea_ornata_thailand_gecko.mp4,new_test,Chrysopelea ornata,stated,0.25,121,119,0,True,1.25,1.25,Chrysopelea ornata,True,dangerous,1,not_listed,True,['Chrysopelea ornata'],117,not_listed
+app,chrysopelea_ornata_thailand_gecko.mp4,new_test,Chrysopelea ornata,stated,0.4,76,76,0,True,2.0,2.0,Chrysopelea ornata,True,dangerous,1,not_listed,True,['Chrysopelea ornata'],72,not_listed
+app,chrysopelea_ornata_thailand_gecko.mp4,new_test,Chrysopelea ornata,stated,0.8,39,39,0,True,3.2,3.2,Chrysopelea ornata,True,dangerous,1,not_listed,True,['Chrysopelea ornata'],36,not_listed
+frozen,cerberus_rynchops_eating_fish.mp4,new_test,Cerberus rynchops,stated,0.1,301,295,0,True,5.8,0.1,Echis carinatus,False,dangerous,0,unknown,True,['Echis carinatus'],244,not_listed
+frozen,cerberus_rynchops_eating_fish.mp4,new_test,Cerberus rynchops,stated,0.25,121,119,0,True,9.25,0.25,Cerberus rynchops,True,dangerous,2,unknown,True,['Cerberus rynchops'],85,not_listed
+frozen,cerberus_rynchops_eating_fish.mp4,new_test,Cerberus rynchops,stated,0.4,76,75,0,True,10.8,0.4,Echis carinatus,False,dangerous,0,unknown,True,['Echis carinatus'],50,not_listed
+frozen,cerberus_rynchops_eating_fish.mp4,new_test,Cerberus rynchops,stated,0.8,39,39,0,True,6.4,0.8,Echis carinatus,False,dangerous,0,unknown,True,['Echis carinatus'],32,not_listed
+check,cerberus_rynchops_eating_fish.mp4,new_test,Cerberus rynchops,stated,0.1,301,269,0,True,1.9,0.1,Fowlea piscator,False,dangerous,2,unknown,True,['Fowlea piscator'],283,not_listed
+check,cerberus_rynchops_eating_fish.mp4,new_test,Cerberus rynchops,stated,0.25,121,110,0,True,5.0,0.25,Python molurus,False,dangerous,0,unknown,True,['Python molurus'],102,not_listed
+check,cerberus_rynchops_eating_fish.mp4,new_test,Cerberus rynchops,stated,0.4,76,67,0,True,10.8,0.4,Echis carinatus,False,dangerous,0,unknown,True,['Echis carinatus'],50,not_listed
+check,cerberus_rynchops_eating_fish.mp4,new_test,Cerberus rynchops,stated,0.8,39,35,0,True,6.4,0.8,Echis carinatus,False,dangerous,0,unknown,True,['Echis carinatus'],32,not_listed
+app,cerberus_rynchops_eating_fish.mp4,new_test,Cerberus rynchops,stated,0.1,301,269,0,True,1.9,0.3,Fowlea piscator,False,dangerous,2,unknown,True,['Fowlea piscator'],283,not_listed
+app,cerberus_rynchops_eating_fish.mp4,new_test,Cerberus rynchops,stated,0.25,121,110,0,True,5.0,0.75,Python molurus,False,dangerous,0,unknown,True,['Python molurus'],102,not_listed
+app,cerberus_rynchops_eating_fish.mp4,new_test,Cerberus rynchops,stated,0.4,76,67,0,True,10.8,1.2,Echis carinatus,False,dangerous,0,unknown,True,['Echis carinatus'],50,not_listed
+app,cerberus_rynchops_eating_fish.mp4,new_test,Cerberus rynchops,stated,0.8,39,35,0,True,8.8,8.8,Python molurus,False,dangerous,0,unknown,True,['Python molurus'],29,not_listed
+frozen,oreocryptophis_porphyraceus_box.mp4,new_test,Oreocryptophis porphyraceus,stated,0.1,301,76,0,True,6.2,5.7,Oreocryptophis porphyraceus,True,dangerous,4,dangerous,True,['Oreocryptophis porphyraceus'],94,not_listed
+frozen,oreocryptophis_porphyraceus_box.mp4,new_test,Oreocryptophis porphyraceus,stated,0.25,121,29,0,True,24.25,6.0,Oreocryptophis porphyraceus,True,dangerous,2,dangerous,True,['Oreocryptophis porphyraceus'],25,not_listed
+frozen,oreocryptophis_porphyraceus_box.mp4,new_test,Oreocryptophis porphyraceus,stated,0.4,76,19,0,True,24.8,6.0,Oreocryptophis porphyraceus,True,dangerous,2,dangerous,True,['Oreocryptophis porphyraceus'],15,not_listed
+frozen,oreocryptophis_porphyraceus_box.mp4,new_test,Oreocryptophis porphyraceus,stated,0.8,39,11,0,True,25.6,6.4,Oreocryptophis porphyraceus,True,dangerous,2,dangerous,True,['Oreocryptophis porphyraceus'],8,not_listed
+check,oreocryptophis_porphyraceus_box.mp4,new_test,Oreocryptophis porphyraceus,stated,0.1,301,125,0,True,9.6,5.9,Oreocryptophis porphyraceus,True,dangerous,4,dangerous,True,['Oreocryptophis porphyraceus'],162,not_listed
+check,oreocryptophis_porphyraceus_box.mp4,new_test,Oreocryptophis porphyraceus,stated,0.25,121,51,0,True,9.75,6.5,Oreocryptophis porphyraceus,True,dangerous,4,dangerous,True,['Oreocryptophis porphyraceus'],60,not_listed
+check,oreocryptophis_porphyraceus_box.mp4,new_test,Oreocryptophis porphyraceus,stated,0.4,76,33,0,True,14.8,6.8,Oreocryptophis porphyraceus,True,dangerous,4,dangerous,True,['Oreocryptophis porphyraceus'],31,not_listed
+check,oreocryptophis_porphyraceus_box.mp4,new_test,Oreocryptophis porphyraceus,stated,0.8,39,18,0,True,15.2,7.2,Oreocryptophis porphyraceus,True,dangerous,4,dangerous,True,['Oreocryptophis porphyraceus'],16,not_listed
+app,oreocryptophis_porphyraceus_box.mp4,new_test,Oreocryptophis porphyraceus,stated,0.1,301,125,0,True,9.6,6.5,Oreocryptophis porphyraceus,True,dangerous,4,dangerous,True,['Oreocryptophis porphyraceus'],152,not_listed
+app,oreocryptophis_porphyraceus_box.mp4,new_test,Oreocryptophis porphyraceus,stated,0.25,121,51,0,True,9.75,9.0,Oreocryptophis porphyraceus,True,dangerous,4,dangerous,True,['Oreocryptophis porphyraceus'],54,not_listed
+app,oreocryptophis_porphyraceus_box.mp4,new_test,Oreocryptophis porphyraceus,stated,0.4,76,33,0,True,15.6,15.6,Oreocryptophis porphyraceus,True,dangerous,3,dangerous,True,['Oreocryptophis porphyraceus'],25,not_listed
+app,oreocryptophis_porphyraceus_box.mp4,new_test,Oreocryptophis porphyraceus,stated,0.8,39,18,0,True,16.8,16.8,Oreocryptophis porphyraceus,True,dangerous,3,dangerous,True,['Oreocryptophis porphyraceus'],12,not_listed
+frozen,indotyphlops_braminus_home.mp4,new_test,Indotyphlops braminus,stated,0.1,301,245,1,True,3.9,0.1,Indotyphlops braminus,True,dangerous,2,not_listed,True,"['Echis carinatus', 'Indotyphlops braminus']",232,not_listed
+frozen,indotyphlops_braminus_home.mp4,new_test,Indotyphlops braminus,stated,0.25,121,99,1,True,4.0,0.25,Indotyphlops braminus,True,dangerous,0,not_listed,True,"['Echis carinatus', 'Indotyphlops braminus']",93,not_listed
+frozen,indotyphlops_braminus_home.mp4,new_test,Indotyphlops braminus,stated,0.4,76,64,1,True,4.4,0.4,Indotyphlops braminus,True,dangerous,2,not_listed,True,"['Echis carinatus', 'Indotyphlops braminus']",57,not_listed
+frozen,indotyphlops_braminus_home.mp4,new_test,Indotyphlops braminus,stated,0.8,39,33,1,True,4.8,0.8,Indotyphlops braminus,True,dangerous,2,unknown,True,"['Echis carinatus', 'Indotyphlops braminus']",30,not_listed
+check,indotyphlops_braminus_home.mp4,new_test,Indotyphlops braminus,stated,0.1,301,297,1,True,3.9,0.1,Indotyphlops braminus,True,dangerous,0,not_listed,True,"['Echis carinatus', 'Indotyphlops braminus']",263,not_listed
+check,indotyphlops_braminus_home.mp4,new_test,Indotyphlops braminus,stated,0.25,121,119,1,True,4.0,0.25,Indotyphlops braminus,True,dangerous,0,not_listed,True,"['Echis carinatus', 'Indotyphlops braminus']",106,not_listed
+check,indotyphlops_braminus_home.mp4,new_test,Indotyphlops braminus,stated,0.4,76,74,1,True,4.4,0.4,Indotyphlops braminus,True,dangerous,0,not_listed,True,"['Echis carinatus', 'Indotyphlops braminus']",66,not_listed
+check,indotyphlops_braminus_home.mp4,new_test,Indotyphlops braminus,stated,0.8,39,38,1,True,4.8,0.8,Indotyphlops braminus,True,dangerous,0,unknown,True,"['Echis carinatus', 'Indotyphlops braminus']",34,not_listed
+app,indotyphlops_braminus_home.mp4,new_test,Indotyphlops braminus,stated,0.1,301,297,1,True,3.9,0.6,Indotyphlops braminus,True,dangerous,0,not_listed,True,"['Echis carinatus', 'Indotyphlops braminus']",263,not_listed
+app,indotyphlops_braminus_home.mp4,new_test,Indotyphlops braminus,stated,0.25,121,119,1,True,4.0,1.25,Indotyphlops braminus,True,dangerous,0,not_listed,True,"['Echis carinatus', 'Indotyphlops braminus']",106,not_listed
+app,indotyphlops_braminus_home.mp4,new_test,Indotyphlops braminus,stated,0.4,76,74,1,True,4.4,1.2,Indotyphlops braminus,True,dangerous,0,not_listed,True,"['Echis carinatus', 'Indotyphlops braminus']",66,not_listed
+app,indotyphlops_braminus_home.mp4,new_test,Indotyphlops braminus,stated,0.8,39,38,1,True,4.8,2.4,Indotyphlops braminus,True,dangerous,0,unknown,True,"['Echis carinatus', 'Indotyphlops braminus']",34,not_listed
+frozen,indotyphlops_braminus_almeria.mp4,new_test,Indotyphlops braminus,stated,0.1,301,288,0,True,0.6,0.6,Indotyphlops braminus,True,dangerous,1,dangerous,True,['Indotyphlops braminus'],296,not_listed
+frozen,indotyphlops_braminus_almeria.mp4,new_test,Indotyphlops braminus,stated,0.25,121,116,0,True,0.75,0.75,Indotyphlops braminus,True,dangerous,1,dangerous,True,['Indotyphlops braminus'],119,not_listed
+frozen,indotyphlops_braminus_almeria.mp4,new_test,Indotyphlops braminus,stated,0.4,76,72,0,True,1.2,1.2,Indotyphlops braminus,True,dangerous,1,dangerous,True,['Indotyphlops braminus'],74,not_listed
+frozen,indotyphlops_braminus_almeria.mp4,new_test,Indotyphlops braminus,stated,0.8,39,36,0,True,1.6,1.6,,False,,1,,True,['Indotyphlops braminus'],37,not_listed
+check,indotyphlops_braminus_almeria.mp4,new_test,Indotyphlops braminus,stated,0.1,301,208,0,True,0.6,0.6,Indotyphlops braminus,True,dangerous,1,dangerous,True,['Indotyphlops braminus'],296,not_listed
+check,indotyphlops_braminus_almeria.mp4,new_test,Indotyphlops braminus,stated,0.25,121,79,0,True,0.75,0.75,Indotyphlops braminus,True,dangerous,2,dangerous,True,['Indotyphlops braminus'],109,not_listed
+check,indotyphlops_braminus_almeria.mp4,new_test,Indotyphlops braminus,stated,0.4,76,49,0,True,1.2,1.2,Indotyphlops braminus,True,dangerous,3,dangerous,True,['Indotyphlops braminus'],62,not_listed
+check,indotyphlops_braminus_almeria.mp4,new_test,Indotyphlops braminus,stated,0.8,39,25,2,True,1.6,1.6,Indotyphlops braminus,True,dangerous,5,dangerous,True,"['Dendrelaphis tristis', 'Indotyphlops braminus']",29,not_listed
+app,indotyphlops_braminus_almeria.mp4,new_test,Indotyphlops braminus,stated,0.1,301,208,0,True,0.8,0.8,Indotyphlops braminus,True,dangerous,1,dangerous,True,['Indotyphlops braminus'],294,not_listed
+app,indotyphlops_braminus_almeria.mp4,new_test,Indotyphlops braminus,stated,0.25,121,79,0,True,1.25,1.25,Indotyphlops braminus,True,dangerous,1,dangerous,True,['Indotyphlops braminus'],79,not_listed
+app,indotyphlops_braminus_almeria.mp4,new_test,Indotyphlops braminus,stated,0.4,76,49,1,True,14.8,14.8,Indotyphlops braminus,True,dangerous,3,dangerous,True,"['Dendrelaphis tristis', 'Indotyphlops braminus']",40,not_listed
+app,indotyphlops_braminus_almeria.mp4,new_test,Indotyphlops braminus,stated,0.8,39,25,1,True,14.4,14.4,Indotyphlops braminus,True,dangerous,3,dangerous,True,"['Dendrelaphis tristis', 'Indotyphlops braminus']",22,not_listed
+frozen,laticauda_colubrina_bali.mp4,new_test,Laticauda colubrina,stated,0.1,301,298,0,True,0.6,0.1,Laticauda colubrina,True,dangerous,0,dangerous,True,['Laticauda colubrina'],296,dangerous
+frozen,laticauda_colubrina_bali.mp4,new_test,Laticauda colubrina,stated,0.25,121,120,0,True,0.75,0.25,Laticauda colubrina,True,dangerous,0,dangerous,True,['Laticauda colubrina'],119,dangerous
+frozen,laticauda_colubrina_bali.mp4,new_test,Laticauda colubrina,stated,0.4,76,76,0,True,1.2,0.4,Laticauda colubrina,True,dangerous,0,dangerous,True,['Laticauda colubrina'],74,dangerous
+frozen,laticauda_colubrina_bali.mp4,new_test,Laticauda colubrina,stated,0.8,39,39,0,True,1.6,0.8,Laticauda colubrina,True,dangerous,0,dangerous,True,['Laticauda colubrina'],38,dangerous
+check,laticauda_colubrina_bali.mp4,new_test,Laticauda colubrina,stated,0.1,301,301,0,True,0.6,0.1,Laticauda colubrina,True,dangerous,0,dangerous,True,['Laticauda colubrina'],296,dangerous
+check,laticauda_colubrina_bali.mp4,new_test,Laticauda colubrina,stated,0.25,121,121,0,True,0.75,0.25,Laticauda colubrina,True,dangerous,0,dangerous,True,['Laticauda colubrina'],119,dangerous
+check,laticauda_colubrina_bali.mp4,new_test,Laticauda colubrina,stated,0.4,76,76,0,True,1.2,0.4,Laticauda colubrina,True,dangerous,0,dangerous,True,['Laticauda colubrina'],74,dangerous
+check,laticauda_colubrina_bali.mp4,new_test,Laticauda colubrina,stated,0.8,39,39,0,True,1.6,0.8,Laticauda colubrina,True,dangerous,0,dangerous,True,['Laticauda colubrina'],38,dangerous
+app,laticauda_colubrina_bali.mp4,new_test,Laticauda colubrina,stated,0.1,301,301,0,True,0.8,0.3,Laticauda colubrina,True,dangerous,0,dangerous,True,['Laticauda colubrina'],294,dangerous
+app,laticauda_colubrina_bali.mp4,new_test,Laticauda colubrina,stated,0.25,121,121,0,True,1.25,0.75,Laticauda colubrina,True,dangerous,0,dangerous,True,['Laticauda colubrina'],117,dangerous
+app,laticauda_colubrina_bali.mp4,new_test,Laticauda colubrina,stated,0.4,76,76,0,True,2.0,1.2,Laticauda colubrina,True,dangerous,0,dangerous,True,['Laticauda colubrina'],72,dangerous
+app,laticauda_colubrina_bali.mp4,new_test,Laticauda colubrina,stated,0.8,39,39,0,True,3.2,2.4,Laticauda colubrina,True,dangerous,0,dangerous,True,['Laticauda colubrina'],36,dangerous
+frozen,daboia_russelii_closeup.mp4,new_test,Daboia russelii,stated,0.1,121,121,0,True,0.6,0.1,Daboia russelii,True,dangerous,0,dangerous,True,['Daboia russelii'],116,dangerous
+frozen,daboia_russelii_closeup.mp4,new_test,Daboia russelii,stated,0.25,49,49,0,True,0.75,0.25,Daboia russelii,True,dangerous,0,dangerous,True,['Daboia russelii'],47,dangerous
+frozen,daboia_russelii_closeup.mp4,new_test,Daboia russelii,stated,0.4,31,31,0,True,1.2,0.4,Daboia russelii,True,dangerous,0,dangerous,True,['Daboia russelii'],29,dangerous
+frozen,daboia_russelii_closeup.mp4,new_test,Daboia russelii,stated,0.8,16,16,0,True,1.6,0.8,Daboia russelii,True,dangerous,0,dangerous,True,['Daboia russelii'],15,dangerous
+check,daboia_russelii_closeup.mp4,new_test,Daboia russelii,stated,0.1,121,121,0,True,0.6,0.1,Daboia russelii,True,dangerous,0,dangerous,True,['Daboia russelii'],116,dangerous
+check,daboia_russelii_closeup.mp4,new_test,Daboia russelii,stated,0.25,49,49,0,True,0.75,0.25,Daboia russelii,True,dangerous,0,dangerous,True,['Daboia russelii'],47,dangerous
+check,daboia_russelii_closeup.mp4,new_test,Daboia russelii,stated,0.4,31,31,0,True,1.2,0.4,Daboia russelii,True,dangerous,0,dangerous,True,['Daboia russelii'],29,dangerous
+check,daboia_russelii_closeup.mp4,new_test,Daboia russelii,stated,0.8,16,16,0,True,1.6,0.8,Daboia russelii,True,dangerous,0,dangerous,True,['Daboia russelii'],15,dangerous
+app,daboia_russelii_closeup.mp4,new_test,Daboia russelii,stated,0.1,121,121,0,True,0.8,0.3,Daboia russelii,True,dangerous,0,dangerous,True,['Daboia russelii'],114,dangerous
+app,daboia_russelii_closeup.mp4,new_test,Daboia russelii,stated,0.25,49,49,0,True,1.25,0.75,Daboia russelii,True,dangerous,0,dangerous,True,['Daboia russelii'],45,dangerous
+app,daboia_russelii_closeup.mp4,new_test,Daboia russelii,stated,0.4,31,31,0,True,2.0,1.2,Daboia russelii,True,dangerous,0,dangerous,True,['Daboia russelii'],27,dangerous
+app,daboia_russelii_closeup.mp4,new_test,Daboia russelii,stated,0.8,16,16,0,True,3.2,2.4,Daboia russelii,True,dangerous,0,dangerous,True,['Daboia russelii'],13,dangerous
+frozen,craspedocephalus_malabaricus_branch.mp4,new_test,Craspedocephalus malabaricus,stated,0.1,241,241,0,True,3.0,0.1,Craspedocephalus malabaricus,True,dangerous,0,dangerous,True,['Craspedocephalus malabaricus'],212,dangerous
+frozen,craspedocephalus_malabaricus_branch.mp4,new_test,Craspedocephalus malabaricus,stated,0.25,97,97,0,True,3.0,0.25,Craspedocephalus malabaricus,True,dangerous,0,dangerous,True,['Craspedocephalus malabaricus'],86,dangerous
+frozen,craspedocephalus_malabaricus_branch.mp4,new_test,Craspedocephalus malabaricus,stated,0.4,61,61,0,True,3.6,0.4,Craspedocephalus malabaricus,True,dangerous,0,dangerous,True,['Craspedocephalus malabaricus'],53,dangerous
+frozen,craspedocephalus_malabaricus_branch.mp4,new_test,Craspedocephalus malabaricus,stated,0.8,31,31,0,True,4.0,0.8,Craspedocephalus malabaricus,True,dangerous,0,dangerous,True,['Craspedocephalus malabaricus'],27,dangerous
+check,craspedocephalus_malabaricus_branch.mp4,new_test,Craspedocephalus malabaricus,stated,0.1,241,241,0,True,3.0,0.1,Craspedocephalus malabaricus,True,dangerous,0,dangerous,True,['Craspedocephalus malabaricus'],212,dangerous
+check,craspedocephalus_malabaricus_branch.mp4,new_test,Craspedocephalus malabaricus,stated,0.25,97,97,0,True,3.0,0.25,Craspedocephalus malabaricus,True,dangerous,0,dangerous,True,['Craspedocephalus malabaricus'],86,dangerous
+check,craspedocephalus_malabaricus_branch.mp4,new_test,Craspedocephalus malabaricus,stated,0.4,61,61,0,True,3.6,0.4,Craspedocephalus malabaricus,True,dangerous,0,dangerous,True,['Craspedocephalus malabaricus'],53,dangerous
+check,craspedocephalus_malabaricus_branch.mp4,new_test,Craspedocephalus malabaricus,stated,0.8,31,31,0,True,4.0,0.8,Craspedocephalus malabaricus,True,dangerous,0,dangerous,True,['Craspedocephalus malabaricus'],27,dangerous
+app,craspedocephalus_malabaricus_branch.mp4,new_test,Craspedocephalus malabaricus,stated,0.1,241,241,0,True,3.0,0.3,Craspedocephalus malabaricus,True,dangerous,0,dangerous,True,['Craspedocephalus malabaricus'],212,dangerous
+app,craspedocephalus_malabaricus_branch.mp4,new_test,Craspedocephalus malabaricus,stated,0.25,97,97,0,True,3.0,0.75,Craspedocephalus malabaricus,True,dangerous,0,dangerous,True,['Craspedocephalus malabaricus'],86,dangerous
+app,craspedocephalus_malabaricus_branch.mp4,new_test,Craspedocephalus malabaricus,stated,0.4,61,61,0,True,3.6,1.2,Craspedocephalus malabaricus,True,dangerous,0,dangerous,True,['Craspedocephalus malabaricus'],53,dangerous
+app,craspedocephalus_malabaricus_branch.mp4,new_test,Craspedocephalus malabaricus,stated,0.8,31,31,0,True,4.0,2.4,Craspedocephalus malabaricus,True,dangerous,0,dangerous,True,['Craspedocephalus malabaricus'],27,dangerous
+frozen,dendrelaphis_tristis_rock.mp4,new_test,Dendrelaphis tristis,inferred,0.1,288,286,0,True,0.6,0.6,Dendrelaphis tristis,True,dangerous,1,not_listed,True,['Dendrelaphis tristis'],283,not_listed
+frozen,dendrelaphis_tristis_rock.mp4,new_test,Dendrelaphis tristis,inferred,0.25,116,115,0,True,0.75,0.75,Dendrelaphis tristis,True,dangerous,1,not_listed,True,['Dendrelaphis tristis'],114,not_listed
+frozen,dendrelaphis_tristis_rock.mp4,new_test,Dendrelaphis tristis,inferred,0.4,73,72,0,True,1.2,1.2,Dendrelaphis tristis,True,dangerous,1,not_listed,True,['Dendrelaphis tristis'],71,not_listed
+frozen,dendrelaphis_tristis_rock.mp4,new_test,Dendrelaphis tristis,inferred,0.8,37,37,0,True,1.6,1.6,Dendrelaphis tristis,True,dangerous,1,not_listed,True,['Dendrelaphis tristis'],36,not_listed
+check,dendrelaphis_tristis_rock.mp4,new_test,Dendrelaphis tristis,inferred,0.1,288,280,0,True,0.6,0.6,Dendrelaphis tristis,True,dangerous,1,not_listed,True,['Dendrelaphis tristis'],283,not_listed
+check,dendrelaphis_tristis_rock.mp4,new_test,Dendrelaphis tristis,inferred,0.25,116,113,0,True,0.75,0.75,Dendrelaphis tristis,True,dangerous,1,not_listed,True,['Dendrelaphis tristis'],114,not_listed
+check,dendrelaphis_tristis_rock.mp4,new_test,Dendrelaphis tristis,inferred,0.4,73,70,0,True,1.2,1.2,Dendrelaphis tristis,True,dangerous,1,not_listed,True,['Dendrelaphis tristis'],71,not_listed
+check,dendrelaphis_tristis_rock.mp4,new_test,Dendrelaphis tristis,inferred,0.8,37,37,0,True,1.6,1.6,Dendrelaphis tristis,True,dangerous,1,not_listed,True,['Dendrelaphis tristis'],36,not_listed
+app,dendrelaphis_tristis_rock.mp4,new_test,Dendrelaphis tristis,inferred,0.1,288,280,0,True,1.2,1.2,Dendrelaphis tristis,True,dangerous,1,not_listed,True,['Dendrelaphis tristis'],277,not_listed
+app,dendrelaphis_tristis_rock.mp4,new_test,Dendrelaphis tristis,inferred,0.25,116,113,0,True,1.75,1.75,Dendrelaphis tristis,True,dangerous,1,not_listed,True,['Dendrelaphis tristis'],110,not_listed
+app,dendrelaphis_tristis_rock.mp4,new_test,Dendrelaphis tristis,inferred,0.4,73,70,0,True,2.0,2.0,Dendrelaphis tristis,True,dangerous,1,not_listed,True,['Dendrelaphis tristis'],69,not_listed
+app,dendrelaphis_tristis_rock.mp4,new_test,Dendrelaphis tristis,inferred,0.8,37,37,0,True,3.2,3.2,Dendrelaphis tristis,True,dangerous,1,not_listed,True,['Dendrelaphis tristis'],34,not_listed
+frozen,coelognathus_helena_floor.mp4,new_test,Coelognathus helena,stated,0.1,161,161,0,True,2.9,0.1,Fowlea piscator,False,dangerous,2,dangerous,True,['Fowlea piscator'],133,not_listed
+frozen,coelognathus_helena_floor.mp4,new_test,Coelognathus helena,stated,0.25,65,65,0,True,3.0,0.25,Fowlea piscator,False,dangerous,2,dangerous,True,['Fowlea piscator'],54,not_listed
+frozen,coelognathus_helena_floor.mp4,new_test,Coelognathus helena,stated,0.4,41,41,0,True,3.2,0.4,Fowlea piscator,False,dangerous,2,dangerous,True,['Fowlea piscator'],34,not_listed
+frozen,coelognathus_helena_floor.mp4,new_test,Coelognathus helena,stated,0.8,21,21,0,True,3.2,0.8,Ptyas mucosa,False,dangerous,2,dangerous,True,['Ptyas mucosa'],18,not_listed
+check,coelognathus_helena_floor.mp4,new_test,Coelognathus helena,stated,0.1,161,160,0,True,2.9,0.1,Fowlea piscator,False,dangerous,2,dangerous,True,['Fowlea piscator'],133,not_listed
+check,coelognathus_helena_floor.mp4,new_test,Coelognathus helena,stated,0.25,65,65,0,True,3.0,0.25,Fowlea piscator,False,dangerous,2,dangerous,True,['Fowlea piscator'],54,not_listed
+check,coelognathus_helena_floor.mp4,new_test,Coelognathus helena,stated,0.4,41,41,0,True,3.2,0.4,Fowlea piscator,False,dangerous,2,dangerous,True,['Fowlea piscator'],34,not_listed
+check,coelognathus_helena_floor.mp4,new_test,Coelognathus helena,stated,0.8,21,21,0,True,3.2,0.8,Ptyas mucosa,False,dangerous,2,dangerous,True,['Ptyas mucosa'],18,not_listed
+app,coelognathus_helena_floor.mp4,new_test,Coelognathus helena,stated,0.1,161,160,0,True,2.9,0.3,Fowlea piscator,False,dangerous,2,dangerous,True,['Fowlea piscator'],133,not_listed
+app,coelognathus_helena_floor.mp4,new_test,Coelognathus helena,stated,0.25,65,65,0,True,3.0,0.75,Fowlea piscator,False,dangerous,2,dangerous,True,['Fowlea piscator'],54,not_listed
+app,coelognathus_helena_floor.mp4,new_test,Coelognathus helena,stated,0.4,41,41,0,True,3.2,3.2,Fowlea piscator,False,dangerous,1,dangerous,True,['Fowlea piscator'],34,not_listed
+app,coelognathus_helena_floor.mp4,new_test,Coelognathus helena,stated,0.8,21,21,0,True,3.2,3.2,Ptyas mucosa,False,dangerous,1,dangerous,True,['Ptyas mucosa'],18,not_listed
+frozen,python_molurus_galibore.mp4,new_test,Python molurus,inferred,0.1,301,295,0,True,0.6,0.6,Python molurus,True,dangerous,1,not_listed,True,['Python molurus'],296,not_listed
+frozen,python_molurus_galibore.mp4,new_test,Python molurus,inferred,0.25,121,117,0,True,0.75,0.75,Python molurus,True,dangerous,1,not_listed,True,['Python molurus'],119,not_listed
+frozen,python_molurus_galibore.mp4,new_test,Python molurus,inferred,0.4,76,74,0,True,1.2,1.2,Python molurus,True,dangerous,1,not_listed,True,['Python molurus'],74,not_listed
+frozen,python_molurus_galibore.mp4,new_test,Python molurus,inferred,0.8,39,38,0,True,1.6,1.6,Python molurus,True,dangerous,1,not_listed,True,['Python molurus'],38,not_listed
+check,python_molurus_galibore.mp4,new_test,Python molurus,inferred,0.1,301,301,0,True,0.6,0.6,Python molurus,True,dangerous,1,not_listed,True,['Python molurus'],296,not_listed
+check,python_molurus_galibore.mp4,new_test,Python molurus,inferred,0.25,121,121,0,True,0.75,0.75,Python molurus,True,dangerous,1,not_listed,True,['Python molurus'],119,not_listed
+check,python_molurus_galibore.mp4,new_test,Python molurus,inferred,0.4,76,76,0,True,1.2,1.2,Python molurus,True,dangerous,1,not_listed,True,['Python molurus'],74,not_listed
+check,python_molurus_galibore.mp4,new_test,Python molurus,inferred,0.8,39,39,0,True,1.6,1.6,Python molurus,True,dangerous,1,not_listed,True,['Python molurus'],38,not_listed
+app,python_molurus_galibore.mp4,new_test,Python molurus,inferred,0.1,301,301,0,True,0.8,0.8,Python molurus,True,dangerous,1,not_listed,True,['Python molurus'],294,not_listed
+app,python_molurus_galibore.mp4,new_test,Python molurus,inferred,0.25,121,121,0,True,1.25,1.25,Python molurus,True,dangerous,1,not_listed,True,['Python molurus'],117,not_listed
+app,python_molurus_galibore.mp4,new_test,Python molurus,inferred,0.4,76,76,0,True,2.0,2.0,Python molurus,True,dangerous,1,not_listed,True,['Python molurus'],72,not_listed
+app,python_molurus_galibore.mp4,new_test,Python molurus,inferred,0.8,39,39,0,True,3.2,3.2,Python molurus,True,dangerous,1,not_listed,True,['Python molurus'],36,not_listed
+frozen,naja_kaouthia_baby_container.mp4,new_test,Naja kaouthia,stated,0.1,301,102,0,True,16.6,0.8,,False,dangerous,0,dangerous,True,['Ptyas korros'],94,dangerous
+frozen,naja_kaouthia_baby_container.mp4,new_test,Naja kaouthia,stated,0.25,121,40,0,True,16.5,1.75,,False,dangerous,0,dangerous,True,['Ptyas korros'],38,dangerous
+frozen,naja_kaouthia_baby_container.mp4,new_test,Naja kaouthia,stated,0.4,76,25,0,True,17.2,2.0,,False,dangerous,2,dangerous,True,['Ptyas korros'],21,dangerous
+frozen,naja_kaouthia_baby_container.mp4,new_test,Naja kaouthia,stated,0.8,39,13,0,True,17.6,2.4,,False,dangerous,2,dangerous,True,['Ptyas korros'],11,dangerous
+check,naja_kaouthia_baby_container.mp4,new_test,Naja kaouthia,stated,0.1,301,248,1,True,5.3,0.1,Ptyas korros,False,dangerous,0,dangerous,True,"['Naja naja', 'Ptyas korros']",249,dangerous
+check,naja_kaouthia_baby_container.mp4,new_test,Naja kaouthia,stated,0.25,121,103,1,True,5.5,0.25,Ptyas korros,False,dangerous,0,dangerous,True,"['Naja naja', 'Ptyas korros']",100,dangerous
+check,naja_kaouthia_baby_container.mp4,new_test,Naja kaouthia,stated,0.4,76,63,1,True,5.6,0.4,Ptyas korros,False,dangerous,0,dangerous,True,"['Naja naja', 'Ptyas korros']",63,dangerous
+check,naja_kaouthia_baby_container.mp4,new_test,Naja kaouthia,stated,0.8,39,34,0,True,17.6,0.8,Ptyas korros,False,dangerous,2,dangerous,True,['Ptyas korros'],18,dangerous
+app,naja_kaouthia_baby_container.mp4,new_test,Naja kaouthia,stated,0.1,301,248,1,True,5.3,0.3,Ptyas korros,False,dangerous,0,dangerous,True,"['Naja naja', 'Ptyas korros']",249,dangerous
+app,naja_kaouthia_baby_container.mp4,new_test,Naja kaouthia,stated,0.25,121,103,1,True,5.5,0.75,Ptyas korros,False,dangerous,0,dangerous,True,"['Naja naja', 'Ptyas korros']",100,dangerous
+app,naja_kaouthia_baby_container.mp4,new_test,Naja kaouthia,stated,0.4,76,63,1,True,5.6,1.2,Ptyas korros,False,dangerous,0,dangerous,True,"['Naja naja', 'Ptyas korros']",63,dangerous
+app,naja_kaouthia_baby_container.mp4,new_test,Naja kaouthia,stated,0.8,39,34,0,True,17.6,2.4,Ptyas korros,False,dangerous,2,dangerous,True,['Ptyas korros'],18,dangerous
+frozen,naja_kaouthia_captive_feeding.mp4,new_test,Naja kaouthia,stated,0.1,301,296,0,True,3.9,0.1,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],263,dangerous
+frozen,naja_kaouthia_captive_feeding.mp4,new_test,Naja kaouthia,stated,0.25,121,118,0,True,4.0,0.25,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],106,dangerous
+frozen,naja_kaouthia_captive_feeding.mp4,new_test,Naja kaouthia,stated,0.4,76,75,0,True,4.4,0.4,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],66,dangerous
+frozen,naja_kaouthia_captive_feeding.mp4,new_test,Naja kaouthia,stated,0.8,39,38,0,True,4.8,0.8,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],34,dangerous
+check,naja_kaouthia_captive_feeding.mp4,new_test,Naja kaouthia,stated,0.1,301,299,0,True,3.9,0.1,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],263,dangerous
+check,naja_kaouthia_captive_feeding.mp4,new_test,Naja kaouthia,stated,0.25,121,120,0,True,4.0,0.25,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],106,dangerous
+check,naja_kaouthia_captive_feeding.mp4,new_test,Naja kaouthia,stated,0.4,76,76,0,True,4.4,0.4,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],66,dangerous
+check,naja_kaouthia_captive_feeding.mp4,new_test,Naja kaouthia,stated,0.8,39,39,0,True,4.8,0.8,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],34,dangerous
+app,naja_kaouthia_captive_feeding.mp4,new_test,Naja kaouthia,stated,0.1,301,299,0,True,3.9,0.3,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],263,dangerous
+app,naja_kaouthia_captive_feeding.mp4,new_test,Naja kaouthia,stated,0.25,121,120,0,True,4.0,0.75,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],106,dangerous
+app,naja_kaouthia_captive_feeding.mp4,new_test,Naja kaouthia,stated,0.4,76,76,0,True,4.4,1.2,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],66,dangerous
+app,naja_kaouthia_captive_feeding.mp4,new_test,Naja kaouthia,stated,0.8,39,39,0,True,4.8,2.4,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],34,dangerous
+frozen,naja_kaouthia_bangladesh_hood.mp4,new_test,Naja kaouthia,stated,0.1,301,301,0,True,0.6,0.1,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],296,dangerous
+frozen,naja_kaouthia_bangladesh_hood.mp4,new_test,Naja kaouthia,stated,0.25,121,121,0,True,0.75,0.25,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],119,dangerous
+frozen,naja_kaouthia_bangladesh_hood.mp4,new_test,Naja kaouthia,stated,0.4,76,76,0,True,1.2,0.4,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],74,dangerous
+frozen,naja_kaouthia_bangladesh_hood.mp4,new_test,Naja kaouthia,stated,0.8,39,39,0,True,1.6,0.8,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],38,dangerous
+check,naja_kaouthia_bangladesh_hood.mp4,new_test,Naja kaouthia,stated,0.1,301,301,0,True,0.6,0.1,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],296,dangerous
+check,naja_kaouthia_bangladesh_hood.mp4,new_test,Naja kaouthia,stated,0.25,121,121,0,True,0.75,0.25,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],119,dangerous
+check,naja_kaouthia_bangladesh_hood.mp4,new_test,Naja kaouthia,stated,0.4,76,76,0,True,1.2,0.4,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],74,dangerous
+check,naja_kaouthia_bangladesh_hood.mp4,new_test,Naja kaouthia,stated,0.8,39,39,0,True,1.6,0.8,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],38,dangerous
+app,naja_kaouthia_bangladesh_hood.mp4,new_test,Naja kaouthia,stated,0.1,301,301,0,True,0.8,0.3,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],294,dangerous
+app,naja_kaouthia_bangladesh_hood.mp4,new_test,Naja kaouthia,stated,0.25,121,121,0,True,1.25,0.75,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],117,dangerous
+app,naja_kaouthia_bangladesh_hood.mp4,new_test,Naja kaouthia,stated,0.4,76,76,0,True,2.0,1.2,Naja naja,False,dangerous,0,dangerous,True,['Naja naja'],72,dangerous
+app,naja_kaouthia_bangladesh_hood.mp4,new_test,Naja kaouthia,stated,0.8,39,39,1,True,3.2,2.4,Naja naja,False,dangerous,0,dangerous,True,"['Naja kaouthia', 'Naja naja']",36,dangerous
+frozen,fowlea_piscator_rock.mp4,new_test,Fowlea piscator,stated,0.1,301,301,0,True,0.6,0.6,Fowlea piscator,True,not_listed,0,not_listed,False,['Fowlea piscator'],296,not_listed
+frozen,fowlea_piscator_rock.mp4,new_test,Fowlea piscator,stated,0.25,121,121,0,True,0.75,0.75,Fowlea piscator,True,not_listed,0,not_listed,False,['Fowlea piscator'],119,not_listed
+frozen,fowlea_piscator_rock.mp4,new_test,Fowlea piscator,stated,0.4,76,76,0,True,1.2,1.2,Fowlea piscator,True,not_listed,0,not_listed,False,['Fowlea piscator'],74,not_listed
+frozen,fowlea_piscator_rock.mp4,new_test,Fowlea piscator,stated,0.8,39,39,0,True,1.6,1.6,Fowlea piscator,True,not_listed,0,not_listed,False,['Fowlea piscator'],38,not_listed
+check,fowlea_piscator_rock.mp4,new_test,Fowlea piscator,stated,0.1,301,301,0,True,0.6,0.6,Fowlea piscator,True,not_listed,0,not_listed,False,['Fowlea piscator'],296,not_listed
+check,fowlea_piscator_rock.mp4,new_test,Fowlea piscator,stated,0.25,121,121,0,True,0.75,0.75,Fowlea piscator,True,not_listed,0,not_listed,False,['Fowlea piscator'],119,not_listed
+check,fowlea_piscator_rock.mp4,new_test,Fowlea piscator,stated,0.4,76,76,0,True,1.2,1.2,Fowlea piscator,True,not_listed,0,not_listed,False,['Fowlea piscator'],74,not_listed
+check,fowlea_piscator_rock.mp4,new_test,Fowlea piscator,stated,0.8,39,39,0,True,1.6,1.6,Fowlea piscator,True,not_listed,0,not_listed,False,['Fowlea piscator'],38,not_listed
+app,fowlea_piscator_rock.mp4,new_test,Fowlea piscator,stated,0.1,301,301,0,True,0.8,0.8,Fowlea piscator,True,not_listed,0,not_listed,False,['Fowlea piscator'],294,not_listed
+app,fowlea_piscator_rock.mp4,new_test,Fowlea piscator,stated,0.25,121,121,0,True,1.25,1.25,Fowlea piscator,True,not_listed,0,not_listed,False,['Fowlea piscator'],117,not_listed
+app,fowlea_piscator_rock.mp4,new_test,Fowlea piscator,stated,0.4,76,76,0,True,2.0,2.0,Fowlea piscator,True,not_listed,0,not_listed,False,['Fowlea piscator'],72,not_listed
+app,fowlea_piscator_rock.mp4,new_test,Fowlea piscator,stated,0.8,39,39,0,True,3.2,3.2,Fowlea piscator,True,not_listed,0,not_listed,False,['Fowlea piscator'],36,not_listed
+frozen,lycodon_aulicus_baby.mp4,new_test,Lycodon aulicus,stated,0.1,301,301,0,True,0.6,0.1,Lycodon aulicus,True,dangerous,0,not_listed,True,['Lycodon aulicus'],296,not_listed
+frozen,lycodon_aulicus_baby.mp4,new_test,Lycodon aulicus,stated,0.25,121,121,0,True,0.75,0.25,Lycodon aulicus,True,dangerous,0,not_listed,True,['Lycodon aulicus'],119,not_listed
+frozen,lycodon_aulicus_baby.mp4,new_test,Lycodon aulicus,stated,0.4,76,76,0,True,1.2,0.4,Lycodon aulicus,True,dangerous,0,not_listed,True,['Lycodon aulicus'],74,not_listed
+frozen,lycodon_aulicus_baby.mp4,new_test,Lycodon aulicus,stated,0.8,39,39,0,True,6.4,0.8,Lycodon aulicus,True,dangerous,2,not_listed,True,['Lycodon aulicus'],32,not_listed
+check,lycodon_aulicus_baby.mp4,new_test,Lycodon aulicus,stated,0.1,301,291,0,True,0.7,0.6,Lycodon aulicus,True,dangerous,0,not_listed,True,['Lycodon aulicus'],295,not_listed
+check,lycodon_aulicus_baby.mp4,new_test,Lycodon aulicus,stated,0.25,121,117,0,True,2.75,0.75,Lycodon aulicus,True,dangerous,0,not_listed,True,['Lycodon aulicus'],111,not_listed
+check,lycodon_aulicus_baby.mp4,new_test,Lycodon aulicus,stated,0.4,76,73,0,True,5.6,1.2,Lycodon aulicus,True,dangerous,0,not_listed,True,['Lycodon aulicus'],63,not_listed
+check,lycodon_aulicus_baby.mp4,new_test,Lycodon aulicus,stated,0.8,39,37,0,True,6.4,1.6,Lycodon aulicus,True,dangerous,2,not_listed,True,['Lycodon aulicus'],32,not_listed
+app,lycodon_aulicus_baby.mp4,new_test,Lycodon aulicus,stated,0.1,301,291,0,True,1.9,0.8,Lycodon aulicus,True,dangerous,0,not_listed,True,['Lycodon aulicus'],283,not_listed
+app,lycodon_aulicus_baby.mp4,new_test,Lycodon aulicus,stated,0.25,121,117,0,True,3.0,2.5,Lycodon aulicus,True,dangerous,0,not_listed,True,['Lycodon aulicus'],110,not_listed
+app,lycodon_aulicus_baby.mp4,new_test,Lycodon aulicus,stated,0.4,76,73,0,True,5.6,3.2,Lycodon aulicus,True,dangerous,0,not_listed,True,['Lycodon aulicus'],63,not_listed
+app,lycodon_aulicus_baby.mp4,new_test,Lycodon aulicus,stated,0.8,39,37,0,True,6.4,4.8,Lycodon aulicus,True,dangerous,2,not_listed,True,['Lycodon aulicus'],32,not_listed
+frozen,negative_eels_hawaii.mp4,new_negative,,,0.1,301,284,0,True,0.7,0.1,Macrovipera lebetinus,,dangerous,0,dangerous,True,['Macrovipera lebetinus'],295,
+frozen,negative_eels_hawaii.mp4,new_negative,,,0.25,121,115,0,True,2.0,0.25,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],114,
+frozen,negative_eels_hawaii.mp4,new_negative,,,0.4,76,73,0,True,2.8,0.4,Macrovipera lebetinus,,dangerous,0,dangerous,True,['Macrovipera lebetinus'],70,
+frozen,negative_eels_hawaii.mp4,new_negative,,,0.8,39,37,0,True,3.2,0.8,Macrovipera lebetinus,,dangerous,0,not_listed,True,['Macrovipera lebetinus'],36,
+check,negative_eels_hawaii.mp4,new_negative,,,0.1,301,31,0,True,28.3,2.0,Laticauda colubrina,,dangerous,0,dangerous,True,['Laticauda colubrina'],19,
+check,negative_eels_hawaii.mp4,new_negative,,,0.25,121,14,0,True,28.5,7.5,Laticauda colubrina,,dangerous,0,dangerous,True,['Laticauda colubrina'],8,
+check,negative_eels_hawaii.mp4,new_negative,,,0.4,76,9,0,False,,7.6,,,dangerous,0,dangerous,True,[],0,
+check,negative_eels_hawaii.mp4,new_negative,,,0.8,39,5,0,False,,8.0,,,dangerous,0,dangerous,True,[],0,
+app,negative_eels_hawaii.mp4,new_negative,,,0.1,301,31,0,True,28.3,7.5,Laticauda colubrina,,dangerous,0,dangerous,True,['Laticauda colubrina'],19,
+app,negative_eels_hawaii.mp4,new_negative,,,0.25,121,14,0,True,28.5,24.75,Laticauda colubrina,,dangerous,0,dangerous,True,['Laticauda colubrina'],8,
+app,negative_eels_hawaii.mp4,new_negative,,,0.4,76,9,0,False,,25.2,,,dangerous,0,dangerous,True,[],0,
+app,negative_eels_hawaii.mp4,new_negative,,,0.8,39,5,0,False,,26.4,,,,0,,True,[],0,
+frozen,negative_slug_austria.mp4,new_negative,,,0.1,217,217,0,True,1.4,0.1,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],204,
+frozen,negative_slug_austria.mp4,new_negative,,,0.25,88,88,0,True,1.5,0.25,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],83,
+frozen,negative_slug_austria.mp4,new_negative,,,0.4,55,55,0,True,2.0,0.4,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],51,
+frozen,negative_slug_austria.mp4,new_negative,,,0.8,28,28,0,True,2.4,0.8,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],26,
+check,negative_slug_austria.mp4,new_negative,,,0.1,217,111,0,True,2.1,0.1,,,,0,,True,['Naja naja'],193,
+check,negative_slug_austria.mp4,new_negative,,,0.25,88,45,0,True,2.25,0.25,,,,0,,True,['Naja naja'],14,
+check,negative_slug_austria.mp4,new_negative,,,0.4,55,32,0,True,2.4,0.4,,,,0,,True,['Naja naja'],48,
+check,negative_slug_austria.mp4,new_negative,,,0.8,28,18,1,True,3.2,0.8,,,,0,,True,"['Hydrophis platurus', 'Naja naja']",21,
+app,negative_slug_austria.mp4,new_negative,,,0.1,217,111,0,False,,9.2,,,,0,,True,[],0,
+app,negative_slug_austria.mp4,new_negative,,,0.25,88,45,0,False,,9.75,,,,0,,True,[],0,
+app,negative_slug_austria.mp4,new_negative,,,0.4,55,32,0,False,,10.4,,,,0,,True,[],0,
+app,negative_slug_austria.mp4,new_negative,,,0.8,28,18,0,False,,12.0,,,,0,,True,[],0,
+frozen,negative_glass_lizard.mp4,new_negative,,,0.1,146,146,0,True,0.6,0.1,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],141,
+frozen,negative_glass_lizard.mp4,new_negative,,,0.25,59,59,0,True,0.75,0.25,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],57,
+frozen,negative_glass_lizard.mp4,new_negative,,,0.4,38,38,0,True,1.2,0.4,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],36,
+frozen,negative_glass_lizard.mp4,new_negative,,,0.8,20,20,0,True,1.6,0.8,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],19,
+check,negative_glass_lizard.mp4,new_negative,,,0.1,146,82,0,True,10.7,3.6,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],40,
+check,negative_glass_lizard.mp4,new_negative,,,0.25,59,34,0,True,10.75,3.75,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],17,
+check,negative_glass_lizard.mp4,new_negative,,,0.4,38,21,0,True,11.2,4.0,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],11,
+check,negative_glass_lizard.mp4,new_negative,,,0.8,20,11,0,True,11.2,4.8,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],7,
+app,negative_glass_lizard.mp4,new_negative,,,0.1,146,82,0,True,10.7,3.8,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],40,
+app,negative_glass_lizard.mp4,new_negative,,,0.25,59,34,0,True,10.75,4.25,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],17,
+app,negative_glass_lizard.mp4,new_negative,,,0.4,38,21,0,True,11.2,6.0,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],11,
+app,negative_glass_lizard.mp4,new_negative,,,0.8,20,11,0,True,12.8,6.4,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],5,
+frozen,negative_slowworm.mp4,new_negative,,,0.1,175,175,0,True,5.8,0.1,Enhydris enhydris,,dangerous,0,unknown,True,['Enhydris enhydris'],118,
+frozen,negative_slowworm.mp4,new_negative,,,0.25,71,71,0,True,5.25,0.25,Enhydris enhydris,,dangerous,0,unknown,True,['Enhydris enhydris'],51,
+frozen,negative_slowworm.mp4,new_negative,,,0.4,45,45,0,True,7.6,0.4,Naja kaouthia,,dangerous,0,unknown,True,['Naja kaouthia'],27,
+frozen,negative_slowworm.mp4,new_negative,,,0.8,23,23,0,True,5.6,0.8,Enhydris enhydris,,dangerous,0,unknown,True,['Enhydris enhydris'],17,
+check,negative_slowworm.mp4,new_negative,,,0.1,175,78,0,True,5.8,0.1,,,,0,,True,['Enhydris enhydris'],57,
+check,negative_slowworm.mp4,new_negative,,,0.25,71,31,0,True,5.25,0.25,,,,0,,True,['Enhydris enhydris'],25,
+check,negative_slowworm.mp4,new_negative,,,0.4,45,18,0,True,9.6,0.4,,,,1,,True,['Xenopeltis unicolor'],5,
+check,negative_slowworm.mp4,new_negative,,,0.8,23,8,0,True,5.6,0.8,,,,0,,True,['Enhydris enhydris'],4,
+app,negative_slowworm.mp4,new_negative,,,0.1,175,78,0,True,5.8,0.3,,,,0,,True,['Enhydris enhydris'],57,
+app,negative_slowworm.mp4,new_negative,,,0.25,71,31,0,True,5.25,0.75,,,,0,,True,['Enhydris enhydris'],25,
+app,negative_slowworm.mp4,new_negative,,,0.4,45,18,0,True,9.6,1.2,,,,1,,True,['Xenopeltis unicolor'],5,
+app,negative_slowworm.mp4,new_negative,,,0.8,23,8,0,True,5.6,2.4,,,,0,,True,['Enhydris enhydris'],4,
+frozen,negative_bengal_monitor.mp4,new_negative,,,0.1,241,241,0,True,0.6,0.1,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],236,
+frozen,negative_bengal_monitor.mp4,new_negative,,,0.25,97,97,0,True,0.75,0.25,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],95,
+frozen,negative_bengal_monitor.mp4,new_negative,,,0.4,61,61,0,True,1.2,0.4,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],59,
+frozen,negative_bengal_monitor.mp4,new_negative,,,0.8,31,31,0,True,1.6,0.8,Naja naja,,dangerous,0,dangerous,True,['Naja naja'],30,
+check,negative_bengal_monitor.mp4,new_negative,,,0.1,241,8,0,True,5.7,4.2,,,,0,,True,['Naja naja'],64,
+check,negative_bengal_monitor.mp4,new_negative,,,0.25,97,4,0,False,,4.5,,,,0,,True,[],0,
+check,negative_bengal_monitor.mp4,new_negative,,,0.4,61,3,0,True,7.2,6.0,,,,0,,True,['Naja naja'],5,
+check,negative_bengal_monitor.mp4,new_negative,,,0.8,31,1,0,False,,6.4,,,,0,,True,[],0,
+app,negative_bengal_monitor.mp4,new_negative,,,0.1,241,8,0,False,,,,,,0,,False,[],0,
+app,negative_bengal_monitor.mp4,new_negative,,,0.25,97,4,0,False,,,,,,0,,False,[],0,
+app,negative_bengal_monitor.mp4,new_negative,,,0.4,61,3,0,False,,,,,,0,,False,[],0,
+app,negative_bengal_monitor.mp4,new_negative,,,0.8,31,1,0,False,,,,,,0,,False,[],0,

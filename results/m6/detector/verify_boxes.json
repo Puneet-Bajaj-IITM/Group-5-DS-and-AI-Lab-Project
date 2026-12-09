@@ -1,0 +1,43 @@
+{
+ "winner": null,
+ "pad": 0.1,
+ "snake_cut": 0.20484977503483762,
+ "detectors": {
+  "M4": {
+   "pairs_both_found": 90,
+   "pairs_both_found_before": 90,
+   "one_snake_2plus": 1,
+   "one_snake_2plus_before": 1,
+   "one_snake_no_box": 77,
+   "nonsnake_2plus": 0,
+   "nonsnake_2plus_before": 0,
+   "control_both_found": 0,
+   "passes": false,
+   "control_ok": true
+  },
+  "n320": {
+   "pairs_both_found": 127,
+   "pairs_both_found_before": 128,
+   "one_snake_2plus": 13,
+   "one_snake_2plus_before": 17,
+   "one_snake_no_box": 81,
+   "nonsnake_2plus": 3,
+   "nonsnake_2plus_before": 9,
+   "control_both_found": 0,
+   "passes": false,
+   "control_ok": true
+  },
+  "n640": {
+   "pairs_both_found": 139,
+   "pairs_both_found_before": 139,
+   "one_snake_2plus": 16,
+   "one_snake_2plus_before": 18,
+   "one_snake_no_box": 56,
+   "nonsnake_2plus": 3,
+   "nonsnake_2plus_before": 5,
+   "control_both_found": 0,
+   "passes": false,
+   "control_ok": true
+  }
+ }
+}

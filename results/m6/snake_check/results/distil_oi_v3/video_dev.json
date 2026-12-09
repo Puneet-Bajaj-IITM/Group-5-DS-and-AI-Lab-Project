@@ -1,0 +1,28 @@
+{
+ "model": "distil_oi_v3",
+ "onnx_tag": "e8f291eb2b73",
+ "cut": 0.1604374173868688,
+ "snake_run": 3,
+ "clips": {
+  "snake": 404,
+  "no_snake": 603
+ },
+ "started_by_latency_s": {
+  "0.1": {
+   "snake": 378,
+   "no_snake": 147
+  },
+  "0.25": {
+   "snake": 372,
+   "no_snake": 125
+  },
+  "0.4": {
+   "snake": 371,
+   "no_snake": 121
+  },
+  "0.8": {
+   "snake": 360,
+   "no_snake": 101
+  }
+ }
+}

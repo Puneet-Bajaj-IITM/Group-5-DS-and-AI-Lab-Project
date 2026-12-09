@@ -1,0 +1,25 @@
+{
+ "top1": 0.575,
+ "top1_ci": [
+  0.515,
+  0.64
+ ],
+ "top3": 0.787,
+ "top3_ci": [
+  0.739,
+  0.836
+ ],
+ "who_listed_called_dangerous": 0.982,
+ "who_ci": [
+  0.93,
+  1.0
+ ],
+ "harmless_photos": 338,
+ "harmless_called_dangerous": 0.148,
+ "harmless_fa_ci": [
+  0.108,
+  0.192
+ ],
+ "species_with_all_photos_right": 58,
+ "species_with_none_right": 44
+}

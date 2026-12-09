@@ -1,0 +1,120 @@
+{
+ "variant": "distil_oi_v3",
+ "backbone": "efficientnet_b0.ra_in1k",
+ "distil_weight": 1.0,
+ "seed": 42,
+ "class_share": {
+  "snake": 0.45,
+  "lookalike": 0.3,
+  "other": 0.25
+ },
+ "strict_data": true,
+ "require_origin": [
+  "negatives_v3",
+  "openimages_v3"
+ ],
+ "epochs": 12,
+ "samples_per_epoch": 48000,
+ "batch": 96,
+ "lr": 0.0006,
+ "weight_decay": 0.02,
+ "label_smoothing": 0.05,
+ "input_size": 256,
+ "pad_rgb": [
+  124,
+  116,
+  104
+ ],
+ "training_photos": {
+  "snake": 77068,
+  "other": 11405,
+  "lookalike": 5759
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "ce": 0.5351203239560127,
+   "distil": 0.4295455946326256,
+   "accuracy": 0.81743752014637,
+   "seconds": 281
+  },
+  {
+   "epoch": 2,
+   "ce": 0.37337447625398634,
+   "distil": 0.30991635483503344,
+   "accuracy": 0.9038958535194397,
+   "seconds": 264
+  },
+  {
+   "epoch": 3,
+   "ce": 0.3226562941074371,
+   "distil": 0.2942654666304588,
+   "accuracy": 0.9291458529233932,
+   "seconds": 254
+  },
+  {
+   "epoch": 4,
+   "ce": 0.3013680731058121,
+   "distil": 0.28603360226750374,
+   "accuracy": 0.9408541860580444,
+   "seconds": 262
+  },
+  {
+   "epoch": 5,
+   "ce": 0.2760801272392273,
+   "distil": 0.27634626483917235,
+   "accuracy": 0.9524791864156723,
+   "seconds": 264
+  },
+  {
+   "epoch": 6,
+   "ce": 0.26001863047480583,
+   "distil": 0.2707282860279083,
+   "accuracy": 0.9593541858196258,
+   "seconds": 263
+  },
+  {
+   "epoch": 7,
+   "ce": 0.23973938244581222,
+   "distil": 0.2646104665696621,
+   "accuracy": 0.9685208535194397,
+   "seconds": 257
+  },
+  {
+   "epoch": 8,
+   "ce": 0.2294654056429863,
+   "distil": 0.25929127651453016,
+   "accuracy": 0.9740416866540909,
+   "seconds": 255
+  },
+  {
+   "epoch": 9,
+   "ce": 0.21889648813009263,
+   "distil": 0.25469968980550767,
+   "accuracy": 0.9781875214576721,
+   "seconds": 256
+  },
+  {
+   "epoch": 10,
+   "ce": 0.2142708992958069,
+   "distil": 0.25210100996494295,
+   "accuracy": 0.9809375194311142,
+   "seconds": 253
+  },
+  {
+   "epoch": 11,
+   "ce": 0.20865358462929726,
+   "distil": 0.25048769390583037,
+   "accuracy": 0.9834583547115326,
+   "seconds": 254
+  },
+  {
+   "epoch": 12,
+   "ce": 0.20559777283668518,
+   "distil": 0.2496704466342926,
+   "accuracy": 0.9853333539962769,
+   "seconds": 260
+  }
+ ],
+ "torch": "2.11.0+cu130"
+}

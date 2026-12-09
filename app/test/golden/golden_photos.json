@@ -85,6 +85,7 @@
     "verdict": "dangerous",
     "reason": [
      "who_listed_mass",
+     "who_head",
      "top_species_dangerous",
      "venomous_family_mass"
     ],
@@ -805,10 +806,16 @@
       "who_category": "not_listed"
      }
     ],
-    "verdict": "not_listed",
-    "reason": [],
-    "message": "not on the WHO list, still keep away",
-    "genus_fallback": null,
+    "verdict": "unknown",
+    "reason": [
+     "unfamiliar"
+    ],
+    "message": "we don't know: unlike any species we know",
+    "genus_fallback": {
+     "genus": "Argyrophis",
+     "probability": 0.6977210073644623,
+     "who_listed": false
+    },
     "frozen_verdict": "not_listed"
    }
   },
@@ -935,6 +942,7 @@
     "verdict": "dangerous",
     "reason": [
      "who_listed_mass",
+     "who_head",
      "venomous_family_mass"
     ],
     "message": "dangerous: could be a WHO-listed species: Macrovipera lebetinus (Category 2)",
@@ -1020,9 +1028,10 @@
     ],
     "verdict": "unknown",
     "reason": [
-     "unclear_between_species"
+     "unclear_between_species",
+     "unfamiliar"
     ],
-    "message": "we don't know: unclear between species",
+    "message": "we don't know: unclear between species, unlike any species we know",
     "genus_fallback": {
      "genus": "Coelognathus",
      "probability": 0.6299049300907321,

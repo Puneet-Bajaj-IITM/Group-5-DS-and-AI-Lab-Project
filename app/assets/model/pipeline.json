@@ -77,15 +77,15 @@
   "thresholds": {
    "temperature": 1.5851841617545683,
    "temperature_who": 0.7729837681215675,
-   "theta_d": 0.03937253097004445,
-   "theta_who": "Infinity",
-   "tau_unknown": 0.6611798278209527,
+   "theta_d": 0.03465137022638285,
+   "theta_who": 0.09060048542579774,
+   "tau_unknown": 0.7777977488886657,
    "theta_conf": 0.354303269142032,
    "theta_v": 0.5,
    "theta_genus": 0.5
   },
   "arcface_s": 30.0,
-  "source": "POST-TEST change (app copy only): tool/m5/refit_strict.py, the refit_new.py fit on calibration with the WHO recall bound behind the gate raised to 0.97",
+  "source": "M6: results/m6/thresholds/m6_thresholds.json (make_m6_thresholds.py), the snake-check refit at the 0.97 WHO recall bound (results/m6/safety) with the unknown cut at the 30% quantile of known calibration photos' best cosine",
   "frozen_thresholds": {
    "temperature": 1.5851841617545683,
    "temperature_who": 0.7729837681215675,

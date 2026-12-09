@@ -1,0 +1,9 @@
+{
+ "photos": 1000,
+ "median_abs_diff": 0.0004803489373137182,
+ "p99_abs_diff": 0.0030359362694712473,
+ "max_abs_diff": 0.005000067972405153,
+ "decision_flips_at_cutoff": 0,
+ "cutoff": 0.17742772666500292,
+ "note": "differences include the decoder (cv2 vs PIL), the exposure fix (app path only) and fp16"
+}
