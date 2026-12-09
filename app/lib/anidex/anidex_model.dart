@@ -17,6 +17,8 @@ class AniDexScan {
   const AniDexScan({
     required this.species,
     required this.score,
+    required this.maxCosine,
+    required this.isKnown,
     required this.alternatives,
     required this.breeds,
     required this.breed,
@@ -24,6 +26,15 @@ class AniDexScan {
 
   final AniDexSpecies species;
   final double score;
+
+  /// Highest cosine similarity between the photo and any species label in the
+  /// catalog. Softmax alone is shift-invariant and can score >50% on
+  /// out-of-catalog subjects (such as humans or objects).
+  final double maxCosine;
+
+  /// True when both [score] clears [AniDexCatalog.lowConfidence] and
+  /// [maxCosine] clears [AniDexCatalog.minCosine].
+  final bool isKnown;
 
   /// The next two species and their scores.
   final List<(AniDexSpecies, double)> alternatives;
@@ -49,16 +60,25 @@ class AniDexModel {
 
   /// Opens both encoders. [onDownload] reports progress (0 to 1) when they
   /// have to be downloaded first.
-  static Future<AniDexModel> open(AniDexCatalog catalog, {void Function(double)? onDownload}) async {
+  static Future<AniDexModel> open(
+    AniDexCatalog catalog, {
+    void Function(double)? onDownload,
+  }) async {
     final ort = OnnxRuntime();
-    final options = OrtSessionOptions(intraOpNumThreads: 4, interOpNumThreads: 1);
+    final options = OrtSessionOptions(
+      intraOpNumThreads: 4,
+      interOpNumThreads: 1,
+    );
     final species = await ort.createSession(
       await _encoderPath(catalog.encoder, (p) => onDownload?.call(p * 0.77)),
       options: options,
     );
     try {
       final breeds = await ort.createSession(
-        await _encoderPath(catalog.breedEncoder, (p) => onDownload?.call(0.77 + p * 0.23)),
+        await _encoderPath(
+          catalog.breedEncoder,
+          (p) => onDownload?.call(0.77 + p * 0.23),
+        ),
         options: options,
       );
       return AniDexModel._(catalog, species, breeds);
@@ -71,13 +91,17 @@ class AniDexModel {
   /// Whether both encoders are in the app bundle or already on the phone.
   static Future<bool> available(AniDexCatalog catalog) async {
     for (final e in [catalog.encoder, catalog.breedEncoder]) {
-      if (!await _bundled(e) && !await (await _localFile(e)).exists()) return false;
+      if (!await _bundled(e) && !await (await _localFile(e)).exists()) {
+        return false;
+      }
     }
     return true;
   }
 
   static Future<File> _localFile(EncoderFile e) async {
-    final dir = Directory('${(await getApplicationSupportDirectory()).path}/models');
+    final dir = Directory(
+      '${(await getApplicationSupportDirectory()).path}/models',
+    );
     await dir.create(recursive: true);
     // The checksum in the name: a new build of the encoder gets a new file.
     final stem = e.file.replaceAll('.onnx', '');
@@ -93,35 +117,53 @@ class AniDexModel {
     }
   }
 
-  static Future<String> _encoderPath(EncoderFile e, void Function(double)? onDownload) async {
+  static Future<String> _encoderPath(
+    EncoderFile e,
+    void Function(double)? onDownload,
+  ) async {
     final file = await _localFile(e);
     if (await file.exists()) return file.path;
     final tmp = File('${file.path}.part');
     if (await _bundled(e)) {
       // ONNX Runtime needs a file path: copy the asset out once.
       final data = await rootBundle.load('${AniDexCatalog.dir}/${e.file}');
-      await tmp.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
+      await tmp.writeAsBytes(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+        flush: true,
+      );
     } else if (e.url != null) {
       await _download(Uri.parse(e.url!), tmp, onDownload);
     } else {
       throw const AniDexModelMissing();
     }
     final partPath = tmp.path;
-    final sha = await Isolate.run(() async => (await sha256.bind(File(partPath).openRead()).first).toString());
+    final sha = await Isolate.run(
+      () async =>
+          (await sha256.bind(File(partPath).openRead()).first).toString(),
+    );
     if (sha != e.sha256) {
       await tmp.delete();
-      throw StateError('The AniDex model file is damaged (checksum mismatch). Try again.');
+      throw StateError(
+        'The AniDex model file is damaged (checksum mismatch). Try again.',
+      );
     }
     await tmp.rename(file.path);
     return file.path;
   }
 
-  static Future<void> _download(Uri url, File to, void Function(double)? onProgress) async {
+  static Future<void> _download(
+    Uri url,
+    File to,
+    void Function(double)? onProgress,
+  ) async {
     final client = http.Client();
     try {
       final response = await client.send(http.Request('GET', url));
       if (response.statusCode != 200) {
-        throw HttpException('Download failed (HTTP ${response.statusCode})', uri: url);
+        throw HttpException(
+          'Download failed (HTTP ${response.statusCode})',
+          uri: url,
+        );
       }
       final total = response.contentLength ?? 0;
       var received = 0;
@@ -155,24 +197,38 @@ class AniDexModel {
     try {
       final embedding = await _embed(_session, value);
       result = score(c, embedding);
-      if (result.species.hasBreeds) {
+      // An out-of-catalog image must stop at the Unknown decision. Running
+      // the breed encoder on the provisional winner wastes phone time and
+      // creates a breed guess that the UI must discard anyway.
+      if (result.isKnown && result.species.hasBreeds) {
         final t = clock.elapsedMilliseconds;
-        result = score(c, embedding, breedEmbedding: await _embed(_breedSession, value));
+        result = score(
+          c,
+          embedding,
+          breedEmbedding: await _embed(_breedSession, value),
+        );
         breedMs = clock.elapsedMilliseconds - t;
       }
     } finally {
       await value.dispose();
     }
-    debugPrint('AniDex scan: preprocess ${prepared}ms, species+breed models '
-        '${clock.elapsedMilliseconds - prepared - breedMs}+${breedMs}ms -> ${result.species.name} '
-        '${(result.score * 100).round()}% ${result.breed?.$1.name ?? ''}');
+    debugPrint(
+      'AniDex scan: preprocess ${prepared}ms, species+breed models '
+      '${clock.elapsedMilliseconds - prepared - breedMs}+${breedMs}ms -> '
+      '${result.isKnown ? result.species.name : 'unknown'} '
+      '${(result.score * 100).round()}% (cos ${result.maxCosine.toStringAsFixed(3)}) '
+      '${result.breed?.$1.name ?? ''}',
+    );
     return result;
   }
 
   static Future<List<double>> _embed(OrtSession session, OrtValue input) async {
     final outputs = await session.run({'image': input});
     try {
-      return [for (final v in await outputs['embedding']!.asFlattenedList()) (v as num).toDouble()];
+      return [
+        for (final v in await outputs['embedding']!.asFlattenedList())
+          (v as num).toDouble(),
+      ];
     } finally {
       for (final o in outputs.values) {
         await o.dispose();
@@ -195,9 +251,16 @@ class AniDexModelMissing implements Exception {
 /// Decodes a photo upright and turns it into the encoder's input: stretched
 /// to size x size (as BioCLIP's own preprocessing does), RGB in 0..1,
 /// normalised with CLIP's mean and std, channels first.
-Float32List preprocess(Uint8List bytes, int size, List<double> mean, List<double> std) {
+Float32List preprocess(
+  Uint8List bytes,
+  int size,
+  List<double> mean,
+  List<double> std,
+) {
   final decoded = img.decodeImage(bytes);
-  if (decoded == null) throw const FormatException('Could not read this photo.');
+  if (decoded == null) {
+    throw const FormatException('Could not read this photo.');
+  }
   final upright = img.bakeOrientation(decoded);
   final w = upright.width, h = upright.height;
   final rgb = upright.getBytes(order: img.ChannelOrder.rgb);
@@ -262,8 +325,16 @@ List<(int, Float64List)> _weights(int inSize, int outSize) {
 }
 
 /// softmax(scale * rows . e / |e|) over [count] rows starting at row [first]
-/// of a row-major [rows] matrix with [dim] columns.
-Float64List _softmaxScores(Float32List rows, int dim, int first, int count, List<double> e, double scale) {
+/// of a row-major [rows] matrix with [dim] columns, along with the highest
+/// raw cosine similarity (`top / scale`).
+(Float64List, double) _softmaxScores(
+  Float32List rows,
+  int dim,
+  int first,
+  int count,
+  List<double> e,
+  double scale,
+) {
   var norm = 0.0;
   for (final v in e) {
     norm += v * v;
@@ -288,14 +359,25 @@ Float64List _softmaxScores(Float32List rows, int dim, int first, int count, List
   for (var l = 0; l < count; l++) {
     out[l] /= sum;
   }
-  return out;
+  return (out, top / scale);
 }
 
 /// Scores BioCLIP's [embedding] against every species label and adds each
 /// species' label scores. With [breedEmbedding] (the general CLIP's, for a
 /// species with breeds), also ranks that species' breeds.
-AniDexScan score(AniDexCatalog c, List<double> embedding, {List<double>? breedEmbedding}) {
-  final probs = _softmaxScores(c.labels, c.dim, 0, c.labelCount, embedding, c.logitScale);
+AniDexScan score(
+  AniDexCatalog c,
+  List<double> embedding, {
+  List<double>? breedEmbedding,
+}) {
+  final (probs, maxCosine) = _softmaxScores(
+    c.labels,
+    c.dim,
+    0,
+    c.labelCount,
+    embedding,
+    c.logitScale,
+  );
   final speciesProbs = Float64List(c.species.length);
   for (var l = 0; l < c.labelCount; l++) {
     speciesProbs[c.labelOwner[l]] += probs[l];
@@ -303,19 +385,34 @@ AniDexScan score(AniDexCatalog c, List<double> embedding, {List<double>? breedEm
   final order = List<int>.generate(c.species.length, (i) => i)
     ..sort((a, b) => speciesProbs[b].compareTo(speciesProbs[a]));
   final winner = c.species[order.first];
+  final topScore = speciesProbs[order.first];
+  final known = topScore >= c.lowConfidence && maxCosine >= c.minCosine;
 
   var breeds = <(AniDexBreed, double)>[];
   if (winner.hasBreeds && breedEmbedding != null) {
-    final p = _softmaxScores(
-        c.breedLabels, c.breedDim, winner.breedVectorsStart!, winner.breeds.length, breedEmbedding, c.logitScale);
-    breeds = [for (var i = 0; i < p.length; i++) (winner.breeds[i], p[i])]..sort((a, b) => b.$2.compareTo(a.$2));
+    final (p, _) = _softmaxScores(
+      c.breedLabels,
+      c.breedDim,
+      winner.breedVectorsStart!,
+      winner.breeds.length,
+      breedEmbedding,
+      c.logitScale,
+    );
+    breeds = [for (var i = 0; i < p.length; i++) (winner.breeds[i], p[i])]
+      ..sort((a, b) => b.$2.compareTo(a.$2));
     breeds = breeds.take(3).toList();
   }
   return AniDexScan(
     species: winner,
-    score: speciesProbs[order.first],
-    alternatives: [for (final i in order.skip(1).take(2)) (c.species[i], speciesProbs[i])],
+    score: topScore,
+    maxCosine: maxCosine,
+    isKnown: known,
+    alternatives: [
+      for (final i in order.skip(1).take(2)) (c.species[i], speciesProbs[i]),
+    ],
     breeds: breeds,
-    breed: breeds.isNotEmpty && breeds.first.$2 >= c.breedMin ? breeds.first : null,
+    breed: breeds.isNotEmpty && breeds.first.$2 >= c.breedMin
+        ? breeds.first
+        : null,
   );
 }

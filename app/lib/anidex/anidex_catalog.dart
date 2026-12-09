@@ -54,6 +54,7 @@ class AniDexCatalog {
   List<double> get std => [for (final v in raw['std'] as List) (v as num).toDouble()];
   double get logitScale => (raw['logit_scale'] as num).toDouble();
   double get lowConfidence => (raw['low_confidence'] as num).toDouble();
+  double get minCosine => (raw['min_cosine'] as num?)?.toDouble() ?? 0.66;
   double get breedMin => (raw['breed_min'] as num).toDouble();
   List<String> get groups => (raw['groups'] as List).cast<String>();
   int get breedCount => species.fold(0, (n, s) => n + s.breeds.length);

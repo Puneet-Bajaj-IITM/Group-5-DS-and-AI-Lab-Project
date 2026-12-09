@@ -26,6 +26,8 @@ void main() {
     await tester.pumpWidget(ChangeNotifierProvider.value(value: state,
         child: const MaterialApp(home: SosScreen(bitten: true))));
     await tester.pumpAndSettle();
+    expect(find.text('WHO FIRST AID (AVAILABLE OFFLINE)'), findsOneWidget);
+    expect(find.textContaining('this summary is stored in the app'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Human medical contact'), 300);
     await tester.pumpAndSettle();
     expect(find.text('Animal-only clinic'), findsNothing);

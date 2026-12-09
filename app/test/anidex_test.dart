@@ -56,6 +56,17 @@ void main() {
       expect(scan.species.scientific, f['species'], reason: f['photo'] as String);
       expect(scan.score, closeTo((f['score'] as num).toDouble(), 1e-3), reason: f['photo'] as String);
       expect(scan.breed?.$1.name, f['breed'], reason: f['photo'] as String);
+      expect(scan.maxCosine, greaterThanOrEqualTo(c.minCosine), reason: f['photo'] as String);
+      expect(scan.isKnown, scan.score >= c.lowConfidence, reason: f['photo'] as String);
     }
+  });
+
+  test('out-of-catalog embeddings are rejected even when softmax is high', () async {
+    final c = await AniDexCatalog.load();
+    final weak = List<double>.filled(c.dim, 0.0);
+    weak[0] = 1.0;
+    final scan = score(c, weak);
+    expect(scan.maxCosine, lessThan(c.minCosine));
+    expect(scan.isKnown, isFalse);
   });
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -257,140 +258,250 @@ class _LiveReviewScreenState extends State<LiveReviewScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Live camera')),
-    body: SafeArea(
-      child: Column(
-        children: [
-          const Padding(
-            padding: EdgeInsets.all(12),
-            child: Text(
-              'Stay away. Capture 1–3 clear views of the same snake. '
-              'Keep the preview on the same encounter.',
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: _live != null
-                ? GestureDetector(
-                    onLongPress: () => setState(() => _diagnostics = !_diagnostics),
-                    child: _LiveStatus(text: _liveText(_view), verdict: _liveVerdict(_view)),
-                  )
-                : _LiveStatus(
-              text: _classifier == null
-                  ? 'Live model not connected in this build. Preview and evidence capture are available.'
-                  : _identification == null
-                  ? (_lastFrame?.gate.snake == true ? snakeInViewIdentifying : 'Looking for a snake…')
-                  : !_identification!.snakeFound
-                  ? 'No snake detected. This does not mean the area is safe.'
-                  : '${_identification!.verdict.title} · ${_identification!.topSpecies?.displayName ?? _identification!.reason}',
-              verdict: _identification?.snakeFound == true ? _identification!.verdict : null,
-            ),
-          ),
-          if (_live != null && _diagnostics && _view != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-              child: Text(
-                'Boxes ${_view!.boxFps.toStringAsFixed(1)}/s (${_view!.boxMs.round()} ms) · '
-                'verdict ${_view!.verdictFps.toStringAsFixed(1)}/s (${_view!.verdictMs.round()} ms) · '
-                'threads ${_view!.threads.$1}+${_view!.threads.$2} · skipped ${_view!.skippedByGate}',
-                style: const TextStyle(fontSize: 12, fontFeatures: [FontFeature.tabularFigures()]),
-              ),
-            ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: _camera?.value.isInitialized == true
-                ? Center(
-                    child: AspectRatio(
-                      aspectRatio: _camera!.value.aspectRatio,
-                      child: CameraPreview(
-                        _camera!,
-                        child: _live != null
-                            ? _liveBoxes(_view)
-                            : _lastFrame?.gate.snake == true && _lastFrame!.gate.box != null
-                            ? SnakeBoxOverlay(
-                                box: _lastFrame!.gate.box!,
-                                imageSize: Size(_lastFrame!.width.toDouble(), _lastFrame!.height.toDouble()),
-                                fit: BoxFit.fill,
-                                color: _identification?.snakeFound == true
-                                    ? VerdictStyle.of(_identification!.verdict).background
-                                    : Brand.venom,
-                                label: _identification?.snakeFound == true
-                                    ? _identification!.topSpecies?.displayName
-                                    : identifyingText,
-                              )
-                            : null,
-                      ),
-                    ),
-                  )
-                : Center(child: Text(_error ?? 'Opening camera…')),
-          ),
-          if (_error != null) Text(_error!),
-          SizedBox(
-            height: 90,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
+    backgroundColor: Colors.black,
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        Positioned.fill(
+          child: _camera?.value.isInitialized == true
+              ? _buildFullScreenPreview(_camera!)
+              : Center(
+                  child: Text(
+                    _error ?? 'Opening camera…',
+                    style: const TextStyle(color: Colors.white),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+        ),
+        Positioned.fill(
+          child: SafeArea(
+            child: Column(
               children: [
-                for (var i = 0; i < _frames.length; i++)
-                  Stack(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: Image.memory(
-                          _frames[i],
-                          width: 100,
-                          fit: BoxFit.contain,
+                      Material(
+                        color: Colors.black54,
+                        shape: const CircleBorder(),
+                        child: IconButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.arrow_back, color: Colors.white),
+                          tooltip: 'Back',
                         ),
                       ),
-                      IconButton(
-                        onPressed: _busy
-                            ? null
-                            : () => setState(() {
-                                _frames.removeAt(i);
-                                _offsets.removeAt(i);
-                              }),
-                        tooltip: 'Remove view ${i + 1}',
-                        icon: const Icon(Icons.close),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _live != null
+                            ? GestureDetector(
+                                onLongPress: () => setState(() => _diagnostics = !_diagnostics),
+                                child: _LiveStatus(text: _liveText(_view), verdict: _liveVerdict(_view)),
+                              )
+                            : _LiveStatus(
+                                text: _classifier == null
+                                    ? 'Live model not connected in this build. Preview and evidence capture are available.'
+                                    : _identification == null
+                                    ? (_lastFrame?.gate.snake == true ? snakeInViewIdentifying : 'Looking for a snake…')
+                                    : !_identification!.snakeFound
+                                    ? 'No snake detected. This does not mean the area is safe.'
+                                    : '${_identification!.verdict.title} · ${_identification!.topSpecies?.displayName ?? _identification!.reason}',
+                                verdict: _identification?.snakeFound == true ? _identification!.verdict : null,
+                              ),
                       ),
                     ],
                   ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Wrap(
-              spacing: 8,
-              children: [
-                OutlinedButton(
-                  onPressed: _busy || _frames.length >= 3 || _camera == null
-                      ? null
-                      : _capture,
-                  child: Text(
-                    _busy
-                        ? 'Saving still…'
-                        : 'Capture view (${_frames.length}/3)',
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.black45,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: const Text(
+                      'Stay away. Capture 1–3 clear views of the same snake.',
+                      style: TextStyle(color: Colors.white, fontSize: 12),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
-                FilledButton(
-                  onPressed: _busy || _frames.isEmpty
-                      ? null
-                      : () => Navigator.pop(
-                          context,
-                          LiveEvidence(
-                            List.of(_frames),
-                            List.of(_offsets),
-                            _started,
-                          ),
+                if (_live != null && _diagnostics && _view != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.black54,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        'Boxes ${_view!.boxFps.toStringAsFixed(1)}/s (${_view!.boxMs.round()} ms) · '
+                        'verdict ${_view!.verdictFps.toStringAsFixed(1)}/s (${_view!.verdictMs.round()} ms) · '
+                        'threads ${_view!.threads.$1}+${_view!.threads.$2} · skipped ${_view!.skippedByGate}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
-                  child: const Text('Review and share'),
+                      ),
+                    ),
+                  ),
+                const Spacer(),
+                if (_error != null && _camera?.value.isInitialized == true)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.black54,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(_error!, style: const TextStyle(color: Colors.white)),
+                    ),
+                  ),
+                if (_frames.isNotEmpty)
+                  SizedBox(
+                    height: 84,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      children: [
+                        for (var i = 0; i < _frames.length; i++)
+                          Stack(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(4),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Image.memory(
+                                    _frames[i],
+                                    width: 90,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: _busy
+                                    ? null
+                                    : () => setState(() {
+                                        _frames.removeAt(i);
+                                        _offsets.removeAt(i);
+                                      }),
+                                tooltip: 'Remove view ${i + 1}',
+                                icon: const Icon(Icons.close, color: Colors.white),
+                                style: IconButton.styleFrom(backgroundColor: Colors.black54),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.transparent, Colors.black87],
+                    ),
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: Colors.white70),
+                          backgroundColor: Colors.black38,
+                        ),
+                        onPressed: _busy || _frames.length >= 3 || _camera == null
+                            ? null
+                            : _capture,
+                        child: Text(
+                          _busy
+                              ? 'Saving still…'
+                              : 'Capture view (${_frames.length}/3)',
+                        ),
+                      ),
+                      FilledButton(
+                        onPressed: _busy || _frames.isEmpty
+                            ? null
+                            : () => Navigator.pop(
+                                context,
+                                LiveEvidence(
+                                  List.of(_frames),
+                                  List.of(_offsets),
+                                  _started,
+                                ),
+                              ),
+                        child: const Text('Review and share'),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
+
+  /// Sizes the camera preview to its oriented aspect ratio (e.g. 9:16 in
+  /// portrait, rather than the sensor's landscape ratio) and covers the full
+  /// screen so the preview and its overlaid snake boxes stay aligned.
+  Widget _buildFullScreenPreview(CameraController camera) {
+    final orientation = camera.value.lockedCaptureOrientation ?? camera.value.deviceOrientation;
+    final isLandscape = orientation == DeviceOrientation.landscapeLeft ||
+        orientation == DeviceOrientation.landscapeRight;
+    final previewRatio = isLandscape ? camera.value.aspectRatio : 1 / camera.value.aspectRatio;
+    final overlay = _live != null
+        ? _liveBoxes(_view)
+        : _lastFrame?.gate.snake == true && _lastFrame!.gate.box != null
+        ? SnakeBoxOverlay(
+            box: _lastFrame!.gate.box!,
+            imageSize: Size(_lastFrame!.width.toDouble(), _lastFrame!.height.toDouble()),
+            fit: BoxFit.fill,
+            color: _identification?.snakeFound == true
+                ? VerdictStyle.of(_identification!.verdict).background
+                : Brand.venom,
+            label: _identification?.snakeFound == true
+                ? _identification!.topSpecies?.displayName
+                : identifyingText,
+          )
+        : null;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = constraints.biggest;
+        if (size.isEmpty) return const SizedBox.shrink();
+        final screenRatio = size.width / size.height;
+        final double w, h;
+        if (previewRatio > screenRatio) {
+          h = size.height;
+          w = h * previewRatio;
+        } else {
+          w = size.width;
+          h = w / previewRatio;
+        }
+        return ClipRect(
+          child: OverflowBox(
+            minWidth: w,
+            maxWidth: w,
+            minHeight: h,
+            maxHeight: h,
+            alignment: Alignment.center,
+            child: CameraPreview(camera, child: overlay),
+          ),
+        );
+      },
+    );
+  }
 
   /// The same wording identifyFrame's answers get below.
   String _liveText(LiveView? v) {

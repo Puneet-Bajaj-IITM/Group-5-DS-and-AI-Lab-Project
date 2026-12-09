@@ -112,16 +112,18 @@ class SosScreen extends StatelessWidget {
                   ],
                 ),
               ),
-            const SectionTitle('WHO first aid after a suspected bite'),
+            const SectionTitle('WHO first aid (available offline)'),
             const Text(
-              'Move away from the snake. Keep the person calm and still, '
-              'immobilize the bitten limb with a splint, remove tight items '
-              'near the bite, and get urgent medical care. Do not cut or suck '
-              'the wound, use a tight tourniquet, or rely on traditional remedies. '
-              'If vomiting occurs, place the person on their left side in the '
-              'recovery position. WHO limits pressure immobilization bandaging '
-              'to specific bites; do not apply it unless local medical guidance '
-              'recommends it and someone is trained.',
+              'Move away from the snake; do not try to catch or kill it. Keep the '
+              'person calm and still, remove rings and other tight items, splint '
+              'the bitten limb, and carry them to a health facility without delay. '
+              'Do not cut, suck, or burn the wound, apply a tourniquet, or use '
+              'herbs, chemicals, ice, or electric shock. If vomiting occurs, put '
+              'the person on their left side and monitor breathing. Pressure '
+              'immobilization is only for specific neurotoxic bites without local '
+              'swelling, following local clinical guidance; do not improvise it. '
+              'The full WHO source link below needs internet; this summary is '
+              'stored in the app.',
             ),
             TextButton.icon(
               onPressed: () => launchUrl(
