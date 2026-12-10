@@ -880,11 +880,16 @@ Where does the photo time go? About 63% of it is Dart pixel work (exposure fix a
 files are 65.1 MB against the M1 budget of 25 to 30 MB; with all four in fp16 they would be 36.9 MB (M5 report,
 section 9). int8 broke both the classifier and the snake check, so we do not use it.
 
-> PENDING (Manas Rastogi): Dart preprocessing. What was moved out of Dart, the photo time and live verdict time on the
-> S23 FE before and after, and the golden-photo parity after the change.
+**Dart preprocessing: not changed in M6.** The photo path still does its exposure fix and crop in Dart, so the M5
+times above (photo 2.5 s, live verdict 655 ms on the S23 FE) still stand. The live camera already runs its models in
+native ONNX Runtime lanes (Manas, 28 November); moving the photo path's pixel work to native code is the main latency
+item left.
 
-> PENDING (Jayesh Bansal): full-screen 9:16 live camera. `live_review_screen.dart` sized the preview to the sensor's
-> landscape ratio. State the fix, how the boxes are mapped to the new fit, and the phone it was checked on.
+**Full-screen 9:16 live camera (Jayesh, PR #49).** The preview now takes the camera's ratio in the phone's own
+orientation (9:16 when held upright, the sensor ratio in landscape) and fills the screen with `BoxFit.cover`. The snake
+boxes are drawn inside the same fitted preview, so they move and crop with it (`_buildFullScreenPreview` in
+`app/lib/screens/live_review_screen.dart`). `flutter analyze` and the app tests pass on the merged code; the phone it
+was checked on was not recorded.
 
 **Vikas: manual two-phone nearby-alert check.** Vikas reports that an alert sent from one Android phone appeared on
 the other within 10 seconds. The sender result, receiving-phone notification and received-alert list are shown below.
@@ -954,8 +959,8 @@ Four M6 findings tell the next team where not to look:
 
 | Item | Owner | Status |
 |---|---|---|
-| "Unknown" class in AniDex | Jayesh Bansal | Open, see the block below |
-| What replaced the 3.5 GB Gemma model, and the chat's deployed size | Manas Rastogi | Open, see the block below |
+| "Unknown" class in AniDex | Jayesh Bansal | Done (PR #49), see the block below |
+| What replaced the 3.5 GB Gemma model, and the chat's deployed size | Manas Rastogi | Answered: the chat is not in the final app, see the block below |
 | Live camera demo video | Manas Rastogi, Jayesh Bansal | Open |
 | Regional names for 175 of 184 species; native-speaker check | team | Open |
 | Named individual snake-handler contacts and verified local responder pins for Farrukhabad | Vikas | Open; official forest-office referral and state helpline added, but the checked UP rescuer portal exposes registration rather than a public searchable roster. Phone availability and service coverage have not been confirmed by call; no office pin is published in the source |
@@ -967,13 +972,16 @@ the [Farrukhabad district directory](https://farrukhabad.nic.in/directory/) for 
 page does not expose a public roster of named local handlers. The district office number is a referral point; it is
 not represented as a personally verified snake expert or a map-pinned responder.
 
-> PENDING (Jayesh Bansal): AniDex "Unknown". Today a species score under 50% shows a warning and the scan is not saved
-> (`app/assets/anidex/README.md`). State the change, the photos it was checked on (non-animals and people), and the
-> result.
+**AniDex "Unknown" (Jayesh, PR #49).** A scan now counts as a known animal only when two things hold: the top
+species score is at least 50%, and the photo's closest match to any catalog label has cosine similarity at least 0.66
+(`min_cosine`). The second rule was added because the softmax score alone can pass 50% on a person or an object. An
+unknown scan stops there: no breed guess is made and nothing is saved. A unit test checks that an out-of-catalog
+embedding is rejected even when its softmax score is high (`app/test/anidex_test.dart`). It has not been measured on
+a set of real photos of people and non-animals.
 
-> PENDING (Manas Rastogi): what replaced the Gemma model. The M5 report says the chat uses a server API and the
-> client bundles 0 MB of language-model weights, with the default server model Gemma 4 E2B. State the deployed size
-> and whether the chat is in the final app.
+**The chat is not in the final app.** The app on `main` has no chat screen and bundles no language model, so the
+3.5 GB Gemma model is simply gone from the phone (0 MB). The chat work stays on the `feature/chat` branch (last change
+20 November) and is not merged.
 
 ## 8. Limitations and ethics
 
@@ -1032,8 +1040,8 @@ result files on a laptop. Each M6 script's docstring states its method, its inpu
 reference (`app/tool/m5/reference_m5.py`) and the golden files tie the app, the Space and the notebooks to one
 pipeline.
 
-> PENDING (Manas Rastogi): developer guide. Link it here: setup, dependencies, one rebuild script per model, and the
-> app build.
+**Developer guide:** [`documentation/developer-guide.md`](../developer-guide.md) covers setup, dependencies, how
+each model is rebuilt and where it lands, the app build and the parity check.
 
 ## 10. Team contributions
 
@@ -1064,7 +1072,7 @@ checked. The M5 rows are carried over unchanged from the M5 report, Appendix A. 
 | Manas Rastogi | M5 | | | | |
 | Jayesh Bansal | M6 | | | | |
 | Vikas | M6 | Codex (OpenAI) | Find the cause of distant rescuer results, review the PR feedback, add official Farrukhabad referrals, and document the two-phone alert check with screenshots | Default the directory to a 25 km radius even when location was already available; add Farrukhabad DFO office and UP Forest Department helpline entries without invented map pins; add sanitized phone-test screenshots and report limitations | Flutter analysis and focused contact/SOS tests; screenshots manually supplied by Vikas; one-hop delivery under 10 s is user-reported, not an instrumented latency measurement; third-hop relay and expert availability remain unverified |
-| Puneet Bajaj | M6 | | | | |
+| Puneet Bajaj | M6 | Claude Code (Anthropic) | Refit the safety thresholds behind the snake check, add the "Unknown" answer, measure the video path, retrain the snake check and detector, test on indiansnakes.org, deploy the web demo, draft the final report, developer guide and non-technical report | Code, Kaggle runs and report text in PRs #45, #46, #47 and the final M6 PR; failed retrains kept as negative results | Pass marks fixed before each run; scoring scripts reproduce earlier numbers; test split not used for tuning; I read and checked each document against the result files |
 | Manas Rastogi | M6 | | | | |
 
 Earlier milestones' AI use is recorded in the M4 report, Appendix B.
