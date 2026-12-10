@@ -41,6 +41,10 @@ class _ContactDirectoryPanelState extends State<ContactDirectoryPanel> {
       await state.refreshLocation();
       if (mounted && state.position == null) {
         setState(() => _actionError = 'Location unavailable. Search by city or state instead.');
+      } else if (mounted) {
+        // Start with genuinely nearby, mappable records. The user can widen
+        // this or choose All distances to browse contacts without coordinates.
+        setState(() => _radiusKm ??= 25);
       }
     } catch (_) {
       if (mounted) setState(() => _actionError = 'Location unavailable. Search by city or state instead.');
@@ -52,6 +56,10 @@ class _ContactDirectoryPanelState extends State<ContactDirectoryPanel> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
+    // AppState can know the location before this panel is first built (for
+    // example, after app startup). Keep the nearby filter consistent with the
+    // explicit "Use my location" action in that case too.
+    if (state.position != null) _radiusKm ??= 25;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Find rescuers and vets', style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 8),
@@ -81,8 +89,8 @@ class _ContactDirectoryPanelState extends State<ContactDirectoryPanel> {
             value: _radiusKm,
             items: const [
               DropdownMenuItem(value: null, child: Text('All distances')),
-              DropdownMenuItem(value: 25, child: Text('Mapped within 25 km')),
-              DropdownMenuItem(value: 100, child: Text('Mapped within 100 km')),
+              DropdownMenuItem(value: 25, child: Text('25 km')),
+              DropdownMenuItem(value: 100, child: Text('100 km')),
             ],
             onChanged: (value) => setState(() => _radiusKm = value),
           ),
@@ -97,6 +105,16 @@ class _ContactDirectoryPanelState extends State<ContactDirectoryPanel> {
         }
         final matches = snapshot.data!.search(query: _query.text, kind: _kind,
             origin: state.position, radiusKm: state.position == null ? null : _radiusKm);
+        if (matches.isEmpty && state.position != null && _radiusKm != null) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              'No contacts with verified mapped locations within '
+              '${_radiusKm!.round()} km. Try a wider radius, All distances, '
+              'or search by city or state. Unmapped contacts cannot be distance-ranked.',
+            ),
+          );
+        }
         if (matches.isEmpty) {
           return const Padding(padding: EdgeInsets.symmetric(vertical: 12),
               child: Text('No matches in this pilot directory. Try another locality or All distances.'));
