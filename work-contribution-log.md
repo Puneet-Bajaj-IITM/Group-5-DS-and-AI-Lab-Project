@@ -5,6 +5,32 @@ Team: Group 5, DS and AI Lab Project. Team lead Jayesh Bansal; members Vikas, Pu
 
 The course asks for this log to be updated every week with each member's contributions. Add each new week above the previous one. Members check their own rows, and everyone also signs the acknowledgment page of each milestone report.
 
+## Week 7: 29 November to 11 December 2026 (Milestone 6: final app fixes, user guide and report)
+
+### Contribution entries
+
+| Work item | Contribution / evidence | Contributor(s) | Date or period | Reviewed / confirmed by |
+|---|---|---|---|---|
+| AniDex unknown-species gating, 9:16 live camera and user guide | Added raw cosine similarity gating (`minCosine = 0.66`) alongside softmax confidence in `AniDexModel` / `AniDexCatalog` and a dedicated "Not in AniDex" card in `AniDexCardScreen` so out-of-catalog inputs (such as humans or objects) are not matched to random species; updated `live_review_screen.dart` to full-screen 9:16 with aligned `SnakeBoxesOverlay`; added [`documentation/user-guide.md`](documentation/user-guide.md) and linked it in [`documentation/README.md`](documentation/README.md). [PR #49](https://github.com/Puneet-Bajaj-IITM/Group-5-DS-and-AI-Lab-Project/pull/49) | Jayesh Bansal | 9 Dec 2026 | Jayesh Bansal |
+
+### Member contribution summary
+
+| Member name | Work completed | Evidence / report sections | Member confirmation |
+|---|---|---|---|
+| Jayesh Bansal | AniDex unknown-species gating and UI, full-screen 9:16 live camera with aligned boxes, user guide, and M6 report sign-off | [PR #49](https://github.com/Puneet-Bajaj-IITM/Group-5-DS-and-AI-Lab-Project/pull/49), [user-guide.md](documentation/user-guide.md), [M6 report](documentation/milestone%206/project-report.md) | Jayesh Bansal |
+| Vikas | | | |
+| Puneet Bajaj | | | |
+| Manas Rastogi | | | |
+
+### Milestone 6 acknowledgment
+
+| Team member name | Roll Number | Signature / acknowledgment | Date |
+|---|---|---|---|
+| Jayesh Bansal | 24f100185 | ![Jayesh Bansal](https://drive.google.com/uc?export=download&id=1imepTm_t9vgJVL367tWU-LPYcLq9Zet0) | 11/12/2026 |
+| Vikas | 23f3001800 | | |
+| Puneet Bajaj | 23f3002416 | | |
+| Manas Rastogi | 22f3001477 | | |
+
 ## Week 6: 22 to 28 November 2026 (Milestone 5: evaluation and analysis; app audit, design and video)
 
 ### Contribution entries
@@ -38,7 +64,7 @@ The course asks for this log to be updated every week with each member's contrib
 
 | Member name | Work completed | Evidence / report sections | Member confirmation |
 |---|---|---|---|
-| Jayesh Bansal | | | |
+| Jayesh Bansal | Bounding boxes on photos, video and live camera; geocoded street addresses; live video frame-by-frame playback; field-guide UI redesign; 13 app audit fixes; AniDex and saved sighting history | [PR #32](https://github.com/Puneet-Bajaj-IITM/Group-5-DS-and-AI-Lab-Project/pull/32), [AniDex](app/lib/anidex/) | Jayesh Bansal |
 | Vikas | | | |
 | Puneet Bajaj | G3, G4 and G5 work on validation; the freeze, the locked test and its error analysis; robustness, Grad-CAM and compression; the M5 pipeline in the app; the Milestone 5 report | [M5 report](documentation/milestone%205/project-report.md), [results](results/m5/README.md) | |
 | Manas Rastogi | Built the source-based chat client and server API. Built the two-lane live camera on the M5 path with model-file checks, and measured the M5 app on a real phone (time per photo, peak memory, app size, golden photos) | [PR #37](https://github.com/Puneet-Bajaj-IITM/Group-5-DS-and-AI-Lab-Project/pull/37); chat `fd60e37`; report sections 7.3 and 9 | |
