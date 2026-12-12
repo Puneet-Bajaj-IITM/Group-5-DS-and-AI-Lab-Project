@@ -32,6 +32,23 @@ Building needs Android SDK platform 37 (`platforms;android-37.0`). `permission_h
 
 Testing Bluetooth alerts needs **two real Android phones**, because emulators can't advertise to each other. On a single phone, use **Alerts → Simulate an alert from another phone**.
 
+## Chat
+
+The chat runs on the phone, with no server and no network. It answers from a knowledge pack bundled with the app (`assets/chat/knowledge.json`, built by `scripts/export_chat_pack.py` from the sources in `data/rag/`) and a Gemma 4 E2B model that runs on the device through `flutter_gemma`. The retrieval and safety rules in `lib/chat/` are a line-by-line port of the Python reference in `src/serpentguard/rag`; `test/chat_golden_test.dart` checks them against `test/fixtures/chat_golden.json`, which the Python code produced.
+
+By default the chat is about the last snake you captured (a photo, a video check or a live capture). A card at the top says which one, with "Don't use" to drop it. Recognized bite emergencies return pinned first-aid cards at once, without the model.
+
+The model file (`gemma-4-E2B-it.litertlm`, 2,588,147,712 bytes, 2.6 GB) is not in the APK. Until it is installed, answers are cited extracts from the sources and the screen says "Offline quick answers (model not installed)". The app looks for the file in these places, in order: the app's documents folder, `Android/data/in.serpentguard.serpentguard/files/models/`, and the app's private `models` folder. A file counts only when its size is exact. There are two ways to install it:
+
+- In the app: open Chat and tap "Download the chat model (2.6 GB, Wi-Fi)". The download shows progress, can be cancelled, resumes where it stopped, and is checked against its SHA-256 (`181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c`) when it finishes. Keep the app open while it downloads.
+- With a cable: download the file from [litert-community/gemma-4-E2B-it-litert-lm](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) (the plain file, not the `-gpu` one), then push it. The folder exists after the app has run once.
+
+```powershell
+adb push gemma-4-E2B-it.litertlm /sdcard/Android/data/in.serpentguard.serpentguard/files/models/gemma-4-E2B-it.litertlm
+```
+
+The model uses the GPU when the phone supports it and falls back to the CPU on any error; the choice is remembered. The model is loaded when the first question is asked and freed when the chat closes. History is saved on the device. Replies include source links. Existing saved questions migrate automatically and can be sent with Retry.
+
 ## The model
 
 The path from photo to verdict is a Dart port of the model bundle's `reference_pipeline.py` (`lib/inference/`). The full write-up is [section 7.10 of the Milestone 4 report](../documentation/milestone%204/project-report.md#710-the-model-in-the-app).

@@ -16,6 +16,7 @@ import 'result_screen.dart';
 import 'video_check_screen.dart';
 import 'live_review_screen.dart';
 import 'community_screen.dart';
+import 'chat_screen.dart';
 
 class IdentifyScreen extends StatefulWidget {
   const IdentifyScreen({super.key});
@@ -201,6 +202,14 @@ class _IdentifyScreenState extends State<IdentifyScreen> {
                             const SizedBox(width: 4),
                             Text(demo ? 'DEMO' : 'ON-DEVICE', style: Brand.label(Brand.venom).copyWith(fontSize: 12)),
                           ]),
+                        ),
+                        const SizedBox(width: 4),
+                        IconButton(
+                          tooltip: 'Chat',
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const ChatScreen()),
+                          ),
+                          icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white),
                         ),
                       ],
                     ),

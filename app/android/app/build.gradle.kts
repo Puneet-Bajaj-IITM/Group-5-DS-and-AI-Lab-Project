@@ -22,7 +22,8 @@ android {
         applicationId = "in.serpentguard.serpentguard"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = maxOf(flutter.minSdkVersion, 23)
+        // flutter_gemma (LiteRT-LM) needs API 24.
+        minSdk = maxOf(flutter.minSdkVersion, 24)
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
@@ -41,6 +42,24 @@ android {
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
+            )
+        }
+    }
+
+    // flutter_gemma brings MediaPipe, embedding, RAG and image-generation libraries. The chat only runs a
+    // .litertlm model, which flutter_gemma sends to the LiteRT-LM engine (liblitertlm_jni.so), so the rest
+    // (about 116 MB on arm64) is left out of the APK.
+    packaging {
+        jniLibs {
+            excludes += listOf(
+                "**/libllm_inference_engine_jni.so",
+                "**/libgecko_embedding_model_jni.so",
+                "**/libgemma_embedding_model_jni.so",
+                "**/libmediapipe_tasks_vision_jni.so",
+                "**/libmediapipe_tasks_vision_image_generator_jni.so",
+                "**/libimagegenerator_gpu.so",
+                "**/libtext_chunker_jni.so",
+                "**/libsqlite_vector_store_jni.so",
             )
         }
     }
