@@ -1160,6 +1160,6 @@ document, understand its contents and agree with the submission.
 | Team member name | Roll Number | Signature / acknowledgment | Date |
 |---|---|---|---|
 | Jayesh Bansal | 24f100185 | ![Jayesh Bansal](https://drive.google.com/uc?export=download&id=1imepTm_t9vgJVL367tWU-LPYcLq9Zet0) | 11 Dec 2026 |
-| Vikas | 23f3001800 | | |
+| Vikas | 23f3001800 | Vikas | 12 Dec 2026 |
 | Puneet Bajaj | 23f3002416 | Puneet Bajaj | 10 Dec 2026 |
 | Manas Rastogi | 22f3001477 | | |
