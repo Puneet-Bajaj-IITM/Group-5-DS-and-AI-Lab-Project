@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../models/last_capture.dart';
 import '../models/records.dart';
 import '../models/snake_alert.dart';
 import '../models/species.dart';
@@ -63,6 +64,9 @@ class AppState extends ChangeNotifier {
   List<Contact> contacts = [];
   List<Sighting> sightings = [];
 
+  /// The snake captured most recently (photo, video check or live camera). The chat talks about it by default.
+  LastCapture? lastCapture;
+
   // ---- hospitals ----
   List<Hospital> hospitals = [];
   DateTime? hospitalsFetched;
@@ -79,12 +83,14 @@ class AppState extends ChangeNotifier {
 
   static const _kContacts = 'contacts';
   static const _kSightings = 'sightings';
+  static const _kLastCapture = 'last_capture';
   static const _kAlertsOn = 'alerts.on';
   static const _kRelayOn = 'alerts.relay';
 
   Future<void> init() async {
     contacts = _store.readList(_kContacts, Contact.fromJson);
     sightings = _store.readList(_kSightings, Sighting.fromJson);
+    lastCapture = LastCapture.tryParse(_store.readMap(_kLastCapture));
     relayOn = _store.getBool(_kRelayOn, fallback: true);
     final cache = _hospitals.cached();
     hospitals = cache.hospitals;
@@ -216,6 +222,19 @@ class AppState extends ChangeNotifier {
     ].take(200).toList();
     await _store.writeList(_kSightings, sightings, (Sighting s) => s.toJson());
     notifyListeners();
+  }
+
+  /// Remembers the snake the user just captured, for the chat. A "no snake" result is ignored.
+  Future<void> rememberCapture(
+    Identification id, {
+    required CaptureSource source,
+    String? photoPath,
+  }) async {
+    final capture = LastCapture.from(id, source: source, photoPath: photoPath);
+    if (capture == null) return;
+    lastCapture = capture;
+    notifyListeners();
+    await _store.writeMap(_kLastCapture, capture.toJson());
   }
 
   Future<void> clearSightings() async {

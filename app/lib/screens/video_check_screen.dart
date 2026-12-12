@@ -3,12 +3,15 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 
 import '../app.dart';
+import '../models/last_capture.dart';
 import '../models/verdict.dart';
 import '../services/classifier.dart';
 import '../services/video_analyzer.dart';
+import '../state/app_state.dart';
 import '../ui/brand.dart';
 import '../widgets/common.dart';
 
@@ -87,6 +90,11 @@ class _VideoCheckScreenState extends State<VideoCheckScreen> {
   Future<void> _ready(VideoAnalysis a) async {
     if (!mounted) return;
     setState(() => _analysis = a);
+    // The answer at the end of the clip is what the chat talks about next.
+    final finalAnswer = a.finalShown;
+    if (finalAnswer != null && finalAnswer.snakeFound) {
+      unawaited(context.read<AppState>().rememberCapture(finalAnswer, source: CaptureSource.video));
+    }
     final player = VideoPlayerController.file(File(widget.path));
     try {
       await player.initialize();

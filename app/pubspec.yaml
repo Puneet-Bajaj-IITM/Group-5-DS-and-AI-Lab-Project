@@ -57,6 +57,7 @@ dependencies:
   video_player: ^2.14.1
   flutter_onnxruntime: ^1.9.0
   geocoding: ^5.0.1
+  flutter_gemma: ^0.13.6
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -114,6 +115,8 @@ flutter:
     # AniDex: card data and label vectors (committed) and the BioCLIP 2
     # image encoder (not committed, see assets/anidex/README.md)
     - assets/anidex/
+    # Offline chat: the knowledge pack (built by scripts/export_chat_pack.py)
+    - assets/chat/
     - assets/videos/serpent_intro.mp4
     - assets/images/splash_poster.jpg
     - assets/images/app_logo.png

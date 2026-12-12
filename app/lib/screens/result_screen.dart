@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../app.dart';
 import '../inference/image_ops.dart' show PixelBox;
+import '../models/last_capture.dart';
 import '../models/records.dart';
 import '../models/species.dart';
 import '../models/verdict.dart';
@@ -49,7 +51,10 @@ class _ResultScreenState extends State<ResultScreen> {
     super.initState();
     if (_saved) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<AppState>().saveSighting(_id, photoPath: widget.photoPath);
+      final state = context.read<AppState>();
+      state.saveSighting(_id, photoPath: widget.photoPath);
+      // The chat talks about this snake until the next capture.
+      state.rememberCapture(_id, source: CaptureSource.photo, photoPath: widget.photoPath);
     });
   }
 
@@ -96,6 +101,7 @@ class _ResultScreenState extends State<ResultScreen> {
     setState(
       () => _id = (state.classifier as DemoClassifier).forSpecies(picked.id),
     );
+    unawaited(state.rememberCapture(_id, source: CaptureSource.photo, photoPath: widget.photoPath));
   }
 
   @override
@@ -154,7 +160,14 @@ class _ResultScreenState extends State<ResultScreen> {
               child: OutlinedButton.icon(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => ChatScreen(identification: _id),
+                    builder: (_) => ChatScreen(
+                      capture: LastCapture.from(
+                        _id,
+                        source: CaptureSource.photo,
+                        photoPath: widget.photoPath,
+                        time: sighting?.time,
+                      ),
+                    ),
                   ),
                 ),
                 icon: const Icon(Icons.chat_bubble_outline_rounded),

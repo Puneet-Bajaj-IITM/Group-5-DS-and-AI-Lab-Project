@@ -7,3 +7,8 @@
 -keep class ai.onnxruntime.** { *; }
 -keepclassmembers class ai.onnxruntime.** { *; }
 -keepnames class ai.onnxruntime.** { *; }
+
+# flutter_gemma pulls in MediaPipe, whose graph classes mention two proto classes that the library does not ship.
+# Nothing here calls them, so R8 only needs to be told to ignore the missing classes.
+-dontwarn com.google.mediapipe.proto.CalculatorProfileProto$CalculatorProfile
+-dontwarn com.google.mediapipe.proto.GraphTemplateProto$CalculatorGraphTemplate

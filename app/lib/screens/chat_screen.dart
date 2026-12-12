@@ -1,21 +1,30 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app.dart';
-import '../models/verdict.dart';
+import '../chat/chat_engine.dart';
+import '../chat/model_manager.dart';
 import '../models/chat.dart';
-import '../services/chat_api.dart';
+import '../models/last_capture.dart';
+import '../state/app_state.dart';
+import '../util/geo.dart';
 import 'first_aid_screen.dart';
 
+/// Chat that runs on the phone. With no [capture] it talks about the snake captured last (from [AppState]).
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, this.identification, this.api});
+  const ChatScreen({super.key, this.capture, this.engine});
 
-  final Identification? identification;
-  final ChatApi? api;
+  /// The snake to talk about, when the screen is opened from a result.
+  final LastCapture? capture;
+
+  /// For tests; the app uses the shared engine.
+  final ChatEngine? engine;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -30,34 +39,37 @@ class _ChatScreenState extends State<ChatScreen> {
   SharedPreferences? _preferences;
   final List<ChatConversation> _history = [];
   late ChatConversation _conversation;
-  late final ChatApi _api;
+  late final ChatEngine _engine = widget.engine ?? ChatEngine.shared;
   Future<void> _writes = Future.value();
   bool _storageError = false;
   bool _ready = false;
   bool _showLatest = false;
 
+  /// The snake a new chat is about: the one passed in, else the last capture.
+  LastCapture? _defaultCapture() {
+    if (widget.capture != null) return widget.capture;
+    try {
+      return context.read<AppState>().lastCapture;
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  ChatConversation _newConversation() {
+    final capture = _defaultCapture();
+    return ChatConversation(
+      capture: capture,
+      identification: capture?.toIdentification(),
+      context: capture?.summary(),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
-    _api = widget.api ?? ChatApi();
-    final id = widget.identification;
-    _conversation = ChatConversation(
-      identification: id == null
-          ? null
-          : {
-              'species_id': id.topSpecies?.id,
-              'confidence': id.top.isEmpty ? null : id.top.first.probability,
-              'verdict': id.verdict.title,
-              'is_demo': id.isDemo,
-            },
-      context: id == null
-          ? null
-          : id.top.isEmpty
-          ? 'Unidentified snake · ${id.verdict.title}'
-          : '${id.top.first.species.displayName} · '
-                '${(id.top.first.probability * 100).toStringAsFixed(0)}% · ${id.verdict.title}'
-                '${id.isDemo ? ' · Demo' : ''}',
-    );
+    _conversation = _newConversation();
+    _engine.addListener(_refresh);
+    _engine.prepare();
     _input.addListener(_refresh);
     _scroll.addListener(_onScroll);
     _loadHistory();
@@ -141,19 +153,27 @@ class _ChatScreenState extends State<ChatScreen> {
     if (conversation.sending || conversation.deleted) return;
     turn.sending = true;
     turn.error = null;
+    turn.stage = 'Starting…';
     _refresh();
     await _save();
     try {
       if (conversation.deleted) return;
-      final reply = await _api.send(conversation.id, turn);
+      final reply = await _engine.answer(
+        turn.question,
+        history: turn.history,
+        identification: turn.identification,
+        onStatus: (status) {
+          turn.stage = status;
+          _refresh();
+        },
+      );
       if (conversation.deleted) return;
       turn.reply = reply;
-    } on ChatApiError catch (error) {
-      turn.error = error.message;
     } catch (_) {
-      turn.error = 'The question could not be sent. Please retry.';
+      turn.error = 'The question could not be answered on this phone. Please retry.';
     } finally {
       turn.sending = false;
+      turn.stage = null;
       if (!conversation.deleted) {
         _refresh();
         await _save();
@@ -176,9 +196,18 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
+  void _removeCapture() {
+    setState(() {
+      _conversation.capture = null;
+      _conversation.context = null;
+      _conversation.identification = null;
+    });
+    if (_conversation.messages.isNotEmpty) _save();
+  }
+
   void _newChat() {
     setState(() {
-      _conversation = ChatConversation();
+      _conversation = _newConversation();
       _input.clear();
     });
   }
@@ -206,7 +235,7 @@ class _ChatScreenState extends State<ChatScreen> {
       conversation.deleted = true;
       _history.removeWhere((item) => item.id == conversation.id);
       if (_conversation.id == conversation.id) {
-        _conversation = ChatConversation();
+        _conversation = _newConversation();
         _input.clear();
       }
     });
@@ -313,15 +342,15 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _reply(ChatTurn turn) {
     if (turn.sending) {
-      return const Row(
+      return Row(
         children: [
-          SizedBox(
+          const SizedBox(
             width: 16,
             height: 16,
             child: CircularProgressIndicator(strokeWidth: 2),
           ),
-          SizedBox(width: 10),
-          Text('Preparing a reply…'),
+          const SizedBox(width: 10),
+          Expanded(child: Text(turn.stage ?? 'Preparing a reply…')),
         ],
       );
     }
@@ -439,7 +468,9 @@ class _ChatScreenState extends State<ChatScreen> {
     _input.dispose();
     _scroll.dispose();
     _focus.dispose();
-    if (widget.api == null) _api.close();
+    _engine.removeListener(_refresh);
+    // Give the model's memory back; it loads again (a few seconds) when the chat is opened next.
+    _engine.unloadModel();
     super.dispose();
   }
 
@@ -451,7 +482,11 @@ class _ChatScreenState extends State<ChatScreen> {
       'I saw a snake near my house',
       'How can I prevent snakes entering my home?',
       'Tell me about a snake species',
-      if (_conversation.context != null) 'Explain my identification result',
+      if (_conversation.capture != null) ...[
+        'Is this snake dangerous? What should I do?',
+        'Where does this snake live?',
+      ] else if (_conversation.context != null)
+        'Explain my identification result',
     ];
     return Scaffold(
       key: _scaffold,
@@ -566,7 +601,14 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ),
             ),
-            if (_conversation.context != null)
+            _ModelBanner(engine: _engine),
+            if (_conversation.capture != null)
+              _CaptureCard(
+                capture: _conversation.capture!,
+                title: widget.capture != null ? 'About this snake' : 'About your last capture',
+                onRemove: _removeCapture,
+              )
+            else if (_conversation.context != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 child: Card(
@@ -577,14 +619,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                     title: const Text('Identification result'),
                     subtitle: Text(_conversation.context!),
-                    trailing: IconButton(
-                      tooltip: 'Remove result',
-                      icon: const Icon(Icons.close),
-                      onPressed: () {
-                        setState(() => _conversation.context = null);
-                        _conversation.identification = null;
-                        if (_conversation.messages.isNotEmpty) _save();
-                      },
+                    trailing: TextButton(
+                      onPressed: _removeCapture,
+                      child: const Text("Don't use"),
                     ),
                   ),
                 ),
@@ -778,5 +815,116 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
       ),
     );
+  }
+}
+
+/// "About your last capture: NAME · VERDICT · TIME AGO", with the photo when there is one.
+class _CaptureCard extends StatelessWidget {
+  const _CaptureCard({required this.capture, required this.title, required this.onRemove});
+
+  final LastCapture capture;
+  final String title;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final photo = capture.photoPath;
+    final hasPhoto = photo != null && File(photo).existsSync();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Card(
+        child: ListTile(
+          leading: hasPhoto
+              ? ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.file(
+                    File(photo),
+                    width: 48,
+                    height: 48,
+                    fit: BoxFit.cover,
+                    cacheWidth: 96,
+                    errorBuilder: (_, _, _) => Icon(Icons.center_focus_strong, color: scheme.primary),
+                  ),
+                )
+              : Icon(Icons.center_focus_strong, color: scheme.primary),
+          title: Text(title),
+          subtitle: Text(capture.summary(age: formatAge(DateTime.now().difference(capture.time)))),
+          trailing: TextButton(onPressed: onRemove, child: const Text("Don't use")),
+        ),
+      ),
+    );
+  }
+}
+
+/// Says whether answers come from the on-device model or from source extracts, and offers the model download.
+class _ModelBanner extends StatelessWidget {
+  const _ModelBanner({required this.engine});
+
+  final ChatEngine engine;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final models = engine.models;
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
+    Widget row(List<Widget> children) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: children,
+      ),
+    );
+    switch (models.state) {
+      case ModelState.checking:
+        return const SizedBox.shrink();
+      case ModelState.ready:
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Text(engine.modeLine, style: style),
+        );
+      case ModelState.downloading:
+      case ModelState.verifying:
+        final verifying = models.state == ModelState.verifying;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LinearProgressIndicator(value: verifying ? null : models.progress),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      verifying
+                          ? 'Checking the downloaded model…'
+                          : 'Downloading the chat model… ${(models.progress * 100).floor()}% '
+                                '(${(models.bytesDone / 1e9).toStringAsFixed(2)} of '
+                                '${(models.expectedBytes / 1e9).toStringAsFixed(2)} GB). Keep the app open.',
+                      style: style,
+                    ),
+                  ),
+                  if (!verifying) TextButton(onPressed: models.cancel, child: const Text('Cancel')),
+                ],
+              ),
+            ],
+          ),
+        );
+      case ModelState.missing:
+      case ModelState.failed:
+        final resumable = models.bytesDone > 0;
+        return row([
+          Text(engine.modeLine, style: style),
+          if (models.message != null) Text(models.message!, style: style?.copyWith(color: scheme.error)),
+          TextButton.icon(
+            onPressed: models.download,
+            icon: const Icon(Icons.download_rounded, size: 18),
+            label: Text(resumable ? 'Resume the download' : 'Download the chat model (2.6 GB, Wi-Fi)'),
+          ),
+        ]);
+    }
   }
 }

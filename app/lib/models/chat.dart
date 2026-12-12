@@ -1,3 +1,5 @@
+import 'last_capture.dart';
+
 class ChatReply {
   const ChatReply({
     required this.answer,
@@ -48,6 +50,9 @@ class ChatTurn {
   String? error;
   bool sending = false;
 
+  /// What the chat is doing right now ("Searching guidance…"). Not saved.
+  String? stage;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'question': question,
@@ -78,6 +83,7 @@ class ChatConversation {
     String? id,
     this.context,
     this.identification,
+    this.capture,
     List<ChatTurn>? messages,
     DateTime? updated,
   }) : id = id ?? DateTime.now().microsecondsSinceEpoch.toString(),
@@ -87,6 +93,9 @@ class ChatConversation {
   final String id;
   String? context;
   Map<String, dynamic>? identification;
+
+  /// The snake this conversation is about (null when the user removed it or there was none).
+  LastCapture? capture;
   final List<ChatTurn> messages;
   DateTime updated;
   bool deleted = false;
@@ -107,6 +116,7 @@ class ChatConversation {
     'id': id,
     'context': context,
     'identification': identification,
+    'capture': capture?.toJson(),
     'messages': messages.map((turn) => turn.toJson()).toList(),
     'updated': updated.toIso8601String(),
   };
@@ -117,6 +127,7 @@ class ChatConversation {
     id: json['id'] as String,
     context: json['context'] as String?,
     identification: json['identification'] as Map<String, dynamic>?,
+    capture: LastCapture.tryParse(json['capture'] as Map<String, dynamic>?),
     messages: (json['messages'] as List)
         .map(
           (item) => item is String
