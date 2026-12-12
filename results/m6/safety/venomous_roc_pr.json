@@ -1,0 +1,28 @@
+{
+ "control_shuffled_labels_roc_auc": 0.5132157924460764,
+ "positives_who_listed": 2131,
+ "negatives_harmless": 13288,
+ "snake_check_kept_who_listed": 0.998122946973252,
+ "curves": {
+  "WHO-listed species mass (theta_d)": {
+   "roc_auc": 0.9718004848582789,
+   "average_precision": 0.9038151947369073
+  },
+  "WHO head (theta_who)": {
+   "roc_auc": 0.9598113878128856,
+   "average_precision": 0.869638718151658
+  }
+ },
+ "points": {
+  "M6 rule": {
+   "false_alarm": 0.33564118001204096,
+   "who_recall": 0.988268418582825,
+   "precision": 0.32074322266219923
+  },
+  "Frozen M5 rule": {
+   "false_alarm": 0.22554184226369656,
+   "who_recall": 0.9680900985452839,
+   "precision": 0.4077075098814229
+  }
+ }
+}
