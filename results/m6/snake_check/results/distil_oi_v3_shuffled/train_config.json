@@ -1,0 +1,58 @@
+{
+ "variant": "distil_oi_v3_shuffled",
+ "backbone": "efficientnet_b0.ra_in1k",
+ "distil_weight": 0.0,
+ "seed": 42,
+ "shuffle_labels": true,
+ "epochs": 3,
+ "class_share": {
+  "snake": 0.45,
+  "lookalike": 0.3,
+  "other": 0.25
+ },
+ "strict_data": true,
+ "require_origin": [
+  "negatives_v3",
+  "openimages_v3"
+ ],
+ "samples_per_epoch": 48000,
+ "batch": 96,
+ "lr": 0.0006,
+ "weight_decay": 0.02,
+ "label_smoothing": 0.05,
+ "input_size": 256,
+ "pad_rgb": [
+  124,
+  116,
+  104
+ ],
+ "training_photos": {
+  "snake": 77068,
+  "other": 11405,
+  "lookalike": 5759
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "ce": 1.0717923829555511,
+   "distil": 0.0,
+   "accuracy": 0.4429791776537895,
+   "seconds": 1189
+  },
+  {
+   "epoch": 2,
+   "ce": 1.0360924859046936,
+   "distil": 0.0,
+   "accuracy": 0.4828958457708359,
+   "seconds": 720
+  },
+  {
+   "epoch": 3,
+   "ce": 0.9729329733848572,
+   "distil": 0.0,
+   "accuracy": 0.5307500162124634,
+   "seconds": 547
+  }
+ ],
+ "torch": "2.11.0+cu130"
+}

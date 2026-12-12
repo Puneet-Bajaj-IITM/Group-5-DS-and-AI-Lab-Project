@@ -1,0 +1,29 @@
+{
+ "candidates": 61,
+ "download_failed": 0,
+ "near_copies_of_old": 0,
+ "near_copies_within_new": 0,
+ "kept": 61,
+ "by_category": {
+  "lizard": 21,
+  "gastropod": 20,
+  "chameleon": 20
+ },
+ "by_taxon": {
+  "Chamaeleonidae": 20,
+  "Gastropoda": 12,
+  "Agamidae": 6,
+  "Gekkonidae": 5,
+  "Scincidae": 5,
+  "Varanidae": 5,
+  "Limacidae": 4,
+  "Arionidae": 4
+ },
+ "owners": 52,
+ "owners_in_nb19_val_or_test": 0,
+ "licences": {
+  "cc-by": 47,
+  "cc0": 7,
+  "cc-by-sa": 7
+ }
+}

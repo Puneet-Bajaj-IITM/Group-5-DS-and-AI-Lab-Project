@@ -5,28 +5,65 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:crypto/crypto.dart' as crypto;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show AssetManifest, MethodChannel, rootBundle;
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'bundle.dart';
 import 'decision.dart';
+import 'detections.dart';
+import 'flip_prior.dart';
 import 'image_ops.dart';
 
-/// Where the three fp32 models live in the app bundle. They are not in git
-/// (54 MB); copy them in from the model bundle before building (see README).
+/// Where the models live in the app bundle. They are not in git (65 MB);
+/// `tool/m5/build_assets.py` copies them in (see assets/models/README.md).
 const modelAssetDir = 'assets/models';
-const modelFiles = ['classifier.onnx', 'detector.onnx', 'segmenter.onnx'];
+const classifierFile = 'classifier.onnx', detectorFile = 'detector.onnx', segmenterFile = 'segmenter.onnx';
+const snakeCheckFile = 'snake_check_fp16.onnx';
+const modelFiles = [classifierFile, detectorFile, segmenterFile, snakeCheckFile];
+const _inputName = 'images';
+const _detectorOutput = 'output0', _segmenterOutput = 'probability';
+const _detectorRows = 5; // cx, cy, w, h and the snake score
 
-/// What the gate saw on one image.
+/// A bundled model file whose contents are not the ones `pipeline.json`
+/// names: an old or wrong model, which must not run with these settings.
+class ModelMismatch implements Exception {
+  const ModelMismatch(this.file, {required this.expected, required this.actual});
+  final String file, expected, actual;
+
+  @override
+  String toString() => '$file is not the model pipeline.json names (SHA-256 $actual, expected $expected). '
+      'Copy the right files into assets/models (see its README).';
+}
+
+/// What the no-snake decision saw on one image. With the M5 snake check,
+/// [snake] is the check's call and [snakeProbability] its P(snake); the
+/// detector and U-Net then only find the crop and the box, and are not run
+/// at all when the check says no snake ([boxConf] null, [maskArea] 0).
 class GateResult {
-  const GateResult({required this.snake, required this.boxConf, required this.maskArea, this.box});
+  const GateResult(
+      {required this.snake, required this.boxConf, required this.maskArea, this.snakeProbability, this.box});
   final bool snake;
   final double? boxConf;
   final double maskArea;
+  final double? snakeProbability;
 
   /// The detector's most confident box in image pixels (drawn on screen).
   final PixelBox? box;
+}
+
+/// A snake besides the main one. [answer] is null when the caller asked for
+/// boxes only (video and live frames).
+class OtherSnake {
+  const OtherSnake(this.box, {this.answer, this.parts, this.snakeProbability});
+  final PixelBox box;
+  final ModelAnswer? answer;
+  final DecisionParts? parts;
+
+  /// The snake check's P(snake) on this snake's crop, when the check is on.
+  final double? snakeProbability;
 }
 
 /// One image through the whole path, with the intermediate values the
@@ -40,8 +77,10 @@ class PipelineResult {
     required this.answer,
     this.cropWindow,
     this.parts,
+    this.classifierOutputs,
     this.classifierInputMean,
     this.classifierInputStd,
+    this.others = const [],
     this.timingsMs = const {},
   });
 
@@ -56,18 +95,29 @@ class PipelineResult {
   /// The probabilities and embedding the decision read; null when no snake.
   /// A video pools these over frames.
   final DecisionParts? parts;
+
+  /// The classifier answer the rules read (mirror-averaged, prior added).
+  final ModelOutputs? classifierOutputs;
   final double? classifierInputMean, classifierInputStd;
+
+  /// The other snakes in the photo, most confident first; only when the gate passed.
+  final List<OtherSnake> others;
   final Map<String, int> timingsMs;
 
   int get totalMs => timingsMs.values.fold(0, (a, b) => a + b);
 }
-
-/// The detector, segmenter and classifier with the settings from
-/// `pipeline.json` and `tables.json`: a port of `reference_pipeline.py`'s
-/// `Pipeline` class.
+/// The snake check, detector, segmenter and classifier with the settings
+/// from `pipeline.json` and `tables.json`: a port of `tool/m5/reference_m5.py`
+/// (the M4 `reference_pipeline.py` plus the frozen M5 changes).
 class SnakePipeline {
-  SnakePipeline._(this.settings, this.tables, this._detector, this._segmenter, this._classifier, this._worker)
-      : rules = DecisionRules(settings.thresholds, tables);
+  SnakePipeline._(this.settings, this.tables, this._detector, this._segmenter, this._classifier, this._snakeCheck, this._worker)
+      : rules = DecisionRules(settings.thresholds, tables),
+        _classifierSettings = settings.classifier,
+        _check = settings.snakeCheck {
+    if (settings.usesSnakeCheck && _check == null) {
+      throw StateError('pipeline.json: the gate rule is ${settings.gateRule} but there is no snake_check block');
+    }
+  }
 
   final _PixelWorker _worker;
 
@@ -77,17 +127,18 @@ class SnakePipeline {
 
   RgbImage? _inlineRgb;
   _Prepared _prepareHere(RgbImage photo) {
-    final s = settings;
-    final rgb = fixExposure(photo, s.exposureBelow, s.exposureAbove, s.claheClip, s.claheTiles);
+    final rgb = fixExposure(photo, settings.exposureBelow, settings.exposureAbove, settings.claheClip, settings.claheTiles);
     _inlineRgb = rgb;
-    return _Prepared(-1, rgb.width, rgb.height, !identical(rgb, photo), detectorInput(rgb, s.inputSize, s.detectorPad),
-        normalise(letterbox(rgb, s.inputSize, s.padRgb), s.mean, s.std, s.scale));
+    return _prepared(-1, rgb, photo, settings);
   }
+
 
   final PipelineSettings settings;
   final ModelTables tables;
   final DecisionRules rules;
-  final OrtSession _detector, _segmenter, _classifier;
+  final OrtSession _detector, _segmenter, _classifier, _snakeCheck;
+  final ClassifierSettings _classifierSettings;
+  final SnakeCheckSettings? _check;
 
   /// True when the three model files are in the app bundle. Reads only the
   /// asset manifest, so it is quick.
@@ -107,12 +158,19 @@ class SnakePipeline {
         ModelTables.parse(await rootBundle.loadString('assets/model/tables.json')),
       );
 
-  /// Opens the three ONNX sessions. Throws if a model file is missing.
+  /// Opens the four ONNX sessions and the pixel worker. Throws if a model file is missing.
   static Future<SnakePipeline> load(PipelineSettings settings, ModelTables tables) async {
+    final check = settings.snakeCheck;
+    if (check != null && check.file != snakeCheckFile) {
+      throw StateError('pipeline.json names ${check.file}, the app bundles $snakeCheckFile');
+    }
     final ort = OnnxRuntime();
     final options = OrtSessionOptions(intraOpNumThreads: 2, interOpNumThreads: 1);
     Future<OrtSession> open(String name) async =>
-        ort.createSession(await _extract(name), options: options);
+        ort.createSession(
+            await extractModel(name,
+                sha256: settings.modelSha256[name], refused: settings.refusedModelSha256[name] ?? const {}),
+            options: options);
     final opened = <OrtSession>[];
     try {
       for (final f in modelFiles) {
@@ -125,20 +183,57 @@ class SnakePipeline {
       rethrow;
     }
     final worker = await _PixelWorker.start(settings);
-    return SnakePipeline._(settings, tables, opened[1], opened[2], opened[0], worker);
+    return SnakePipeline._(settings, tables, opened[1], opened[2], opened[0], opened[3], worker);
   }
 
-  /// ONNX Runtime needs a file path. Copies the asset out once, and again
-  /// only when its size changes (a new model build).
-  static Future<String> _extract(String name) async {
+
+  /// ONNX Runtime needs a file path. Copies the asset out, and again whenever
+  /// its contents change. The copy's SHA-256 is kept beside it: two model
+  /// builds can have the same size (A3 and M5_KD's classifier.onnx do), so
+  /// a size check would keep the old model after an update.
+  ///
+  /// With [sha256] (from `pipeline.json` `model_sha256`), a bundled file with
+  /// other contents is refused, so the wrong model never runs with these
+  /// settings. The hash runs off the UI isolate.
+  static Future<String> extractModel(String name, {String? sha256, Map<String, String> refused = const {}}) =>
+      // The bundled assets cannot change while the app runs: check each
+      // (file, expectation) once per process, so opening the live camera
+      // again does not re-read and re-hash 65 MB.
+      _extracted['$name|$sha256|${(refused.keys.toList()..sort()).join(',')}'] ??=
+          _extract(name, sha256: sha256, refused: refused)..ignore();
+
+  static final _extracted = <String, Future<String>>{};
+
+  static Future<String> _extract(String name, {String? sha256, Map<String, String> refused = const {}}) async {
     final data = await rootBundle.load('$modelAssetDir/$name');
     final dir = Directory('${(await getApplicationSupportDirectory()).path}/models');
     await dir.create(recursive: true);
-    final file = File('${dir.path}/$name');
-    if (!await file.exists() || await file.length() != data.lengthInBytes) {
+    return copyModel(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), File('${dir.path}/$name'),
+        sha256: sha256, refused: refused);
+  }
+
+  /// [extractModel]'s check and copy, for a model's [bytes] and its place on
+  /// disk. Returns the file's path.
+  @visibleForTesting
+  static Future<String> copyModel(Uint8List bytes, File file,
+      {String? sha256, Map<String, String> refused = const {}}) async {
+    final name = file.uri.pathSegments.last;
+    final digest = await Isolate.run(() => crypto.sha256.convert(bytes).toString());
+    if (sha256 != null && digest != sha256) throw ModelMismatch(name, expected: sha256, actual: digest);
+    final why = refused[digest];
+    if (why != null) throw ModelMismatch(name, expected: 'not $digest ($why)', actual: digest);
+    final stamp = File('${file.path}.sha256');
+    // The stamp is trusted only with a copy of the right length (a copy cut
+    // short by a full disk or a crash is copied again).
+    final copied = await file.exists() && await stamp.exists() && await file.length() == bytes.length
+        ? (await stamp.readAsString()).trim()
+        : null;
+    if (copied != digest) {
+      if (await stamp.exists()) await stamp.delete();
       final tmp = File('${file.path}.part');
-      await tmp.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
+      await tmp.writeAsBytes(bytes, flush: true);
       await tmp.rename(file.path);
+      await stamp.writeAsString(digest, flush: true);
     }
     return file.path;
   }
@@ -164,10 +259,11 @@ class SnakePipeline {
     return out;
   }
 
-  Future<List<double>> _run(OrtSession session, Float32List input, String output) async {
-    final value = await OrtValue.fromList(input, [1, 3, settings.inputSize, settings.inputSize]);
+  Future<List<double>> _run(OrtSession session, Float32List input, String output, [int? size]) async {
+    final side = size ?? settings.inputSize;
+    final value = await OrtValue.fromList(input, [1, 3, side, side]);
     try {
-      final outputs = await session.run({'images': value});
+      final outputs = await session.run({_inputName: value});
       try {
         final list = await outputs[output]!.asFlattenedList();
         return [for (final v in list) (v as num).toDouble()];
@@ -184,7 +280,7 @@ class SnakePipeline {
   Future<Map<String, List<double>>> _runAll(OrtSession session, Float32List input) async {
     final value = await OrtValue.fromList(input, [1, 3, settings.inputSize, settings.inputSize]);
     try {
-      final outputs = await session.run({'images': value});
+      final outputs = await session.run({_inputName: value});
       try {
         return {
           for (final e in outputs.entries)
@@ -200,14 +296,23 @@ class SnakePipeline {
     }
   }
 
+
   /// One photo (as decoded, before the exposure fix) to the app's answer.
   ///
-  /// The pixel work runs in background isolates so the screen keeps
-  /// drawing; only the three ONNX calls stay on this isolate (the plugin
+  /// The pixel work runs in a background isolate for big photos so the
+  /// screen keeps drawing; the ONNX calls stay on this isolate (the plugin
   /// needs it).
-  Future<PipelineResult> run(RgbImage photo) async {
+  ///
+  /// Other snakes in the photo are named too ([PipelineResult.others]);
+  /// without [nameOthers] only their boxes are given, as classifying more
+  /// crops on every video or live frame is too slow.
+  ///
+  /// With [lean] (video and live frames), the crop is the detector's box
+  /// instead of the U-Net mask's and there is no mirror pass: half the model
+  /// calls, at the same accuracy on validation (results/m5/lean). Only with
+  /// the snake check as the gate, which then decides "snake" on its own.
+  Future<PipelineResult> run(RgbImage photo, {bool nameOthers = true, bool lean = false}) async {
     final s = settings;
-    final size = s.inputSize;
     final times = <String, int>{};
     final clock = Stopwatch()..start();
     int lap() {
@@ -223,20 +328,80 @@ class SnakePipeline {
     final inline = photo.width * photo.height <= inlinePixelLimit;
     final pre = inline ? _prepareHere(photo) : await _worker.prepare(photo);
     times['exposure'] = lap();
+    final leanPath = lean && inline && s.usesSnakeCheck;
 
-    // Gate: detector box score and U-Net mask area.
-    final detected = await _run(_detector, pre.detectorInput, 'output0');
-    final anchors = detected.length ~/ 5; // rows cx, cy, w, h and the snake score
+    double? snakeProbability;
+    if (s.usesSnakeCheck) {
+      final probs = await _checkProbabilities(pre.snakeCheckInput!);
+      snakeProbability = probs[_check!.snakeIndex];
+      times['snake_check'] = lap();
+      if (!_check.isSnake(probs)) {
+        if (!inline) _worker.drop(pre.job);
+        return PipelineResult(
+          width: pre.width,
+          height: pre.height,
+          exposureFixed: pre.fixed,
+          gate: GateResult(snake: false, boxConf: null, maskArea: 0, snakeProbability: snakeProbability),
+          answer: ModelAnswer.noSnake,
+          timingsMs: times,
+        );
+      }
+    }
+
+    // Detector box score and U-Net mask: the crop and the box on screen, and
+    // the M4 gate when there is no snake check.
+    final detected = await _run(_detector, pre.detectorInput, _detectorOutput);
+    final anchors = detected.length ~/ _detectorRows;
     final conf = boxConf(detected, anchors, s.snakeClass, s.boxFloor);
-    final box = conf == null ? null : bestBox(detected, anchors, s.snakeClass, pre.width, pre.height, size);
+    var box = conf == null ? null : bestBox(detected, anchors, s.snakeClass, pre.width, pre.height, s.inputSize);
+    var snakes = snakeBoxes(detected, anchors, s.snakeClass, pre.width, pre.height, s.inputSize);
+    List<Detection>? split;
+    if (needsSplit(snakes, splitTop(detected, anchors, s.snakeClass, pre.width, pre.height, s.inputSize))) {
+      final inputs = inline ? splitInputs(_inlineRgb!, s.inputSize, s.detectorPad) : await _worker.splitInputs(pre.job);
+      final outputs = [for (final input in inputs) await _run(_detector, input, _detectorOutput)];
+      split = splitSnakes(outputs, s.snakeClass, pre.width, pre.height, s.inputSize);
+      if (split != null) {
+        snakes = split;
+        box = split.first.box; // the main snake's own box, not one spanning both
+      }
+      times['split'] = lap();
+    }
+    // With the U-Net crop the main answer is about the mask's snake, which is
+    // known only after the mask: every split box is cropped, and the one the
+    // mask's crop overlaps most becomes the main box below.
+    final mainFromMask = split != null && !leanPath;
+    var otherBoxes = box == null
+        ? <PixelBox>[]
+        : mainFromMask
+            ? [for (final d in snakes) d.box]
+            : [for (final d in snakes) if (!sameSnake(d.box, box)) d.box].take(maxSnakes - 1).toList();
+    final cropBoxes = nameOthers ? otherBoxes : const <PixelBox>[];
     times['detector'] = lap();
 
-    final probability = Float32List.fromList(await _run(_segmenter, pre.segmenterInput, 'probability'));
-    times['segmenter'] = lap();
-    final post = inline ? _afterGate(_inlineRgb!, probability, conf, s) : await _worker.afterGate(pre.job, probability, conf);
+    final AfterGate post;
+    if (leanPath) {
+      post = boxCrops(_inlineRgb!, box, s, others: cropBoxes);
+    } else {
+      final probability = Float32List.fromList(await _run(_segmenter, pre.segmenterInput, _segmenterOutput));
+      times['segmenter'] = lap();
+      post = inline
+          ? afterGate(_inlineRgb!, probability, conf, s, others: cropBoxes)
+          : await _worker.afterGate(pre.job, probability, conf, cropBoxes);
+    }
     times['crop'] = lap();
+    var otherCrops = post.others;
+    if (mainFromMask) {
+      final w = post.window;
+      final main = w == null
+          ? 0
+          : closestBox(otherBoxes, PixelBox(w.$3.toDouble(), w.$1.toDouble(), w.$4.toDouble(), w.$2.toDouble()));
+      box = otherBoxes[main];
+      otherBoxes = [...otherBoxes]..removeAt(main);
+      if (otherCrops.isNotEmpty) otherCrops = [...otherCrops]..removeAt(main);
+    }
 
-    final gate = GateResult(snake: post.snake, boxConf: conf, maskArea: post.area, box: box);
+    final gate = GateResult(
+        snake: post.snake, boxConf: conf, maskArea: post.area, snakeProbability: snakeProbability, box: box);
     if (!post.snake) {
       return PipelineResult(
         width: pre.width,
@@ -248,19 +413,21 @@ class SnakePipeline {
       );
     }
 
-    final out = await _runAll(_classifier, post.classifierInput!);
+    final classifier = leanPath ? _classifierSettings.withoutMirror : _classifierSettings;
+    final outputs = await _classify(post.classifierInput!, post.mirroredInput, classifier);
     times['classifier'] = lap();
 
-    final outputs = ModelOutputs(
-      embedding: out['embedding']!,
-      speciesLogits: out['species_logits']!,
-      whoLogits: out['who_logits']!,
-      genusLogits: out['genus_logits']!,
-      familyLogits: out['family_logits']!,
-    );
     final parts = DecisionParts.fromOutputs(outputs, s.thresholds);
     final answer = rules.verdict(parts);
     times['decision'] = lap();
+
+    final others = <OtherSnake>[];
+    for (var i = 0; i < otherBoxes.length; i++) {
+      final other =
+          nameOthers ? await _nameOther(otherBoxes[i], otherCrops[i], classifier) : OtherSnake(otherBoxes[i]);
+      if (other != null) others.add(other);
+    }
+    times['others'] = lap();
     return PipelineResult(
       width: pre.width,
       height: pre.height,
@@ -269,14 +436,48 @@ class SnakePipeline {
       cropWindow: post.window,
       answer: answer,
       parts: parts,
+      classifierOutputs: outputs,
       classifierInputMean: post.mean,
       classifierInputStd: post.std,
+      others: others,
       timingsMs: times,
     );
   }
 
+  Future<List<double>> _checkProbabilities(Float32List input) =>
+      _run(_snakeCheck, input, _check!.output, _check.inputSize);
+
+  /// The frozen classifier answer for a crop and its mirror image.
+  Future<ModelOutputs> _classify(Float32List plain, Float32List? mirrored, ClassifierSettings classifier) async =>
+      classifierAnswer(_outputs(await _runAll(_classifier, plain)),
+          mirrored == null ? null : _outputs(await _runAll(_classifier, mirrored)), classifier);
+
+  /// Another snake's crop through the snake check (when on), the classifier
+  /// and the rules; null when there is no crop or the check says no snake.
+  Future<OtherSnake?> _nameOther(PixelBox box, CropInputs? crop, ClassifierSettings classifier) async {
+    if (crop == null) return null;
+    double? snakeProbability;
+    if (crop.snakeCheckInput != null) {
+      final probs = await _checkProbabilities(crop.snakeCheckInput!);
+      if (!_check!.isSnake(probs)) return null;
+      snakeProbability = probs[_check.snakeIndex];
+    }
+    final parts =
+        DecisionParts.fromOutputs(await _classify(crop.classifierInput, crop.mirroredInput, classifier), settings.thresholds);
+    return OtherSnake(box, answer: rules.verdict(parts), parts: parts, snakeProbability: snakeProbability);
+  }
+
+  static ModelOutputs _outputs(Map<String, List<double>> out) => ModelOutputs(
+        embedding: out['embedding']!,
+        speciesLogits: out['species_logits']!,
+        whoLogits: out['who_logits']!,
+        genusLogits: out['genus_logits']!,
+        familyLogits: out['family_logits']!,
+      );
+
   Future<void> close() async {
     _worker.close();
+    await _snakeCheck.close();
     await _detector.close();
     await _segmenter.close();
     await _classifier.close();
@@ -285,22 +486,84 @@ class SnakePipeline {
 
 // ------------------------------------------------- isolate steps (pure Dart)
 
-/// What the worker sends back after the first step. The photo itself stays
-/// in the worker (under [job]) for the second step.
+/// What the first step sends back. The photo itself stays in the worker
+/// (under [job]) for the second step.
 class _Prepared {
-  const _Prepared(this.job, this.width, this.height, this.fixed, this.detectorInput, this.segmenterInput);
+  const _Prepared(this.job, this.width, this.height, this.fixed, this.detectorInput, this.segmenterInput,
+      this.snakeCheckInput);
   final int job, width, height;
   final bool fixed;
   final Float32List detectorInput, segmenterInput;
+
+  /// The snake check's input; null when the gate is the M4 detector + U-Net.
+  final Float32List? snakeCheckInput;
 }
 
-class _AfterGate {
-  const _AfterGate({required this.snake, required this.area, this.window, this.classifierInput, this.mean, this.std});
+/// The model inputs for one exposure-fixed photo.
+_Prepared _prepared(int job, RgbImage rgb, RgbImage photo, PipelineSettings s) {
+  final check = s.usesSnakeCheck ? s.snakeCheck : null;
+  return _Prepared(
+    job,
+    rgb.width,
+    rgb.height,
+    !identical(rgb, photo),
+    detectorInput(rgb, s.inputSize, s.detectorPad),
+    normalise(letterbox(rgb, s.inputSize, s.padRgb), s.mean, s.std, s.scale),
+    check == null ? null : normalise(letterbox(rgb, check.inputSize, s.padRgb), s.mean, s.std, s.scale),
+  );
+}
+
+class AfterGate {
+  const AfterGate({
+    required this.snake,
+    required this.area,
+    this.window,
+    this.classifierInput,
+    this.mirroredInput,
+    this.mean,
+    this.std,
+    this.others = const [],
+  });
   final bool snake;
   final double area;
   final (int, int, int, int)? window;
-  final Float32List? classifierInput;
+  final Float32List? classifierInput, mirroredInput;
   final double? mean, std;
+
+  /// One per box asked for, in order; null for a box too small to crop.
+  final List<CropInputs?> others;
+}
+
+/// The model inputs for one crop: the classifier's (and its mirror image's,
+/// with the mirror pass) and, when asked, the snake check's.
+class CropInputs {
+  const CropInputs(this.classifierInput, this.mirroredInput, this.snakeCheckInput);
+  final Float32List classifierInput;
+  final Float32List? mirroredInput, snakeCheckInput;
+}
+
+CropInputs cropInputs(RgbImage rgb, (int, int, int, int)? window, PipelineSettings s,
+    {bool snakeCheck = false, bool? mirror}) {
+  final crop = window == null ? rgb : rgb.crop(window.$1, window.$2, window.$3, window.$4);
+  Float32List input(RgbImage img, int size) => normalise(letterbox(img, size, s.padRgb), s.mean, s.std, s.scale);
+  final check = snakeCheck ? s.snakeCheck : null;
+  return CropInputs(
+    input(crop, s.inputSize),
+    (mirror ?? s.classifier.flipTta) ? input(crop.mirrored(), s.inputSize) : null,
+    check == null ? null : input(crop, check.inputSize),
+  );
+}
+
+/// The crop window of a detector box: [cropWindow] on the box's mask, so
+/// the padding is the main crop's.
+(int, int, int, int)? boxWindow(PixelBox box, int width, int height, double padding) {
+  final mask = Uint8List(width * height);
+  final left = box.left.floor().clamp(0, width), right = box.right.ceil().clamp(0, width);
+  final top = box.top.floor().clamp(0, height), bottom = box.bottom.ceil().clamp(0, height);
+  for (var y = top; y < bottom; y++) {
+    mask.fillRange(y * width + left, y * width + right, 1);
+  }
+  return cropWindow(mask, height, width, padding);
 }
 
 /// One long-lived background isolate for the pixel work. Spawned once with
@@ -347,8 +610,14 @@ class _PixelWorker {
 
   Future<_Prepared> prepare(RgbImage photo) => _ask('prepare', [photo]);
 
-  Future<_AfterGate> afterGate(int job, Float32List probability, double? conf) =>
-      _ask('after', [job, probability, conf]);
+  /// The detector inputs of the job's two halves ([splitInputs]); the photo stays for its next step.
+  Future<List<Float32List>> splitInputs(int job) => _ask('split', [job]);
+
+  Future<AfterGate> afterGate(int job, Float32List probability, double? conf, List<PixelBox> others) =>
+      _ask('after', [job, probability, conf, others]);
+
+  /// Forgets a job whose second step will not come (the snake check said no snake).
+  void drop(int job) => _commands.send((-1, 'drop', [job]));
 
   void close() {
     _replies.close();
@@ -380,31 +649,30 @@ Future<void> _workerMain((SendPort, Map<String, dynamic>) init) async {
         // A job whose second step never comes (an error between steps)
         // must not keep its photo forever.
         photos.removeWhere((k, _) => k < job - 8);
-        out.send((
-          id,
-          _Prepared(
-            job,
-            rgb.width,
-            rgb.height,
-            !identical(rgb, photo),
-            detectorInput(rgb, s.inputSize, s.detectorPad),
-            normalise(letterbox(rgb, s.inputSize, s.padRgb), s.mean, s.std, s.scale),
-          ),
-          null,
-        ));
+        out.send((id, _prepared(job, rgb, photo, s), null));
+      } else if (op == 'drop') {
+        photos.remove(args[0] as int);
+      } else if (op == 'split') {
+        final rgb = photos[args[0] as int];
+        if (rgb == null) throw StateError('photo for job ${args[0]} is gone');
+        out.send((id, splitInputs(rgb, s.inputSize, s.detectorPad), null));
       } else {
         final rgb = photos.remove(args[0] as int);
         if (rgb == null) throw StateError('photo for job ${args[0]} is gone');
-        out.send((id, _afterGate(rgb, args[1] as Float32List, args[2] as double?, s), null));
+        out.send((id, afterGate(rgb, args[1] as Float32List, args[2] as double?, s, others: args[3] as List<PixelBox>), null));
       }
     } catch (e) {
-      out.send((id, null, '$e'));
+      if (id >= 0) out.send((id, null, '$e'));
     }
   }
 }
 
-/// Mask and gate; for a snake, the mask cleanup, the crop and the classifier input.
-_AfterGate _afterGate(RgbImage rgb, Float32List probability, double? conf, PipelineSettings s) {
+/// Mask and gate; for a snake, the mask cleanup, the crop and the classifier
+/// inputs (the crop and, with the mirror pass, its mirror image), and the
+/// same for each of the [others] boxes. With the snake check the photo
+/// already passed, so the mask only finds the crop.
+AfterGate afterGate(RgbImage rgb, Float32List probability, double? conf, PipelineSettings s,
+    {List<PixelBox> others = const []}) {
   final size = s.inputSize;
   final mask = unletterboxMask(probability, rgb.height, rgb.width, size, s.segmenterThreshold);
   var maskPixels = 0;
@@ -412,16 +680,28 @@ _AfterGate _afterGate(RgbImage rgb, Float32List probability, double? conf, Pipel
     maskPixels += v;
   }
   final area = maskPixels / mask.length;
-  final snake = conf != null && conf >= s.gateBoxConf && area > 0 && area >= s.gateMaskArea;
-  if (!snake) return _AfterGate(snake: false, area: area);
+  final snake = s.usesSnakeCheck || (conf != null && conf >= s.gateBoxConf && area > 0 && area >= s.gateMaskArea);
+  if (!snake) return AfterGate(snake: false, area: area);
   final cleaned = cleanMask(mask, rgb.width, rgb.height,
       connectivity: s.connectivity,
       minLargestShare: s.minLargestShare,
       keepShareOfLargest: s.keepShareOfLargest,
       keepShareOfPhoto: s.keepShareOfPhoto);
   final window = cropWindow(cleaned, rgb.height, rgb.width, s.cropPadding);
-  final crop = window == null ? rgb : rgb.crop(window.$1, window.$2, window.$3, window.$4);
-  final clsIn = normalise(letterbox(crop, size, s.padRgb), s.mean, s.std, s.scale);
+  return _crops(rgb, window, area, s, others: others);
+}
+
+/// The lean path's crops: the main snake cropped to the detector's [box] (the
+/// whole photo when there is none) and no mirror image, as [afterGate] would
+/// with the mask; validated as just as accurate (results/m5/lean).
+AfterGate boxCrops(RgbImage rgb, PixelBox? box, PipelineSettings s, {List<PixelBox> others = const []}) =>
+    _crops(rgb, box == null ? null : boxWindow(box, rgb.width, rgb.height, s.cropPadding), 0, s,
+        others: others, mirror: false);
+
+AfterGate _crops(RgbImage rgb, (int, int, int, int)? window, double area, PipelineSettings s,
+    {required List<PixelBox> others, bool? mirror}) {
+  final main = cropInputs(rgb, window, s, mirror: mirror);
+  final clsIn = main.classifierInput;
   var sum = 0.0, sq = 0.0;
   for (final v in clsIn) {
     sum += v;
@@ -429,12 +709,20 @@ _AfterGate _afterGate(RgbImage rgb, Float32List probability, double? conf, Pipel
   }
   final mean = sum / clsIn.length;
   final variance = (sq / clsIn.length - mean * mean).clamp(0, double.infinity).toDouble();
-  return _AfterGate(
+  return AfterGate(
     snake: true,
     area: area,
     window: window,
     classifierInput: clsIn,
+    mirroredInput: main.mirroredInput,
     mean: mean,
     std: math.sqrt(variance),
+    others: [
+      for (final b in others)
+        switch (boxWindow(b, rgb.width, rgb.height, s.cropPadding)) {
+          null => null,
+          final w => cropInputs(rgb, w, s, snakeCheck: s.usesSnakeCheck, mirror: mirror),
+        }
+    ],
   );
 }

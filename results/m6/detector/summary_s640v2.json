@@ -1,0 +1,61 @@
+{
+ "variant": "s640v2",
+ "start": "yolo26s.pt",
+ "size": 640,
+ "smoke": false,
+ "composites": 8000,
+ "train_photos": 26187,
+ "train_seconds": 7226.651769164,
+ "total_seconds": 8844.766729244999,
+ "onnx_output": [
+  1,
+  5,
+  8400
+ ],
+ "new": {
+  "base": {
+   "pairs_both_found": 116,
+   "pairs": 300,
+   "one_snake_2plus_boxes": 20,
+   "one_snake_no_box": 82,
+   "one_snake_photos": 1000,
+   "nonsnake_2plus_boxes": 2,
+   "nonsnake_any_box": 117,
+   "nonsnake_photos": 600
+  },
+  "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.1": {
+   "pairs_both_found": 142,
+   "pairs": 300,
+   "one_snake_2plus_boxes": 23,
+   "one_snake_no_box": 81,
+   "one_snake_photos": 1000,
+   "nonsnake_2plus_boxes": 2,
+   "nonsnake_any_box": 117,
+   "nonsnake_photos": 600
+  },
+  "control_both_share": 0.0
+ },
+ "m4": {
+  "base": {
+   "pairs_both_found": 42,
+   "pairs": 300,
+   "one_snake_2plus_boxes": 1,
+   "one_snake_no_box": 77,
+   "one_snake_photos": 1000,
+   "nonsnake_2plus_boxes": 0,
+   "nonsnake_any_box": 171,
+   "nonsnake_photos": 600
+  },
+  "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.1": {
+   "pairs_both_found": 90,
+   "pairs": 300,
+   "one_snake_2plus_boxes": 1,
+   "one_snake_no_box": 77,
+   "one_snake_photos": 1000,
+   "nonsnake_2plus_boxes": 0,
+   "nonsnake_any_box": 171,
+   "nonsnake_photos": 600
+  },
+  "control_both_share": 0.0
+ }
+}

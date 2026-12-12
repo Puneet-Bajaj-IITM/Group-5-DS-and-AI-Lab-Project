@@ -1,0 +1,83 @@
+[
+ {
+  "file": "cobra.jpg",
+  "title": "Spectacled cobra",
+  "species": "Naja naja",
+  "licence": "cc-by",
+  "attribution": "(c) Harshjeet Singh Bal, some rights reserved (CC BY)",
+  "source_url": "https://www.inaturalist.org/photos/52744144",
+  "dataset_path": "val/naja_naja/inaturalist_52744144.jpg"
+ },
+ {
+  "file": "krait.jpg",
+  "title": "Common krait",
+  "species": "Bungarus caeruleus",
+  "licence": "cc-by",
+  "attribution": "(c) Rama Narayanan, some rights reserved (CC BY)",
+  "source_url": "https://www.inaturalist.org/photos/168987290",
+  "dataset_path": "val/bungarus_caeruleus/inaturalist_168987290.jpg"
+ },
+ {
+  "file": "russells_viper.jpg",
+  "title": "Russell's viper",
+  "species": "Daboia russelii",
+  "licence": "cc-by",
+  "attribution": "(c) Harshjeet Singh Bal, some rights reserved (CC BY)",
+  "source_url": "https://www.inaturalist.org/photos/32528104",
+  "dataset_path": "val/daboia_russelii/inaturalist_32528104.jpg"
+ },
+ {
+  "file": "saw_scaled_viper.jpg",
+  "title": "Saw-scaled viper",
+  "species": "Echis carinatus",
+  "licence": "cc-by",
+  "attribution": "(c) Harshjeet Singh Bal, some rights reserved (CC BY)",
+  "source_url": "https://www.inaturalist.org/photos/29759031",
+  "dataset_path": "val/echis_carinatus/inaturalist_29759031.jpg"
+ },
+ {
+  "file": "rat_snake.jpg",
+  "title": "Oriental rat snake",
+  "species": "Ptyas mucosa",
+  "licence": "cc-by",
+  "attribution": "(c) Cheng-Tao Lin, some rights reserved (CC BY)",
+  "source_url": "https://www.inaturalist.org/photos/11948353",
+  "dataset_path": "val/ptyas_mucosa/inaturalist_11948353.jpg"
+ },
+ {
+  "file": "keelback.jpg",
+  "title": "Checkered keelback",
+  "species": "Fowlea piscator",
+  "licence": "cc-by",
+  "attribution": "(c) Harshjeet Singh Bal, some rights reserved (CC BY)",
+  "source_url": "https://www.inaturalist.org/photos/52968987",
+  "dataset_path": "val/fowlea_piscator/inaturalist_52968987.jpg"
+ },
+ {
+  "file": "keelback_unknown.jpg",
+  "title": "Checkered keelback (answered Unknown)",
+  "species": "Fowlea piscator",
+  "licence": "cc-by",
+  "attribution": "(c) Harshjeet Singh Bal, some rights reserved (CC BY)",
+  "source_url": "https://www.inaturalist.org/photos/5473886",
+  "dataset_path": "val/fowlea_piscator/inaturalist_5473886.jpg"
+ },
+ {
+  "file": "dog.jpg",
+  "title": "Not a snake: a dog",
+  "species": null,
+  "licence": "cc-by-2.0",
+  "attribution": "(c) sally9258, CC BY 2.0",
+  "source_url": "https://www.flickr.com/photos/9258photo/5753318048",
+  "dataset_path": "images/rope_hose_belt/openimages_02c65fc2dddbd85f.jpg"
+ },
+ {
+  "file": "earthworm.jpg",
+  "title": "Not a snake: an earthworm",
+  "species": null,
+  "licence": "cc-by",
+  "attribution": "(c) Lyrae, some rights reserved (CC BY)",
+  "source_url": "https://www.inaturalist.org/observations/73397065",
+  "dataset_path": "images/earthworm/inaturalist_119816171.jpg"
+ }
+]

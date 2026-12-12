@@ -290,7 +290,7 @@ def train_yolo(name, start, frame, out_dir, settings, boxes, weights_file, negat
     photos = write_yolo_set(frame, root, settings["size"], boxes, negatives)
     YOLO(start).train(data=str(root / "data.yaml"), epochs=settings["epochs"],
                       imgsz=settings["size"], batch=settings["batch"], nbs=settings["batch"],
-                      seed=settings["seed"], workers=WORKERS, device=0,
+                      seed=settings["seed"], workers=WORKERS, device=0 if DEVICE == "cuda" else DEVICE,
                       project=str(out_dir.resolve()), **YOLO_ARGS)
     last = out_dir / "yolo/weights/last.pt"
     shutil.copy(last, out_dir / weights_file)

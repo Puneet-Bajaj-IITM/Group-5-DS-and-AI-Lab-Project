@@ -1,0 +1,22 @@
+{
+ "photos": 478,
+ "species": 160,
+ "snake_check_says_snake": 0.99581589958159,
+ "top1": 0.5753138075313807,
+ "top3": 0.7866108786610879,
+ "who_listed_photos": 55,
+ "who_listed_called_dangerous": 0.9818181818181818,
+ "who_listed_warned": 0.9818181818181818,
+ "verdicts": {
+  "not_listed": 235,
+  "unknown": 54,
+  "dangerous": 189
+ },
+ "unreadable_photos": [
+  {
+   "file": "1693662870137.jpeg",
+   "truth": "Ferania sieboldii",
+   "error": "UnidentifiedImageError"
+  }
+ ]
+}

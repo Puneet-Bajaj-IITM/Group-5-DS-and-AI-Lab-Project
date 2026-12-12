@@ -4,20 +4,36 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../app.dart';
+import '../inference/image_ops.dart' show PixelBox;
 import '../models/records.dart';
 import '../models/species.dart';
 import '../models/verdict.dart';
 import '../services/classifier.dart';
 import '../state/app_state.dart';
 import '../ui/brand.dart';
+import '../util/geo.dart';
 import '../widgets/common.dart';
 import 'first_aid_screen.dart';
 import 'chat_screen.dart';
 
+/// Shown with every snake result: on real photos of several snakes the app boxes all of them in only 1 of 55
+/// (results/m6/detector/README.md), so it must not imply it found them all.
+const missedSnakeNote =
+    'The app can miss a snake that touches or hides behind another. If you see more, photograph each one on its own.';
+
 class ResultScreen extends StatefulWidget {
-  const ResultScreen({super.key, required this.identification, this.photoPath});
+  const ResultScreen({super.key, required this.identification, this.photoPath, this.sighting});
+
+  /// A saved sighting reopened from the history list or the map.
+  ResultScreen.saved(Sighting s, SpeciesCatalog catalog, {Key? key})
+      : this(key: key, identification: s.toIdentification(catalog), photoPath: s.photoPath, sighting: s);
+
   final Identification identification;
   final String? photoPath;
+
+  /// Set when this is a saved sighting, not a fresh result: it is not saved
+  /// again and cannot be broadcast as a live alert.
+  final Sighting? sighting;
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -26,9 +42,12 @@ class ResultScreen extends StatefulWidget {
 class _ResultScreenState extends State<ResultScreen> {
   late Identification _id = widget.identification;
 
+  bool get _saved => widget.sighting != null;
+
   @override
   void initState() {
     super.initState();
+    if (_saved) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AppState>().saveSighting(_id, photoPath: widget.photoPath);
     });
@@ -90,18 +109,45 @@ class _ResultScreenState extends State<ResultScreen> {
         )
         .toList();
 
+    final sighting = widget.sighting;
+    final worst = _id.mostSevere;
+    final named = _id.verdict != Verdict.unknown;
     return Scaffold(
-      appBar: AppBar(title: const Text('Result')),
+      appBar: AppBar(title: Text(_saved ? 'Saved result' : 'Result')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
           children: [
             if (widget.photoPath != null &&
                 File(widget.photoPath!).existsSync())
-              _PhotoWithBox(path: widget.photoPath!, id: _id),
+              _PhotoWithBox(path: widget.photoPath!, id: _id, saved: sighting?.result),
+            if (sighting != null) ...[
+              const SizedBox(height: 10),
+              Row(children: [
+                Icon(Icons.history_rounded, size: 18, color: scheme.onSurfaceVariant),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Identified ${formatAge(DateTime.now().difference(sighting.time))} · '
+                    '${_dateTime(sighting.time)}'
+                    '${sighting.location == null ? '' : ' · ${sighting.location}'}',
+                    style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                  ),
+                ),
+              ]),
+              if (sighting.result == null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    'Saved before the app kept full results: the percentages are not available.',
+                    style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                  ),
+                ),
+            ],
             const SizedBox(height: 14),
             if (_id.isDemo) ...[const DemoBadge(), const SizedBox(height: 12)],
-            VerdictBanner(verdict: _id.verdict, reason: _id.reason),
+            VerdictBanner(verdict: worst.verdict, reason: worst.reason, snakeFound: _id.snakeFound),
+            if (_id.others.isNotEmpty) ...[const SizedBox(height: 12), _SnakeList(id: _id)],
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
@@ -116,15 +162,15 @@ class _ResultScreenState extends State<ResultScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            if (_id.verdict.escalate) ...[
+            if (worst.verdict.escalate) ...[
               EmergencyButton(
                 label: 'Someone was bitten: get help',
                 onPressed: () =>
-                    openSos(context, bitten: true, identification: _id),
+                    openSos(context, bitten: true, identification: worst),
               ),
               const SizedBox(height: 10),
             ],
-            if (_id.verdict == Verdict.notListed && rescuers.isNotEmpty)
+            if (worst.verdict == Verdict.notListed && rescuers.isNotEmpty)
               ...rescuers.map(
                 (c) => Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -141,7 +187,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   ),
                 ),
               ),
-            if (_id.verdict == Verdict.notListed && rescuers.isEmpty)
+            if (worst.verdict == Verdict.notListed && rescuers.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
@@ -156,18 +202,20 @@ class _ResultScreenState extends State<ResultScreen> {
               width: double.infinity,
               height: 52,
               child: OutlinedButton.icon(
-                onPressed: _id.isDemo || !_id.snakeFound ? null : _sendAlert,
+                onPressed: _id.isDemo || !_id.snakeFound || _saved ? null : _sendAlert,
                 icon: const Icon(Icons.campaign_outlined),
                 label: Text(
-                  _id.isDemo
-                      ? 'Broadcast unavailable for demo results'
-                      : 'Warn people nearby',
+                  _saved
+                      ? 'Alerts are only for snakes seen now'
+                      : _id.isDemo
+                          ? 'Broadcast unavailable for demo results'
+                          : 'Warn people nearby',
                 ),
               ),
             ),
             SectionTitle(
               'Most likely species',
-              trailing: _id.isDemo
+              trailing: _id.isDemo && !_saved
                   ? TextButton.icon(
                       onPressed: _pickDemoSpecies,
                       icon: const Icon(Icons.swap_horiz_rounded, size: 18),
@@ -184,7 +232,25 @@ class _ResultScreenState extends State<ResultScreen> {
                   style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
-            ..._id.top.map((t) => _SpeciesRow(score: t)),
+            if (!named && _id.snakeFound)
+              Text(
+                'Not sure which species this is. Treat it as venomous.',
+                style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+            if (named && _id.top.isNotEmpty) ...[
+              _SpeciesRow(score: _id.top.first),
+              if (_id.top.length > 1)
+                ExpansionTile(
+                  title: const Text('Other possibilities'),
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: EdgeInsets.zero,
+                  children: [for (final t in _id.top.skip(1)) _SpeciesRow(score: t)],
+                ),
+            ],
+            if (_id.snakeFound) ...[
+              const SizedBox(height: 8),
+              Text(missedSnakeNote, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            ],
             const SectionTitle('First aid'),
             OutlinedButton.icon(
               onPressed: () => Navigator.of(
@@ -231,6 +297,49 @@ class _ResultScreenState extends State<ResultScreen> {
   }
 }
 
+/// What a snake's box says: its top species and percentage, or no species
+/// when the verdict is "could be dangerous".
+String _snakeLabel(Identification id) {
+  if (id.verdict == Verdict.unknown) return 'Snake · not sure';
+  final top = id.top.firstOrNull;
+  if (top == null) return 'Snake';
+  return top.probability.isNaN
+      ? top.species.displayName
+      : '${top.species.displayName} · ${(top.probability * 100).round()}%';
+}
+
+/// "N snakes in this photo", one row per snake with its label and verdict.
+class _SnakeList extends StatelessWidget {
+  const _SnakeList({required this.id});
+  final Identification id;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final all = [id, for (final o in id.others) o.identification];
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${all.length} snakes in this photo', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          for (final snake in all)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(children: [
+                Icon(Icons.crop_square_rounded, size: 18, color: VerdictStyle.of(snake.verdict).background),
+                const SizedBox(width: 8),
+                Expanded(child: Text(_snakeLabel(snake))),
+                Text(snake.verdict.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+              ]),
+            ),
+        ]),
+      ),
+    );
+  }
+}
+
 class _SpeciesRow extends StatelessWidget {
   const _SpeciesRow({required this.score});
   final SpeciesScore score;
@@ -239,7 +348,9 @@ class _SpeciesRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final sp = score.species;
     final scheme = Theme.of(context).colorScheme;
-    final pct = (score.probability * 100).round();
+    // NaN: an old saved sighting that only kept the species.
+    final known = !score.probability.isNaN;
+    final pct = known ? (score.probability * 100).round() : 0;
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
@@ -258,10 +369,11 @@ class _SpeciesRow extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
-                  '$pct%',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
+                if (known)
+                  Text(
+                    '$pct%',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
               ],
             ),
             if (sp.commonName != null)
@@ -280,16 +392,18 @@ class _SpeciesRow extends StatelessWidget {
                   style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
                 ),
               ),
-            const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: score.probability.clamp(0, 1),
-                minHeight: 6,
-                color: sp.dangerous ? const Color(0xFFB3261E) : scheme.primary,
-                backgroundColor: scheme.surfaceContainerHighest,
+            if (known) ...[
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: score.probability.clamp(0, 1),
+                  minHeight: 6,
+                  color: sp.dangerous ? const Color(0xFFB3261E) : scheme.primary,
+                  backgroundColor: scheme.surfaceContainerHighest,
+                ),
               ),
-            ),
+            ],
             const SizedBox(height: 8),
             Wrap(
               spacing: 6,
@@ -398,20 +512,24 @@ class _SpeciesPickerState extends State<_SpeciesPicker> {
 }
 
 
-/// The photo with the detector's box and the top species drawn on it.
+/// The photo with every snake's box, each labelled with its own answer.
 class _PhotoWithBox extends StatelessWidget {
-  const _PhotoWithBox({required this.path, required this.id});
+  const _PhotoWithBox({required this.path, required this.id, this.saved});
   final String path;
   final Identification id;
+
+  /// A saved sighting's box and photo size (a fresh result has [id.details]).
+  final SavedResult? saved;
 
   @override
   Widget build(BuildContext context) {
     final d = id.details;
-    final box = d?.gate.box;
-    final size = d == null ? null : Size(d.width.toDouble(), d.height.toDouble());
+    final box = d?.gate.box ?? saved?.box;
+    final w = d?.width ?? saved?.imageWidth, h = d?.height ?? saved?.imageHeight;
+    final size = w == null || h == null ? null : Size(w.toDouble(), h.toDouble());
     final aspect = size == null ? 4 / 3 : (size.width / size.height).clamp(0.6, 1.9);
-    final style = VerdictStyle.of(id.verdict);
-    final top = id.top.isEmpty ? null : id.top.first;
+    OverlayBox overlay(PixelBox b, Identification snake, {bool main = false}) =>
+        OverlayBox(b, VerdictStyle.of(snake.verdict).background, label: _snakeLabel(snake), main: main);
     return ClipRRect(
       borderRadius: BorderRadius.circular(22),
       child: ColoredBox(
@@ -420,12 +538,13 @@ class _PhotoWithBox extends StatelessWidget {
           aspectRatio: aspect.toDouble(),
           child: Stack(fit: StackFit.expand, children: [
             Image.file(File(path), fit: BoxFit.contain, cacheWidth: 1400),
-            if (box != null && size != null && id.snakeFound)
-              SnakeBoxOverlay(
-                box: box,
+            if (size != null && id.snakeFound)
+              SnakeBoxesOverlay(
                 imageSize: size,
-                color: style.background,
-                label: top == null ? 'Snake' : '${top.species.displayName} · ${(top.probability * 100).round()}%',
+                boxes: [
+                  if (box != null) overlay(box, id, main: true),
+                  for (final o in id.others) overlay(o.box, o.identification),
+                ],
               ),
             if (!id.snakeFound)
               Align(
@@ -443,4 +562,12 @@ class _PhotoWithBox extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "27 Nov 2026, 18:05" in the phone's local time.
+String _dateTime(DateTime t) {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  final l = t.toLocal();
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${l.day} ${months[l.month - 1]} ${l.year}, ${two(l.hour)}:${two(l.minute)}';
 }

@@ -1,0 +1,121 @@
+{
+ "thresholds": {
+  "temperature": 1.5851841617545683,
+  "temperature_who": 0.7729837681215675,
+  "theta_d": 0.03465137022638285,
+  "theta_who": 0.09060048542579774,
+  "tau_unknown": 0.7777977488886657,
+  "theta_conf": 0.354303269142032,
+  "theta_v": 0.5,
+  "theta_genus": 0.5
+ },
+ "snake_cut": 0.20484977503483762,
+ "tau_prior": 0.5,
+ "unknown_quantile": 0.3,
+ "rows": {
+  "refit": {
+   "calibration": {
+    "bound_behind_gate": 0.9741334566280874,
+    "recall_behind_gate": 0.9840989399293286,
+    "false_alarm_calibration": 0.28463901689708143,
+    "unknown_share_calibration": 0.04738092261532691
+   },
+   "validation": {
+    "photos": 17151,
+    "who_listed": 2131,
+    "who_recall": 0.988268418582825,
+    "who_recall_ci": [
+     0.9817637942765981,
+     0.9935041861034395
+    ],
+    "false_alarm": 0.33631848284166166,
+    "verdicts": {
+     "total": 17151,
+     "dangerous": 8269,
+     "not_listed": 7767,
+     "unknown": 1115,
+     "reasons": {
+      "who_listed_mass": 6540,
+      "who_head": 4008,
+      "top_species_dangerous": 4418,
+      "venomous_family_mass": 3979,
+      "dangerous_genus": 11,
+      "no_snake": 138,
+      "unclear_between_species": 600,
+      "unfamiliar": 444,
+      "poor_image": 0
+     }
+    },
+    "unknown_species_verdicts": {
+     "total": 451,
+     "dangerous": 278,
+     "not_listed": 101,
+     "unknown": 72,
+     "reasons": {
+      "who_listed_mass": 234,
+      "who_head": 106,
+      "top_species_dangerous": 126,
+      "venomous_family_mass": 111,
+      "dangerous_genus": 0,
+      "no_snake": 0,
+      "unclear_between_species": 26,
+      "unfamiliar": 61,
+      "poor_image": 0
+     }
+    }
+   }
+  },
+  "m6": {
+   "calibration": {
+    "bound_behind_gate": 0.9741334566280874,
+    "recall_behind_gate": 0.9840989399293286,
+    "false_alarm_calibration": 0.28433179723502305,
+    "unknown_share_calibration": 0.14251781472684086
+   },
+   "validation": {
+    "photos": 17151,
+    "who_listed": 2131,
+    "who_recall": 0.988268418582825,
+    "who_recall_ci": [
+     0.9817637942765981,
+     0.9935041861034395
+    ],
+    "false_alarm": 0.33564118001204096,
+    "verdicts": {
+     "total": 17151,
+     "dangerous": 8260,
+     "not_listed": 5987,
+     "unknown": 2904,
+     "reasons": {
+      "who_listed_mass": 6540,
+      "who_head": 4008,
+      "top_species_dangerous": 4418,
+      "venomous_family_mass": 3979,
+      "dangerous_genus": 2,
+      "no_snake": 138,
+      "unclear_between_species": 595,
+      "unfamiliar": 2335,
+      "poor_image": 0
+     }
+    },
+    "unknown_species_verdicts": {
+     "total": 451,
+     "dangerous": 278,
+     "not_listed": 37,
+     "unknown": 136,
+     "reasons": {
+      "who_listed_mass": 234,
+      "who_head": 106,
+      "top_species_dangerous": 126,
+      "venomous_family_mass": 111,
+      "dangerous_genus": 0,
+      "no_snake": 0,
+      "unclear_between_species": 26,
+      "unfamiliar": 132,
+      "poor_image": 0
+     }
+    }
+   }
+  }
+ }
+}

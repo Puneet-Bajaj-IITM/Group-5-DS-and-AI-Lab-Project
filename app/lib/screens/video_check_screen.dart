@@ -162,7 +162,7 @@ class _VideoCheckScreenState extends State<VideoCheckScreen> {
           ? const Center(child: CircularProgressIndicator(color: Colors.white))
           : RawImage(image: f, fit: BoxFit.contain);
     }
-    final shown = step?.shown;
+    final shown = _snakeAnswer(step?.shown);
     final style = shown == null ? null : VerdictStyle.of(shown.verdict);
     final box = step?.frame.gate.box;
     final frameSize = step == null ? null : Size(step.frame.width.toDouble(), step.frame.height.toDouble());
@@ -175,15 +175,17 @@ class _VideoCheckScreenState extends State<VideoCheckScreen> {
           aspectRatio: aspect.clamp(0.5, 2.2).toDouble(),
           child: Stack(fit: StackFit.expand, children: [
             media,
-            if (box != null && frameSize != null && step!.frame.gate.snake)
-              SnakeBoxOverlay(
-                box: box,
+            if (frameSize != null && step!.snakes.length >= 2)
+              SnakeBoxesOverlay(imageSize: frameSize, boxes: [for (final s in step.snakes) _snakeBox(s)])
+            else if (frameSize != null && step!.frame.gate.snake)
+              SnakeBoxesOverlay(
                 imageSize: frameSize,
-                color: style?.background ?? Brand.venom,
-                // The banner above already names the species.
-                label: null,
+                boxes: [
+                  // The banner above already names the species.
+                  if (box != null) OverlayBox(box, style?.background ?? Brand.venom, main: true),
+                ],
               ),
-            Positioned(left: 10, right: 10, top: 10, child: _Hud(step: step, analysing: a == null)),
+            Positioned(left: 10, right: 10, top: 10, child: VideoHud(step: step)),
             if (a == null)
               Positioned(
                 right: 10,
@@ -230,10 +232,10 @@ class _VideoCheckScreenState extends State<VideoCheckScreen> {
         ),
       const SectionTitle('Answer at the end of the clip'),
       if (finalId == null)
-        const Text('Still checking at the end: the frames never agreed on one snake, or there was no snake. '
+        const Text('Still identifying at the end: the frames never agreed on one snake, or there was no snake. '
             'Keep away anyway.')
       else ...[
-        VerdictBanner(verdict: finalId.verdict, reason: _reason(finalId)),
+        VerdictBanner(verdict: finalId.verdict, reason: _reason(finalId), snakeFound: finalId.snakeFound),
         const SizedBox(height: 12),
         if (finalId.verdict.escalate)
           EmergencyButton(
@@ -256,8 +258,9 @@ class _VideoCheckScreenState extends State<VideoCheckScreen> {
       ),
       const SizedBox(height: 12),
       Text(
-        'The answer pools the last 5 frames with a snake and settles on one species once it is sure; '
-        '"Dangerous" can show before that. SerpentGuard can be wrong. Keep away from any snake.',
+        'The answer pools the snake frames of the last half second and settles on one species once it clearly '
+        'leads; another species must lead for 3 seconds to replace it. "Dangerous" can show before that. '
+        'SerpentGuard can be wrong. Keep away from any snake.',
         style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12.5),
       ),
     ];
@@ -280,19 +283,18 @@ Widget _chip(String text, Color bg, Color fg) => Container(
     );
 
 /// The answer banner over the video, like a camera HUD.
-class _Hud extends StatelessWidget {
-  const _Hud({required this.step, required this.analysing});
+class VideoHud extends StatelessWidget {
+  const VideoHud({super.key, required this.step});
   final VideoStep? step;
-  final bool analysing;
 
   @override
   Widget build(BuildContext context) {
     final s = step;
     if (s == null) return const SizedBox.shrink();
-    final shown = s.shown;
+    final shown = _snakeAnswer(s.shown);
     final style = shown == null ? null : VerdictStyle.of(shown.verdict);
     final text = shown == null
-        ? (s.frame.gate.snake ? 'Checking…' : 'Looking for a snake…')
+        ? (s.frame.gate.snake ? identifyingText : 'Looking for a snake…')
         : '${shown.verdict.title} · ${shown.topSpecies?.displayName ?? shown.reason}';
     return Align(
       alignment: Alignment.topLeft,
@@ -362,7 +364,7 @@ class _Timeline extends StatelessWidget {
             for (var i = 0; i < analysis.steps.length; i++)
               () {
                 final s = analysis.steps[i];
-                if (s.shown == null) return const SizedBox.shrink();
+                if (_snakeAnswer(s.shown) == null) return const SizedBox.shrink();
                 final end = i + 1 < analysis.steps.length ? analysis.steps[i + 1].seconds : total;
                 return Positioned(
                   left: s.seconds / total * w,
@@ -386,4 +388,18 @@ class _Timeline extends StatelessWidget {
       );
     });
   }
+}
+
+/// The answer to colour and name on screen: none while no snake was found.
+Identification? _snakeAnswer(Identification? shown) => shown != null && shown.snakeFound ? shown : null;
+
+/// A snake with several in view: its own colour and name, "Identifying…" until its own lock settles.
+OverlayBox _snakeBox(SnakeLabel s) {
+  final id = _snakeAnswer(s.id);
+  return OverlayBox(
+    s.box,
+    id == null ? Brand.venom : VerdictStyle.of(id.verdict).background,
+    label: id == null ? identifyingText : id.topSpecies?.displayName ?? id.verdict.title,
+    main: id != null,
+  );
 }

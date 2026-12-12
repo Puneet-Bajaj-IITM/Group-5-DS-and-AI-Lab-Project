@@ -1,0 +1,140 @@
+{
+ "detector_input_size": 320,
+ "one_snake_val": {
+  "photos": 1000,
+  "counts": {
+   "base": {
+    "2+ boxes": 1,
+    "0 boxes": 77
+   },
+   "split trigger<0.6 tile>=0.6 edge>=0.02": {
+    "2+ boxes": 1,
+    "0 boxes": 77
+   },
+   "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.1": {
+    "2+ boxes": 1,
+    "0 boxes": 77
+   },
+   "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.15": {
+    "2+ boxes": 1,
+    "0 boxes": 77
+   }
+  },
+  "examples": {
+   "base": [
+    "val/amphiesma_stolatum/inaturalist_684614923.jpg"
+   ],
+   "split trigger<0.6 tile>=0.6 edge>=0.02": [
+    "val/amphiesma_stolatum/inaturalist_684614923.jpg"
+   ],
+   "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.1": [
+    "val/amphiesma_stolatum/inaturalist_684614923.jpg"
+   ],
+   "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.15": [
+    "val/amphiesma_stolatum/inaturalist_684614923.jpg"
+   ]
+  }
+ },
+ "nonsnake_val": {
+  "photos": 600,
+  "counts": {
+   "base": {
+    "2+ boxes": 0,
+    "0 boxes": 429
+   },
+   "split trigger<0.6 tile>=0.6 edge>=0.02": {
+    "2+ boxes": 0,
+    "0 boxes": 429
+   },
+   "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.1": {
+    "2+ boxes": 0,
+    "0 boxes": 429
+   },
+   "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.15": {
+    "2+ boxes": 0,
+    "0 boxes": 429
+   }
+  },
+  "examples": {
+   "base": [],
+   "split trigger<0.6 tile>=0.6 edge>=0.02": [],
+   "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.1": [],
+   "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.15": []
+  }
+ },
+ "pairs_val": {
+  "pairs": 300,
+  "side_by_side": 150,
+  "found": {
+   "base": {
+    "both": 42,
+    "one": 215,
+    "none": 43
+   },
+   "split trigger<0.6 tile>=0.6 edge>=0.02": {
+    "both": 92,
+    "one": 182,
+    "none": 26
+   },
+   "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.1": {
+    "both": 90,
+    "one": 182,
+    "none": 28
+   },
+   "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.15": {
+    "both": 87,
+    "one": 182,
+    "none": 31
+   }
+  }
+ },
+ "control_pairs_wrong_truth": {
+  "pairs": 300,
+  "side_by_side": 150,
+  "found": {
+   "base": {
+    "both": 0,
+    "one": 36,
+    "none": 264
+   },
+   "split trigger<0.6 tile>=0.6 edge>=0.02": {
+    "both": 0,
+    "one": 45,
+    "none": 255
+   },
+   "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.1": {
+    "both": 0,
+    "one": 45,
+    "none": 255
+   },
+   "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.15": {
+    "both": 0,
+    "one": 43,
+    "none": 257
+   }
+  }
+ },
+ "summary": {
+  "base": {
+   "pairs_both_found": 42,
+   "pairs": 300,
+   "one_snake_2plus_boxes": 1,
+   "one_snake_no_box": 77,
+   "one_snake_photos": 1000,
+   "nonsnake_2plus_boxes": 0,
+   "nonsnake_any_box": 171,
+   "nonsnake_photos": 600
+  },
+  "split trigger<0.6 tile>=0.6 edge>=0.02 top>=0.1": {
+   "pairs_both_found": 90,
+   "pairs": 300,
+   "one_snake_2plus_boxes": 1,
+   "one_snake_no_box": 77,
+   "one_snake_photos": 1000,
+   "nonsnake_2plus_boxes": 0,
+   "nonsnake_any_box": 171,
+   "nonsnake_photos": 600
+  },
+  "control_both_share": 0.0
+ }
+}
