@@ -66,6 +66,7 @@ void main() {
       expect(find.text('Dangerous'), findsOneWidget);
       expect(find.textContaining('Demo result'), findsOneWidget);
       expect(find.text('Someone was bitten: get help'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Common krait'), 200);
       expect(find.text('Common krait'), findsOneWidget);
       expect(state.sightings.single.speciesId, krait.id);
     },
