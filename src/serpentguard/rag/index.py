@@ -125,8 +125,8 @@ class HybridIndex:
         dense_scores = self.embeddings @ self.embedder.encode([QUERY_PREFIX + query])[0]
         bm25_scores = np.where(allowed, bm25_scores, -np.inf)
         dense_scores = np.where(allowed, dense_scores, -np.inf)
-        bm25_order = [i for i in np.argsort(-bm25_scores)[:pool] if bm25_scores[i] > 0]
-        dense_order = [i for i in np.argsort(-dense_scores)[:pool] if np.isfinite(dense_scores[i])]
+        bm25_order = [i for i in np.argsort(-bm25_scores, kind="stable")[:pool] if bm25_scores[i] > 0]
+        dense_order = [i for i in np.argsort(-dense_scores, kind="stable")[:pool] if np.isfinite(dense_scores[i])]
         if mode == "bm25":
             dense_order = []
         elif mode == "dense":
