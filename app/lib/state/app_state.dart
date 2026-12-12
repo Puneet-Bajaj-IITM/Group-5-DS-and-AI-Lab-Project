@@ -72,6 +72,9 @@ class AppState extends ChangeNotifier {
   // ---- nearby alerts ----
   bool alertsOn = false;
   bool relayOn = true;
+
+  /// The optional "Check online" (uploads the photo to the Hugging Face Space). Off unless the person turns it on.
+  bool onlineCheck = false;
   String? alertsError;
 
   /// Set when a new alert arrives; the shell shows it once and clears it.
@@ -81,11 +84,13 @@ class AppState extends ChangeNotifier {
   static const _kSightings = 'sightings';
   static const _kAlertsOn = 'alerts.on';
   static const _kRelayOn = 'alerts.relay';
+  static const _kOnlineCheck = 'check.online';
 
   Future<void> init() async {
     contacts = _store.readList(_kContacts, Contact.fromJson);
     sightings = _store.readList(_kSightings, Sighting.fromJson);
     relayOn = _store.getBool(_kRelayOn, fallback: true);
+    onlineCheck = _store.getBool(_kOnlineCheck);
     final cache = _hospitals.cached();
     hospitals = cache.hospitals;
     hospitalsFetched = cache.fetched;
@@ -286,6 +291,12 @@ class AppState extends ChangeNotifier {
     await radio.startBroadcasting(
       () => alertBook.outgoing(DateTime.now(), relay: relayOn),
     );
+  }
+
+  Future<void> setOnlineCheck(bool on) async {
+    onlineCheck = on;
+    await _store.setBool(_kOnlineCheck, on);
+    notifyListeners();
   }
 
   Future<void> setRelayOn(bool on) async {

@@ -62,6 +62,7 @@ class Identification {
     this.genusFallback,
     this.details,
     this.others = const [],
+    this.online = false,
   });
 
   final Verdict verdict;
@@ -92,6 +93,10 @@ class Identification {
 
   /// The other snakes in the photo, most confident first.
   final List<IdentifiedSnake> others;
+
+  /// True when this answer came from the optional "Check online" (the Hugging Face Space),
+  /// not from the models on this phone.
+  final bool online;
 
   Species? get topSpecies => top.isEmpty ? null : top.first.species;
 

@@ -32,6 +32,15 @@ android {
         versionName = flutter.versionName
     }
 
+    // The photo path's pixel work in C (libsg_pixels.so), called from Dart through
+    // dart:ffi: src/main/cpp/sg_pixels.c. Built for the ABIs Flutter targets.
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,8 @@ import '../util/geo.dart';
 import '../ui/brand.dart';
 import '../widgets/common.dart';
 import '../services/classifier.dart';
+import '../models/verdict.dart' show Identification;
+import '../services/online_check.dart';
 import 'result_screen.dart';
 import 'video_check_screen.dart';
 import 'live_review_screen.dart';
@@ -91,10 +94,31 @@ class _IdentifyScreenState extends State<IdentifyScreen> {
     try {
       final bytes = await file.readAsBytes();
       final saved = await _keepCopy(file);
-      final result = await state.classifier.identify(bytes);
+      // Optional "Check online": the photo is uploaded to the Hugging Face Space. Any failure
+      // (no connection, 10 s timeout, an error) falls back to the on-device result below.
+      Identification? result;
+      // The on-device check starts at once, so a failed or slow online check adds no waiting.
+      final local = state.classifier.identify(bytes);
+      // Marks an early failure as handled; `await local` below still receives it.
+      unawaited(local.then<void>((_) {}, onError: (_) {}));
+      if (state.onlineCheck) {
+        if (mounted) setState(() => _status = 'Checking online…');
+        final online = OnlineCheck();
+        try {
+          final answer = await online.check(bytes);
+          if (answer.failed) throw OnlineCheckException('the Space could not check this photo');
+          result = answer.toIdentification(state.catalog);
+        } on OnlineCheckException catch (e) {
+          messenger.showSnackBar(SnackBar(content: Text('Online check not available ($e). Showing the on-device result.')));
+        } finally {
+          online.close();
+        }
+        if (mounted && result == null) setState(() => _status = 'Checking the photo…');
+      }
+      final shown = result ?? await local;
       if (!mounted) return;
       navigator.push(
-        MaterialPageRoute(builder: (_) => ResultScreen(identification: result, photoPath: saved)),
+        MaterialPageRoute(builder: (_) => ResultScreen(identification: shown, photoPath: saved)),
       );
     } on ModelUnavailable catch (e) {
       if (mounted) messenger.showSnackBar(SnackBar(content: Text('$e'), duration: const Duration(seconds: 8)));
@@ -256,7 +280,17 @@ class _IdentifyScreenState extends State<IdentifyScreen> {
                       const SizedBox(width: 10),
                       Expanded(child: _ActionTile(icon: Icons.movie_filter_rounded, label: 'Video', onTap: _busy ? null : _pickVideo)),
                     ]),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 6),
+                    SwitchListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                      dense: true,
+                      value: s.onlineCheck,
+                      onChanged: _busy ? null : s.setOnlineCheck,
+                      title: const Text('Check online (uploads the photo to Hugging Face)'),
+                      subtitle: const Text('Off by default. Photos are only checked on this phone unless you turn this on; '
+                          'if the online check fails, the on-device result is shown.'),
+                    ),
+                    const SizedBox(height: 12),
                     EmergencyButton(
                       label: "I'VE BEEN BITTEN",
                       icon: Icons.emergency_rounded,

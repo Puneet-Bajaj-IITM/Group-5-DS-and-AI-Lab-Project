@@ -16,6 +16,7 @@ import 'decision.dart';
 import 'detections.dart';
 import 'flip_prior.dart';
 import 'image_ops.dart';
+import 'native_pixels.dart';
 
 /// Where the models live in the app bundle. They are not in git (65 MB);
 /// `tool/m5/build_assets.py` copies them in (see assets/models/README.md).
@@ -508,8 +509,8 @@ _Prepared _prepared(int job, RgbImage rgb, RgbImage photo, PipelineSettings s) {
     rgb.height,
     !identical(rgb, photo),
     detectorInput(rgb, s.inputSize, s.detectorPad),
-    normalise(letterbox(rgb, s.inputSize, s.padRgb), s.mean, s.std, s.scale),
-    check == null ? null : normalise(letterbox(rgb, check.inputSize, s.padRgb), s.mean, s.std, s.scale),
+    letterboxInput(rgb, s.inputSize, s.padRgb, s.mean, s.std, s.scale),
+    check == null ? null : letterboxInput(rgb, check.inputSize, s.padRgb, s.mean, s.std, s.scale),
   );
 }
 
@@ -537,12 +538,39 @@ class AfterGate {
 /// The model inputs for one crop: the classifier's (and its mirror image's,
 /// with the mirror pass) and, when asked, the snake check's.
 class CropInputs {
-  const CropInputs(this.classifierInput, this.mirroredInput, this.snakeCheckInput);
+  const CropInputs(this.classifierInput, this.mirroredInput, this.snakeCheckInput, {this.mean, this.std});
   final Float32List classifierInput;
   final Float32List? mirroredInput, snakeCheckInput;
+
+  /// Mean and standard deviation of [classifierInput], when the native code computed them.
+  final double? mean, std;
 }
 
+/// [cropInputsDart], on the native library when it is on. [uploaded] is the
+/// photo already in native memory (several crops of one photo share it);
+/// [withStats] has the native code also return the main input's mean and std.
 CropInputs cropInputs(RgbImage rgb, (int, int, int, int)? window, PipelineSettings s,
+    {bool snakeCheck = false, bool? mirror, NativeRgb? uploaded, bool withStats = false}) {
+  final n = nativePixels();
+  if (n != null) {
+    NativeRgb? own;
+    try {
+      final check = snakeCheck ? s.snakeCheck : null;
+      own = uploaded == null ? n.upload(rgb.data, rgb.width, rgb.height) : null;
+      final out = n.cropInputs(uploaded ?? own!, window, s.inputSize, s.padRgb, s.mean, s.std, s.scale,
+          mirror: mirror ?? s.classifier.flipTta, checkSize: check?.inputSize ?? 0, withStats: withStats);
+      return CropInputs(out.main, out.mirrored, out.check, mean: out.mean, std: out.std);
+    } catch (e) {
+      NativePixels.failures++;
+      NativePixels.lastFailure = '$e';
+    } finally {
+      own?.free();
+    }
+  }
+  return cropInputsDart(rgb, window, s, snakeCheck: snakeCheck, mirror: mirror);
+}
+
+CropInputs cropInputsDart(RgbImage rgb, (int, int, int, int)? window, PipelineSettings s,
     {bool snakeCheck = false, bool? mirror}) {
   final crop = window == null ? rgb : rgb.crop(window.$1, window.$2, window.$3, window.$4);
   Float32List input(RgbImage img, int size) => normalise(letterbox(img, size, s.padRgb), s.mean, s.std, s.scale);
@@ -673,6 +701,35 @@ Future<void> _workerMain((SendPort, Map<String, dynamic>) init) async {
 /// already passed, so the mask only finds the crop.
 AfterGate afterGate(RgbImage rgb, Float32List probability, double? conf, PipelineSettings s,
     {List<PixelBox> others = const []}) {
+  final n = nativePixels();
+  if (n != null) {
+    try {
+      // The mask, its cleanup and the crop window in one native call; the gate
+      // decision and the crops follow the Dart code below.
+      final r = n.maskWindow(probability, rgb.height, rgb.width, s.inputSize,
+          threshold: s.segmenterThreshold,
+          always: s.usesSnakeCheck,
+          confOk: conf != null && conf >= s.gateBoxConf,
+          gateMaskArea: s.gateMaskArea,
+          connectivity: s.connectivity,
+          minLargestShare: s.minLargestShare,
+          keepShareOfLargest: s.keepShareOfLargest,
+          keepShareOfPhoto: s.keepShareOfPhoto,
+          padding: s.cropPadding);
+      final area = r.ones / (rgb.width * rgb.height);
+      final snake = s.usesSnakeCheck || (conf != null && conf >= s.gateBoxConf && area > 0 && area >= s.gateMaskArea);
+      if (!snake) return AfterGate(snake: false, area: area);
+      return _crops(rgb, r.window, area, s, others: others);
+    } catch (e) {
+      NativePixels.failures++;
+      NativePixels.lastFailure = '$e';
+    }
+  }
+  return afterGateDart(rgb, probability, conf, s, others: others);
+}
+
+AfterGate afterGateDart(RgbImage rgb, Float32List probability, double? conf, PipelineSettings s,
+    {List<PixelBox> others = const []}) {
   final size = s.inputSize;
   final mask = unletterboxMask(probability, rgb.height, rgb.width, size, s.segmenterThreshold);
   var maskPixels = 0;
@@ -700,15 +757,42 @@ AfterGate boxCrops(RgbImage rgb, PixelBox? box, PipelineSettings s, {List<PixelB
 
 AfterGate _crops(RgbImage rgb, (int, int, int, int)? window, double area, PipelineSettings s,
     {required List<PixelBox> others, bool? mirror}) {
-  final main = cropInputs(rgb, window, s, mirror: mirror);
-  final clsIn = main.classifierInput;
-  var sum = 0.0, sq = 0.0;
-  for (final v in clsIn) {
-    sum += v;
-    sq += v * v;
+  // One native copy of the photo serves the main crop and every other snake's.
+  NativeRgb? up;
+  final n = nativePixels();
+  if (n != null) {
+    try {
+      up = n.upload(rgb.data, rgb.width, rgb.height);
+    } catch (e) {
+      NativePixels.failures++;
+      NativePixels.lastFailure = '$e';
+    }
   }
-  final mean = sum / clsIn.length;
-  final variance = (sq / clsIn.length - mean * mean).clamp(0, double.infinity).toDouble();
+  try {
+    return _cropsWith(rgb, window, area, s, others: others, mirror: mirror, uploaded: up);
+  } finally {
+    up?.free();
+  }
+}
+
+AfterGate _cropsWith(RgbImage rgb, (int, int, int, int)? window, double area, PipelineSettings s,
+    {required List<PixelBox> others, bool? mirror, NativeRgb? uploaded}) {
+  final main = cropInputs(rgb, window, s, mirror: mirror, uploaded: uploaded, withStats: true);
+  final clsIn = main.classifierInput;
+  final double mean, std;
+  if (main.mean != null && main.std != null) {
+    mean = main.mean!;
+    std = main.std!;
+  } else {
+    var sum = 0.0, sq = 0.0;
+    for (final v in clsIn) {
+      sum += v;
+      sq += v * v;
+    }
+    mean = sum / clsIn.length;
+    final variance = (sq / clsIn.length - mean * mean).clamp(0, double.infinity).toDouble();
+    std = math.sqrt(variance);
+  }
   return AfterGate(
     snake: true,
     area: area,
@@ -716,12 +800,12 @@ AfterGate _crops(RgbImage rgb, (int, int, int, int)? window, double area, Pipeli
     classifierInput: clsIn,
     mirroredInput: main.mirroredInput,
     mean: mean,
-    std: math.sqrt(variance),
+    std: std,
     others: [
       for (final b in others)
         switch (boxWindow(b, rgb.width, rgb.height, s.cropPadding)) {
           null => null,
-          final w => cropInputs(rgb, w, s, snakeCheck: s.usesSnakeCheck, mirror: mirror),
+          final w => cropInputs(rgb, w, s, snakeCheck: s.usesSnakeCheck, mirror: mirror, uploaded: uploaded),
         }
     ],
   );

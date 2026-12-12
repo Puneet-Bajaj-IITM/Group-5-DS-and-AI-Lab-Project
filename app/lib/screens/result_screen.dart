@@ -120,6 +120,18 @@ class _ResultScreenState extends State<ResultScreen> {
             if (widget.photoPath != null &&
                 File(widget.photoPath!).existsSync())
               _PhotoWithBox(path: widget.photoPath!, id: _id, saved: sighting?.result),
+            if (_id.online)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Row(children: [
+                  Icon(Icons.cloud_done_rounded, size: 18, color: scheme.primary),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text('Online check (Hugging Face): this photo was uploaded and checked on our server.',
+                        style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                  ),
+                ]),
+              ),
             if (sighting != null) ...[
               const SizedBox(height: 10),
               Row(children: [

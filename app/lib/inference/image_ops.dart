@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'native_pixels.dart';
+
 /// The image steps of `reference_pipeline.py`, in plain Dart.
 ///
 /// The reference uses OpenCV. These functions follow OpenCV's algorithms
@@ -9,6 +11,12 @@ import 'dart:typed_data';
 /// grey level or so. OpenCV itself differs that much between platforms
 /// (IPP on x86, NEON on ARM), and `test/image_ops_test.dart` checks these
 /// against cv2 output. Plain Dart keeps `flutter test` free of native builds.
+///
+/// On Android the heavy steps (fixExposure, detectorInput, letterboxInput, and
+/// pipeline.dart's afterGate and cropInputs) run in C instead
+/// (`android/app/src/main/cpp/sg_pixels.c`, through `native_pixels.dart`) and
+/// give the same bytes. The Dart bodies stay as the fallback (no library, or a
+/// native error) and as the test oracle: they are the `...Dart` functions.
 
 /// An 8-bit RGB image, rows top to bottom, pixels interleaved R, G, B.
 class RgbImage {
@@ -385,8 +393,38 @@ Float32List normalise(RgbImage canvas, List<double> mean, List<double> std, doub
   return out;
 }
 
+/// The native library when it is loaded and switched on, else null.
+NativePixels? nativePixels() => NativePixels.activeOrNull(_labTablesForNative);
+
+/// Runs [fast] on the native library when it is on; without it, or if it
+/// fails, [slow] (the Dart code) gives the answer.
+T viaNative<T>(T Function(NativePixels n) fast, T Function() slow) {
+  final n = nativePixels();
+  if (n == null) return slow();
+  try {
+    return fast(n);
+  } catch (e) {
+    NativePixels.failures++;
+    NativePixels.lastFailure = '$e';
+    return slow();
+  }
+}
+
+/// The U-Net's and classifier's model input: [letterbox] then [normalise].
+Float32List letterboxInput(RgbImage img, int size, List<int> pad, List<double> mean, List<double> std, double scale) =>
+    viaNative((n) => n.letterboxInput(img.data, img.width, img.height, size, pad, mean, std, scale),
+        () => letterboxInputDart(img, size, pad, mean, std, scale));
+
+Float32List letterboxInputDart(
+        RgbImage img, int size, List<int> pad, List<double> mean, List<double> std, double scale) =>
+    normalise(letterbox(img, size, pad), mean, std, scale);
+
 /// YOLO's letterbox: INTER_LINEAR, centred with [padValue], RGB / 255, NCHW.
-Float32List detectorInput(RgbImage img, int size, int padValue) {
+Float32List detectorInput(RgbImage img, int size, int padValue) =>
+    viaNative((n) => n.detectorInput(img.data, img.width, img.height, size, padValue),
+        () => detectorInputDart(img, size, padValue));
+
+Float32List detectorInputDart(RgbImage img, int size, int padValue) {
   final ratio = math.min(size / img.height, size / img.width);
   final nw = math.max(pyRound(img.width * ratio), 1), nh = math.max(pyRound(img.height * ratio), 1);
   final resized = (img.width, img.height) != (nw, nh) ? resizeLinear(img, nw, nh) : img;
@@ -483,7 +521,8 @@ const _ellipse5 = [
   [0, 0, 1, 0, 0],
 ];
 
-Uint8List _morph(Uint8List m, int w, int h, {required bool dilate}) {
+/// 5x5 ellipse dilate or erode, borders ignored (also the test oracle for the native version).
+Uint8List morph(Uint8List m, int w, int h, {required bool dilate}) {
   final out = Uint8List(m.length);
   for (var y = 0; y < h; y++) {
     for (var x = 0; x < w; x++) {
@@ -558,7 +597,7 @@ Uint8List? cleanMask(
   required double keepShareOfLargest,
   required double keepShareOfPhoto,
 }) {
-  final closed = _morph(_morph(mask, w, h, dilate: true), w, h, dilate: false);
+  final closed = morph(morph(mask, w, h, dilate: true), w, h, dilate: false);
   final (labels, areas) = connectedComponents(closed, w, h, connectivity: connectivity);
   if (areas.length <= 1) return null;
   final largest = areas.skip(1).reduce(math.max);
@@ -630,6 +669,20 @@ final List<int> _labCoeffs = [
   for (var r = 0; r < 3; r++)
     for (var c = 0; c < 3; c++) cvRound((1 << _labShift) * _rgb2xyz[r * 3 + c] / _d65[r])
 ];
+
+/// The tables above, for the C code (it uses these exact values).
+LabTables _labTablesForNative() {
+  _initLab2Rgb();
+  return LabTables(
+    gamma: _gammaTab,
+    cbrt: _cbrtTab,
+    labToY: _labToY,
+    labToIfy: _labToIfy,
+    invGamma: _invGammaTab,
+    labCoeffs: Int32List.fromList(_labCoeffs),
+    rgbCoeffs: Int32List.fromList(_rgbCoeffs),
+  );
+}
 
 /// cv2.cvtColor(rgb, COLOR_RGB2LAB) for uint8: (L, a, b) planes.
 (Uint8List, Uint8List, Uint8List) rgbToLab(RgbImage img) {
@@ -705,7 +758,13 @@ RgbImage labToRgb(int width, int height, Uint8List l, Uint8List a, Uint8List b) 
 
 /// The reference's fix_exposure: CLAHE on the LAB lightness when the mean of
 /// all pixel values is outside [below, above].
-RgbImage fixExposure(RgbImage img, double below, double above, double clip, (int, int) tiles) {
+RgbImage fixExposure(RgbImage img, double below, double above, double clip, (int, int) tiles) =>
+    viaNative((n) {
+      final out = n.fixExposure(img.data, img.width, img.height, below, above, clip, tiles.$1, tiles.$2);
+      return out == null ? img : RgbImage(img.width, img.height, out); // the same object when left alone
+    }, () => fixExposureDart(img, below, above, clip, tiles));
+
+RgbImage fixExposureDart(RgbImage img, double below, double above, double clip, (int, int) tiles) {
   final m = img.meanValue;
   if (below <= m && m <= above) return img;
   final (l, a, b) = rgbToLab(img);
