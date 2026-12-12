@@ -262,6 +262,9 @@ class LiveSession {
         if (!_verdictBusy) {
           _skippedByGate++;
           _noSnake(seconds, fixed, conf, rgb);
+          // This frame reached the lock: an older sharp frame kept from before
+          // it must not reach the lock after it, out of camera order.
+          _sharpest = null;
         }
       } else {
         final now = _Candidate(fixed, !identical(fixed, rgb), conf, best, seconds, sharpness(fixed));
