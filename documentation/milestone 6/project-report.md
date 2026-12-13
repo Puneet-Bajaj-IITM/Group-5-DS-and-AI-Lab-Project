@@ -1,8 +1,8 @@
 # Milestone 6: Final technical report, Milestones 1 to 6
 
 SerpentGuard AI · Group 5 · IIT Madras DS and AI Lab<br>
-Team lead: Jayesh Bansal. Members: Vikas, Puneet Bajaj and Manas Rastogi.<br>
-Draft of 1 December 2026, for submission by 10 December 2026. The signatures at the end are added at the team review.
+Team lead: Jayesh Bansal. Milestone lead for M2 to M5: Puneet Bajaj. Members: Vikas, Puneet Bajaj and Manas Rastogi.<br>
+Submitted 10 December 2026 and updated on 13 December 2026. The team's signatures are at the end.
 
 ## Summary
 
@@ -122,7 +122,7 @@ The TA listed these KPIs on 30 November 2026. This is where each one stands at t
 | "Unknown" for unseen species and unrelated inputs | Unseen species named harmless: 37 of 451. A non-snake photo, such as a person, gets "No snake found" | 6.4 |
 | Scenery swap | M5 test gap 0.057 (mark 0.084); models unchanged in M6 | 6.1 |
 | Multi-snake lock; no-snake feeds never "Dangerous" | Each boxed snake has its own lock (unit-tested, unmeasured on real clips); both snakes found in 90 of 300 joined validation pairs, every snake in 1 of 55 real photos of touching snakes. No-snake video still shows "Dangerous" on 24 of 32 runs | 6.5, 6.7 |
-| Latency | Photo 2.5 s, live verdict 655 ms on a Galaxy S23 FE (M5). The native photo path is built; before and after times are pending | 6.10 <!-- PENDING: Measure before and after photo times for the native pixel path. --> |
+| Latency | Photo 2.5 s, live verdict 655 ms on a Galaxy S23 FE (M5). The native photo path is built; its time on the phone is not measured yet | 6.10 |
 | Offline rescuer lookup, addresses, two-phone Bluetooth SOS | Offline directory with 12 sourced contacts, including Farrukhabad Forest Department and UP Forest Department referrals; Vikas reports a two-phone nearby alert arrived within 10 s. Local responder coordinates and third-phone relay are not established | 3.8, 6.10 |
 
 ## 2. Data
@@ -458,7 +458,7 @@ opened, and scored once (section 5.2). The results are in section 6.1.
 
 ### 4.6 M6: what the test and the review left
 
-The M5 review (28 November 2026, `m5-review-feedback.md` in the team's working notes) left us a clear list. The safety
+The M5 review (28 November 2026) left us a clear list. The safety
 bound still missed 0.95. No-snake video still locked onto "Dangerous". There was no "Unknown" answer. The live camera
 was a small rotated 16:9 view. Multi-snake capture was not reliable. The review also noted that team members disagreed
 in the meeting about which gate the app was running. M6 work, in order:
@@ -893,7 +893,7 @@ WHO list". M6 thresholds `flutter test` run: 166 passed, 3 skipped.
 
 | What | Time | Peak memory |
 |---|---:|---:|
-| One 1600 x 2133 photo, full pipeline with the mirror pass | 2,470 ms | 631 MB <!-- PENDING: Measure before and after photo times for the native pixel path. --> |
+| One 1600 x 2133 photo, full pipeline with the mirror pass | 2,470 ms | 631 MB |
 | Live camera, box lane per frame | 50 ms | |
 | Live camera, verdict lane per frame | 655 ms | |
 
@@ -903,10 +903,9 @@ section 9). int8 broke both the classifier and the snake check, so we do not use
 
 **Native photo preprocessing (Manas).** Exposure fix, resizing, model input preparation, mask processing and cropping
 now run in C through `dart:ffi`, on up to 4 threads, built by the Android NDK with CMake. Dart remains the fallback and the test oracle; the native output is
-byte-identical (`app/integration_test/native_exact_test.dart`). Before and after photo times are being measured with
-`app/tool/m6/run_phone_benchmarks.ps1`.
-<!-- PENDING: Measure before and after photo times for the native pixel path. -->
-The M5 times were photo 2.5 s and live verdict 655 ms on the S23 FE.
+byte-identical (`app/integration_test/native_exact_test.dart`). Its time on the phone is not measured yet; the
+benchmark script is `app/tool/m6/run_phone_benchmarks.ps1`. The M5 times were photo 2.5 s and live verdict 655 ms on
+the S23 FE.
 
 **Offline chat (Manas).** BM25 keyword search uses a bundled 2.17 MB knowledge pack with 1,098 passages from
 guidelines and species pages. Its Dart port is checked against Python outputs by `app/test/chat_golden_test.dart`.
@@ -1020,7 +1019,8 @@ Four M6 findings tell the next team where not to look:
 | Live camera demo video | Manas Rastogi, Jayesh Bansal | Open |
 | Regional names for 175 of 184 species; native-speaker check | team | Open |
 | Named individual snake-handler contacts and verified local responder pins for Farrukhabad | Vikas | Open; official forest-office referral and state helpline added, but the checked UP rescuer portal exposes registration rather than a public searchable roster. Phone availability and service coverage have not been confirmed by call; no office pin is published in the source |
-| Appendix A and sign-off rows | each member | Open |
+| Sign-off rows | each member | Done: all four signed (section at the end) |
+| Appendix A rows for M5 and M6 | Manas Rastogi | Open |
 
 The contact bundle uses the [UP Forest Department wildlife-conflict helpline](https://upforest.org/WLMS/home/Default.aspx),
 the [Farrukhabad district directory](https://farrukhabad.nic.in/directory/) for the DFO office, and the
@@ -1109,15 +1109,15 @@ each model is rebuilt and where it lands, the app build and the parity check.
 
 ## 10. Team contributions
 
-This table comes from the M2 to M4 reports' team tables and the M5 report's open-items table and Appendix A. Each
-member fills in their own M1 and M6 rows.
+This table comes from the M2 to M4 reports' team tables, the M5 report's open-items table and Appendix A, and the
+weekly work contribution log. Each member wrote their own M6 entry.
 
 | Member | M1 | M2 | M3 | M4 | M5 | M6 |
 |---|---|---|---|---|---|---|
-| Jayesh Bansal (team lead) | Literature review and report editing/verification | Coordination and distributing the work | | The Flutter app (PR #21); the model in the app, video check, live-camera adapter, regional names (PR #25) | Boxes, street addresses, live video, background image work, release-build fix (PR #32); every snake named in live camera (PR #39); AniDex (PR #35) | Full-screen 9:16 live camera with aligned boxes, AniDex unknown-species gating and card UI, user guide (PR #49) |
-| Vikas | | Preprocessing pipeline (notebook 06), presentation, help with the analysis | Presentation | Community backend and notebook 26 (PR #19); SQLite drafts, cached review, sync, live-camera screen (PR #24); bundle verification; retrieval experiment; M4 deck | Offline rescuer and vet directory; Bluetooth radio check (`vikas-contact-ble.md`) | Farrukhabad forest-office referral; two-phone nearby-alert evidence (<10 s reported); contact-radius fix and tests; M6 evidence/report update |
-| Puneet Bajaj | | Data collection, cleaning, splits, licence filter, Kaggle datasets, mask pipeline, notebooks 01 to 05 and 07 | Ablations | Arms, non-snake set and gate, full training, video lock, model bundle, safety refit for the app's front end | | |
-| Manas Rastogi | | Exploratory analysis; extra-source research; first versions of notebooks 08 and 09 | | Startup screen, launcher branding, CameraX fix (PRs #22, #28) | Live camera on the M5 path (PR #37); phone latency, memory and golden photos on the S23 FE | Offline chat linked to camera results, streaming and Safety check; native photo path and optional online check; phone measurements; M6 documents |
+| Jayesh Bansal (team lead) | Project report: literature review, editing and checking | Coordination and distributing the work | | The Flutter app (PR #21); the model in the app, video check, live-camera adapter, regional names (PR #25) | Boxes, street addresses, live video, background image work, release-build fix (PR #32); every snake named in live camera (PR #39); AniDex (PR #35) | Full-screen 9:16 live camera with aligned boxes, AniDex unknown-species gating and card UI, user guide (PR #49) |
+| Vikas | Presentation | Preprocessing pipeline (notebook 06), presentation, help with the analysis | Presentation | Community backend and notebook 26 (PR #19); SQLite drafts, cached review, sync, live-camera screen (PR #24); bundle verification; retrieval experiment; M4 deck | Offline rescuer and vet directory; Bluetooth radio check (`vikas-contact-ble.md`) | Farrukhabad forest-office referral; two-phone nearby-alert evidence (<10 s reported); contact-radius fix and tests; M6 evidence/report update |
+| Puneet Bajaj (milestone lead, M2 to M5) | Repository setup; feasibility and data check; report sections 1, 3, 5, 6, 7 and 9 and the references; data samples and output mockups | Data collection, cleaning, splits, licence filter, Kaggle datasets, mask pipeline, notebooks 01 to 05 and 07 | Subset, model and training code, baselines, front end, ablations and tuning, decision layer, retrieval, robustness, export, end-to-end pipeline, report and deck | Goals G1 to G5, background arms, non-snake set and gate, full training, head pilot and detail crop, video lock, model bundle, safety refit for the app's front end | G3, G4 and G5 work (distillation from B1, mirror pass and prior, the snake check, the lock in seconds); the freeze and the locked test; error analysis, robustness, Grad-CAM and compression; the M5 pipeline in the app; M5 report | Safety refit behind the snake check, the "Unknown" cut, the app's video path, video rule, snake-check and detector retrains, indiansnakes.org test, ROC and PR curves, M6 thresholds in the app; Hugging Face web demo and community voting backend deployed; final report, developer guide and non-technical report |
+| Manas Rastogi | Lookalike species pairs: iNaturalist confusion counts and distinguishing features (report section 3.6) | Exploratory analysis; extra-source research; first versions of notebooks 08 and 09 | | Startup screen, launcher branding, CameraX fix (PRs #22, #28) | Live camera on the M5 path (PR #37); phone latency, memory and golden photos on the S23 FE | Offline chat linked to camera results, streaming and Safety check; native photo path and optional online check; phone measurements; M6 documents |
 
 Kaggle runs used several members' accounts; the account owner is not the author of the run (M4 report, section 10).
 Weekly detail is in `work-contribution-log.md`.
@@ -1125,14 +1125,14 @@ Weekly detail is in `work-contribution-log.md`.
 ## Appendix A: AI usage
 
 The course policy asks for the tools used, the significant prompts with the action taken, and how the output was
-checked. The M5 rows are carried over unchanged from the M5 report, Appendix A. Each member fills in their M6 row.
+checked. The M5 rows are carried over from the M5 report, Appendix A. Each member wrote their own M6 row.
 
 | Member | Milestone | Tool | Prompt (paraphrased) | Action taken | Verification |
 |---|---|---|---|---|---|
 | Jayesh Bansal | M5 | Claude Code (Anthropic) | The release APK closes while it checks a photo; find why, then debug and audit the whole app | Found that release shrinking (R8) removed ONNX Runtime classes the native code calls, and added keep rules. Replaced the hospital index's SQLite R-tree, which Android's SQLite lacks, with an indexed table. Other audit fixes are in PR #32 | Release APK run on the Android emulator on photos, video and the live camera; `flutter test` passes; the 200 golden decisions and 5 golden photos still match the Python reference |
 | Jayesh Bansal | M5 | Claude Code (Anthropic) | Draw the snake's box on photos and video, show a street address instead of coordinates, show the video frames as they are checked instead of a progress bar, and give the app a less generic design | Box from the detector drawn on the result, live camera and video screens; address from the phone's geocoder, then Nominatim, cached per about 100 m and added to the SOS message; video screen shows each checked frame with its box, then plays the clip back with a timeline; new theme and home screen (PR #32) | Unit tests for the box mapping and address parsing; every screen checked on the emulator. The live camera box is not yet tested on a real snake |
 | Vikas | M5 | Codex (OpenAI) | Fetch current team changes; work only on my rescuer/vet search, Bluetooth test preparation, AI entry and acknowledgment; preserve other members' work | Integrated the sourced offline contact directory with locality/type/distance search and cache; separated animal hospitals from human snakebite help; added an isolated BLE hardware probe using ST test packets rejected by production receivers and documented one-phone versus two-phone evidence | Inspected merged PR #32 and the current M5 branch; checked public contact pages and metadata, added search/cache/SOS tests and queried ADB (no devices attached). Current-branch Kaggle check: six targeted tests passed and static analysis was clean, including the BLE probe. Observed eight exact nRF-to-Windows BLE advertisement reports in thirty seconds on 28 Nov; no SerpentGuard phone-to-phone delivery, phone latency/RAM or model evaluation result is claimed |
-| Puneet Bajaj | M5 | Claude code | | helped write report and code | Reviewed by team |
+| Puneet Bajaj | M5 | Claude Code (Anthropic) | Build and run the G3, G4 and G5 work on validation (distillation from B1, the snake check, the lock in seconds), write the freeze record and the scorer, run the error analysis and robustness checks, and draft the M5 report | Code, Kaggle runs and report text in PRs #33, #38, #39 and #41 | Each pass mark written before its run; the scorer had to reproduce every validation number before the one test pass; every reported number rechecked against the result files by `results/m5/check_numbers.py` |
 | Manas Rastogi | M5 | | | | |
 | Jayesh Bansal | M6 | Antigravity (Gemini) | Fix AniDex picking random species for unknown/non-classified inputs (e.g. humans), make the live camera full-screen 9:16 with aligned snake boxes, and create a user guide | Added raw cosine similarity gating (`minCosine = 0.66`) alongside softmax confidence in AniDex and a dedicated "Not in AniDex" card for unknown inputs; replaced the landscape preview wrapper in `live_review_screen.dart` with a full-screen 9:16 `Stack` + `OverflowBox` keeping `SnakeBoxesOverlay` aligned inside `CameraPreview.child`; wrote `documentation/user-guide.md` (PR #49) | `flutter analyze` clean and 36/36 targeted tests passed after merging `main`, including a new out-of-catalog AniDex unit test; live camera 9:16 visual alignment pending check on a physical device |
 | Vikas | M6 | Codex (OpenAI) | Find the cause of distant rescuer results, review the PR feedback, add official Farrukhabad referrals, and document the two-phone alert check with screenshots | Default the directory to a 25 km radius even when location was already available; add Farrukhabad DFO office and UP Forest Department helpline entries without invented map pins; add sanitized phone-test screenshots and report limitations | Flutter analysis and focused contact/SOS tests; screenshots manually supplied by Vikas; one-hop delivery under 10 s is user-reported, not an instrumented latency measurement; third-hop relay and expert availability remain unverified |

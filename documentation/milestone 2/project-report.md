@@ -1,7 +1,7 @@
 # Milestone 2: Dataset preparation
 
 SerpentGuard AI · Group 5 · IIT Madras DS and AI Lab<br>
-Team lead: Jayesh Bansal. Members: Vikas, Puneet Bajaj and Manas Rastogi.<br>
+Team lead: Jayesh Bansal. Milestone lead: Puneet Bajaj. Members: Vikas, Puneet Bajaj and Manas Rastogi.<br>
 Updated 31 October 2026, after the milestone review.
 
 ## 1. Summary
@@ -301,7 +301,7 @@ Full training comes in Milestone 4, the comparison with market solutions in Mile
 
 | Member | Work this milestone |
 |---|---|
-| Puneet Bajaj | Data collection, cleaning, splits, licence filter, Kaggle datasets, mask pipeline, notebooks 01 to 05 and 07, fixes to 06, 08 and 09 |
+| Puneet Bajaj (milestone lead) | Data collection, cleaning, splits, licence filter, Kaggle datasets, mask pipeline, notebooks 01 to 05 and 07, fixes to 06, 08 and 09, report |
 | Manas Rastogi | Full exploratory analysis, with help from Vikas; extra-source research and first versions of notebooks 08 and 09 |
 | Vikas | Preprocessing pipeline (notebook 06), presentation, help with the analysis |
 | Jayesh Bansal | Team lead: coordination and distributing the work |

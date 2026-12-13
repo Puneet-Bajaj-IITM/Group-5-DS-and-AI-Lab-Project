@@ -1,7 +1,7 @@
 # Milestone 3: Model architecture and end-to-end pipeline
 
 SerpentGuard AI · Group 5 · IIT Madras DS and AI Lab<br>
-Team lead: Jayesh Bansal. Members: Vikas, Puneet Bajaj and Manas Rastogi.<br>
+Team lead: Jayesh Bansal. Milestone lead: Puneet Bajaj. Members: Vikas, Puneet Bajaj and Manas Rastogi.<br>
 The signatures at the end are added at the team review.
 
 ## Summary
@@ -333,7 +333,7 @@ The notebooks in 5.1 reproduce every experiment. Each run's outputs stay in its 
 |---|---|
 | Jayesh Bansal | PENDING |
 | Vikas | Presentation (PPT) |
-| Puneet Bajaj | Ablations |
+| Puneet Bajaj (milestone lead) | Subset, model and training code, baselines, front end, ablations and tuning, decision layer, retrieval, robustness, video, export, end-to-end pipeline and demo, report and deck |
 | Manas Rastogi | PENDING |
 
 <div style="page-break-before: always"></div>
