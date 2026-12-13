@@ -57,6 +57,45 @@ void main() {
     expect(part.existsSync(), isFalse);
   });
 
+  test('A refresh that was still searching when a download started leaves the download alone', () async {
+    File('${dir.path}/m.bin').writeAsBytesSync(body); // pushed by hand, while the download below is running
+    final part = File('${dir.path}/m.bin.part')..writeAsBytesSync(body.sublist(0, 300));
+    final searching = Completer<void>();
+    final started = Completer<void>();
+    final more = Completer<void>();
+    final m = ChatModelManager(
+      client: MockClient.streaming((request, _) async {
+        Stream<List<int>> slow() async* {
+          yield body.sublist(300, 400);
+          started.complete();
+          await more.future;
+          yield body.sublist(400);
+        }
+
+        return http.StreamedResponse(slow(), 206, contentLength: body.length - 300);
+      }),
+      fileName: 'm.bin',
+      expectedBytes: body.length,
+      sha256Hex: sha,
+      searchDirs: () async {
+        await searching.future;
+        return [dir];
+      },
+      downloadDir: () async => dir,
+    );
+    final refresh = m.refresh(); // waits in the folder search
+    final download = m.download();
+    await started.future;
+    searching.complete();
+    await refresh;
+    expect(m.state, ModelState.downloading);
+    expect(part.existsSync(), isTrue);
+    more.complete();
+    await download;
+    expect(m.ready, isTrue);
+    expect(part.existsSync(), isFalse);
+  });
+
   test('A full download is checked and installed', () async {
     final seen = <http.BaseRequest>[];
     final m = manager(MockClient.streaming((request, _) async {

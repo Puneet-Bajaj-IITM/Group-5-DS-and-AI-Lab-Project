@@ -184,6 +184,18 @@ void main() {
       expect(GemmaLlm.cleanPartial('Hi <'), 'Hi');
     });
 
+    test('a finished text keeps a trailing < but still cuts a thought block that never closed', () {
+      expect(GemmaLlm.cleanPartial('a <', finished: true), 'a <');
+      expect(GemmaLlm.cleanPartial('Answer <think>never closed', finished: true), 'Answer');
+      expect(GemmaLlm.cleanPartial('Answer <|channel>thought\nnever closed', finished: true), 'Answer');
+    });
+
+    test('a thought channel with Windows line ends is removed', () {
+      const text = '<|channel>thought\r\nplan<channel|>Answer';
+      expect(GemmaLlm.cleanReply(text), 'Answer');
+      expect(GemmaLlm.cleanPartial(text), 'Answer');
+    });
+
     test('the finished text equals cleanReply', () {
       const full = '<think>x</think> Answer one. [1]\n<|channel>thought\ny<channel|>Two. [2] ';
       expect(GemmaLlm.cleanPartial(full), GemmaLlm.cleanReply(full));

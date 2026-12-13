@@ -46,6 +46,7 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _storageError = false;
   bool _ready = false;
   bool _showLatest = false;
+  final _partialTimers = <Timer>{};
   bool _prepared = false;
   bool _modelWasReady = false;
 
@@ -178,7 +179,9 @@ class _ChatScreenState extends State<ChatScreen> {
     var lastDraw = DateTime.fromMillisecondsSinceEpoch(0);
     Timer? pending;
     void draw() {
+      if (pending != null) _partialTimers.remove(pending);
       pending = null;
+      if (!mounted) return;
       lastDraw = DateTime.now();
       if (conversation.deleted) return;
       _refresh();
@@ -196,6 +199,7 @@ class _ChatScreenState extends State<ChatScreen> {
           _refresh();
         },
         onPartial: (text) {
+          if (!mounted || conversation.deleted) return;
           turn.partial = text;
           if (pending != null) return;
           final wait = every - DateTime.now().difference(lastDraw);
@@ -203,6 +207,7 @@ class _ChatScreenState extends State<ChatScreen> {
             draw();
           } else {
             pending = Timer(wait, draw);
+            _partialTimers.add(pending!);
           }
         },
       );
@@ -211,7 +216,10 @@ class _ChatScreenState extends State<ChatScreen> {
     } catch (_) {
       turn.error = 'The question could not be answered on this phone. Please retry.';
     } finally {
-      pending?.cancel();
+      if (pending != null) {
+        pending!.cancel();
+        _partialTimers.remove(pending);
+      }
       turn.sending = false;
       turn.stage = null;
       turn.partial = null;
@@ -555,6 +563,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    for (final timer in _partialTimers) {
+      timer.cancel();
+    }
+    _partialTimers.clear();
     _input.removeListener(_refresh);
     _scroll.removeListener(_onScroll);
     _input.dispose();
