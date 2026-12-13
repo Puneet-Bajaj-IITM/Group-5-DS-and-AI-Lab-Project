@@ -55,6 +55,23 @@ void main() {
       ]);
     });
 
+    test('triple markers, nested emphasis and code spans inside emphasis', () {
+      expect(inline('***x***'), [const MdSpan('x', bold: true, italic: true)]);
+      expect(inline('___x___'), [const MdSpan('x', bold: true, italic: true)]);
+      expect(inline('**Bold *italic***'), [
+        const MdSpan('Bold ', bold: true),
+        const MdSpan('italic', bold: true, italic: true),
+      ]);
+      expect(inline('*use `a*b` here*'), [
+        const MdSpan('use ', italic: true),
+        const MdSpan('a*b', italic: true, code: true),
+        const MdSpan(' here', italic: true),
+      ]);
+      // unclosed triples fall back to what they are
+      expect(inline('***x'), [const MdSpan('***x')]);
+      expect(inline('**a*'), [const MdSpan('*'), const MdSpan('a', italic: true)]);
+    });
+
     test('inline code is literal', () {
       expect(inline('use `a*b*c` now'), [const MdSpan('use '), const MdSpan('a*b*c', code: true), const MdSpan(' now')]);
     });

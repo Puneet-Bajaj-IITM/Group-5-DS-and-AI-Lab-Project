@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:serpentguard/chat/chat_engine.dart';
 import 'package:serpentguard/chat/gemma_llm.dart';
 import 'package:serpentguard/chat/knowledge.dart';
@@ -19,15 +20,21 @@ class _FakeGemma extends GemmaLlm {
   final events = <String>[];
   final release = Completer<void>();
   Future<void> _gate = Future.value();
-  bool failWarmUp = false;
+  bool loadFails = false;
 
   @override
   Future<void> warmUp() {
     events.add('warm-start');
     onLoading?.call();
+    if (loadFails) {
+      // the load failed: the model tells the engine it is over, but never that it is loaded
+      onLoadEnd?.call();
+      return Future.value();
+    }
     final done = release.future.then((_) {
       events.add('warm-end');
       onLoaded?.call('cpu');
+      onLoadEnd?.call();
     });
     _gate = done;
     return done;
@@ -51,7 +58,10 @@ void main() {
     final species = (jsonDecode(File('assets/species.json').readAsStringSync()) as List).cast<Map<String, dynamic>>();
     linker = SpeciesLinker(species, pack.aliases);
   });
-  setUp(() => dir = Directory.systemTemp.createTempSync('warmup'));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    dir = Directory.systemTemp.createTempSync('warmup');
+  });
   tearDown(() => dir.deleteSync(recursive: true));
 
   ChatModelManager models({bool installed = true}) {
@@ -90,6 +100,29 @@ void main() {
     await engine.prepare();
     await engine.warmUp();
     expect(asked, 1); // the model was looked at, and there was nothing to warm
+  });
+
+  test('a failed load does not leave "Loading the chat model…" on', () async {
+    final made = <_FakeGemma>[];
+    final engine = ChatEngine(
+      models: models(),
+      pipelineLoader: (llm) async => ChatPipeline(pack, linker, llm),
+      llmFactory: (path) => _FakeGemma(path)..also(made.add)..loadFails = true,
+    );
+    await engine.prepare();
+    await engine.warmUp();
+    expect(engine.modelLoading, isFalse);
+    made.single.release.complete();
+    final status = <String>[];
+    await engine.answer('how to prevent krait bites at night', onStatus: status.add);
+    expect(status, isNot(contains('Loading the chat model…')));
+  });
+
+  test('changing the safety check after the engine is disposed is harmless', () async {
+    final engine = ChatEngine(models: models(installed: false));
+    engine.dispose();
+    await engine.setSafetyCheck(true);
+    expect(engine.safetyCheck, isTrue);
   });
 
   test('warmUp loads the model once; a question asked meanwhile waits for it and says so', () async {

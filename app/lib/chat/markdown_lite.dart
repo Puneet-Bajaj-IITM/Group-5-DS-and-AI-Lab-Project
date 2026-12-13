@@ -149,20 +149,27 @@ List<MdSpan> _inline(String s, bool bold, bool italic) {
         continue;
       }
     } else if (ch == '*' || ch == '_') {
-      final double = i + 1 < s.length && s[i + 1] == ch;
-      final marker = double ? ch + ch : ch;
-      final open = i + marker.length;
-      final closeAt = _closer(s, i, marker);
-      if (closeAt != null && open < s.length) {
-        flush();
-        final inner = s.substring(open, closeAt);
-        spans.addAll(_inline(inner, bold || double, italic || !double));
-        i = closeAt + marker.length;
-        continue;
+      var run = 0;
+      while (i + run < s.length && s[i + run] == ch) {
+        run++;
       }
-      // not a marker: the characters stay as written
-      buffer.write(marker);
-      i += marker.length;
+      // Longest marker first: `***x***` is bold and italic, `**a *b***` closes the italic and then the bold.
+      var matched = false;
+      for (final length in [if (run >= 3) 3, if (run >= 2) 2, 1]) {
+        final marker = ch * length;
+        final closeAt = _closer(s, i, marker);
+        if (closeAt == null) continue;
+        flush();
+        final inner = s.substring(i + length, closeAt);
+        spans.addAll(_inline(inner, bold || length >= 2, italic || length != 2));
+        i = closeAt + length;
+        matched = true;
+        break;
+      }
+      if (matched) continue;
+      // not a marker: the character stays as written (a shorter marker may still start at the next one)
+      buffer.write(ch);
+      i++;
       continue;
     }
     buffer.write(ch);
@@ -174,24 +181,31 @@ List<MdSpan> _inline(String s, bool bold, bool italic) {
 
 /// Where the marker opened at [start] closes, or null when it does not count as emphasis.
 int? _closer(String s, int start, String marker) {
+  final mark = marker[0];
   final open = start + marker.length;
-  final underscore = marker[0] == '_';
+  final underscore = mark == '_';
   if (open >= s.length || _space(s[open])) return null; // must wrap non-space text
-  if (s[open] == marker[0] && marker.length == 1) return null;
+  if (s[open] == mark && marker.length == 1) return null;
   if (underscore && start > 0 && _word(s[start - 1])) return null; // snake_case
-  var from = open + 1;
-  while (true) {
-    final j = s.indexOf(marker, from);
-    if (j < 0) return null;
-    final before = s[j - 1];
-    final after = j + marker.length < s.length ? s[j + marker.length] : '';
-    final single = marker.length == 1;
-    final good =
-        !_space(before) &&
-        j > open &&
-        !(single && (before == marker || after == marker)) &&
-        !(underscore && after.isNotEmpty && _word(after));
-    if (good) return j;
-    from = j + 1;
+  var p = open;
+  while (p < s.length) {
+    if (s[p] == '`') {
+      // a code span is skipped whole: its marks are not emphasis
+      final end = s.indexOf('`', p + 1);
+      p = end > p + 1 ? end + 1 : p + 1;
+      continue;
+    }
+    if (s.startsWith(marker, p) && p > open) {
+      final before = s[p - 1];
+      final after = p + marker.length < s.length ? s[p + marker.length] : '';
+      final good =
+          !_space(before) &&
+          !(marker.length == 1 && before == mark) &&
+          !(after == mark) &&
+          !(underscore && after.isNotEmpty && _word(after));
+      if (good) return p;
+    }
+    p++;
   }
+  return null;
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -25,6 +26,10 @@ class FakeEngine extends ChatEngine {
   final ChatReply? reply;
   int failures;
   int warmUps = 0;
+
+  /// Texts sent to onPartial, then the answer waits for [hold] (when set).
+  List<String> partials = const [];
+  Completer<void>? hold;
   final calls = <({String question, Map<String, dynamic>? identification, List<Map<String, dynamic>> history})>[];
 
   @override
@@ -40,6 +45,10 @@ class FakeEngine extends ChatEngine {
   }) async {
     calls.add((question: question, identification: identification, history: history));
     onStatus?.call('Searching guidance…');
+    for (final text in partials) {
+      onPartial?.call(text);
+    }
+    if (hold != null) await hold!.future;
     if (failures > 0) {
       failures--;
       throw StateError('no');
@@ -172,6 +181,23 @@ void main() {
     expect(engine.warmUps, 1);
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Closing the chat while an answer is being written leaves no timer behind', (tester) async {
+    final engine = FakeEngine(missingModel(empty))
+      ..partials = ['One', 'One two', 'One two three']
+      ..hold = Completer<void>();
+    await open(tester, engine, await appState());
+    await tester.enterText(find.byType(TextField), 'What should I do?');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Send question'));
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump();
+    // The updates came faster than the 50 ms redraw, so a redraw timer is waiting.
+    // The chat closes while the answer is still being written. The test fails if the timer is left running.
+    await tester.pumpWidget(const SizedBox());
     expect(tester.takeException(), isNull);
   });
 

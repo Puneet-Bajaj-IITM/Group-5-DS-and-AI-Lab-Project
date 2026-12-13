@@ -34,6 +34,9 @@ class GemmaLlm implements ChatLlm {
   /// Called once the model is loaded, with the backend that works ("gpu" or "cpu").
   void Function(String backend)? onLoaded;
 
+  /// Called when a load that [onLoading] announced is over, whether it worked or failed.
+  void Function()? onLoadEnd;
+
   final SharedPreferences? _preferences;
   InferenceModel? _model;
   PreferredBackend _backend = PreferredBackend.gpu;
@@ -51,7 +54,8 @@ class GemmaLlm implements ChatLlm {
   @override
   Future<String> chat(List<Map<String, String>> messages, {double temperature = 0.0, int maxTokens = 512}) async {
     var last = '';
-    await for (final text in chatStream(messages, temperature: temperature, maxTokens: maxTokens)) {
+    // Nothing is shown before the end, so (unlike [chatStream]) a GPU failure may still be retried on the CPU.
+    await for (final text in _open(messages, temperature, maxTokens, streaming: false)) {
       last = text;
     }
     return last;
@@ -61,7 +65,16 @@ class GemmaLlm implements ChatLlm {
   /// [cleanReply] of everything the model wrote. The generation holds the queue until the stream ends or the
   /// listener cancels (which stops the model and closes the session).
   @override
-  Stream<String> chatStream(List<Map<String, String>> messages, {double temperature = 0.0, int maxTokens = 512}) {
+  Stream<String> chatStream(List<Map<String, String>> messages, {double temperature = 0.0, int maxTokens = 512}) =>
+      _open(messages, temperature, maxTokens, streaming: true);
+
+  /// With [streaming] false only the final answer is emitted (one event, or none when it is empty).
+  Stream<String> _open(
+    List<Map<String, String>> messages,
+    double temperature,
+    int maxTokens, {
+    required bool streaming,
+  }) {
     final run = _StreamRun();
     late final StreamController<String> controller;
     controller = StreamController<String>(
@@ -74,7 +87,7 @@ class GemmaLlm implements ChatLlm {
         () async {
           try {
             await previous;
-            if (!run.cancelled) await _streamOnce(messages, temperature, maxTokens, controller, run);
+            if (!run.cancelled) await _streamOnce(messages, temperature, maxTokens, controller, run, streaming: streaming);
           } catch (error) {
             if (!run.cancelled) controller.addError(ChatLlmException('on-device model failed: $error'));
           } finally {
@@ -169,12 +182,19 @@ class GemmaLlm implements ChatLlm {
     double temperature,
     int maxTokens,
     StreamController<String> out,
-    _StreamRun run,
-  ) async {
+    _StreamRun run, {
+    required bool streaming,
+  }) async {
     var lastSent = '';
     var shownText = false;
+    var buffered = '';
     void emit(String snapshot) {
-      if (run.cancelled || snapshot == lastSent) return;
+      if (run.cancelled) return;
+      if (!streaming) {
+        buffered = snapshot;
+        return;
+      }
+      if (snapshot == lastSent) return;
       lastSent = snapshot;
       if (snapshot.isNotEmpty) shownText = true;
       out.add(snapshot);
@@ -182,19 +202,23 @@ class GemmaLlm implements ChatLlm {
 
     try {
       try {
-        await _generate(messages, temperature, maxTokens, emit, run);
+        await _generate(messages, temperature, maxTokens, emit, run, streaming: streaming);
       } on ChatLlmException {
         rethrow;
       } catch (error) {
-        // Once text has been shown a retry would write a different answer over it: surface the error instead.
-        if (_backend != PreferredBackend.gpu || shownText || run.cancelled) rethrow;
+        if (_backend != PreferredBackend.gpu || run.cancelled) rethrow;
         // The GPU path failed on this phone: remember it, and run on the CPU from now on.
         debugPrint('Chat model: GPU failed ($error), using the CPU');
         await _remember('cpu');
         await _closeModel();
         _backend = PreferredBackend.cpu;
-        await _generate(messages, temperature, maxTokens, emit, run);
+        // Text already on screen cannot be taken back: show the error (the next answer runs on the CPU).
+        if (shownText) rethrow;
+        buffered = '';
+        lastSent = '';
+        await _generate(messages, temperature, maxTokens, emit, run, streaming: streaming);
       }
+      if (!streaming && !run.cancelled && buffered.isNotEmpty) out.add(buffered);
     } on ChatLlmException catch (error) {
       if (!run.cancelled) out.addError(error);
     } catch (error) {
@@ -225,6 +249,14 @@ class GemmaLlm implements ChatLlm {
     final loaded = _model;
     if (loaded != null) return loaded;
     onLoading?.call();
+    try {
+      return await _loadModel();
+    } finally {
+      onLoadEnd?.call();
+    }
+  }
+
+  Future<InferenceModel> _loadModel() async {
     if (!_initialised) {
       await FlutterGemma.initialize();
       _initialised = true;
@@ -251,8 +283,9 @@ class GemmaLlm implements ChatLlm {
     double temperature,
     int maxTokens,
     void Function(String snapshot) emit,
-    _StreamRun run,
-  ) async {
+    _StreamRun run, {
+    required bool streaming,
+  }) async {
     final model = await _load();
     if (run.cancelled) return;
     final system = [for (final m in messages) if (m['role'] == 'system') m['content']!].join('\n\n');
@@ -264,7 +297,6 @@ class GemmaLlm implements ChatLlm {
       systemInstruction: system.isEmpty ? null : system,
       enableThinking: false,
     );
-    run.session = session;
     final answer = StringBuffer();
     final charBudget = maxTokens * 4; // about 4 characters a token
     var finished = false;
@@ -292,7 +324,7 @@ class GemmaLlm implements ChatLlm {
               (piece) {
                 if (run.cancelled || done.isCompleted) return;
                 answer.write(piece);
-                emit(cleanPartial(answer.toString()));
+                if (streaming) emit(cleanPartial(answer.toString()));
                 if (answer.length >= charBudget) {
                   overBudget = true;
                   done.complete();
@@ -311,8 +343,8 @@ class GemmaLlm implements ChatLlm {
       }
     } finally {
       run.wake = null;
-      run.session = null;
-      if (overBudget) {
+      // Stop the model first (awaited, so it cannot race the close below), and only then close the session.
+      if (overBudget || run.cancelled) {
         try {
           await session.stopGeneration();
         } catch (_) {}
@@ -323,7 +355,7 @@ class GemmaLlm implements ChatLlm {
     if (!finished) return;
     _warm = true;
     if (_backend == PreferredBackend.gpu) await _remember('gpu');
-    emit(cleanReply(answer.toString()));
+    emit(streaming ? cleanPartial(answer.toString(), finished: true) : cleanReply(answer.toString()));
   }
 
   /// The user turn: earlier turns as plain text, then the last user message.
@@ -338,7 +370,7 @@ class GemmaLlm implements ChatLlm {
   }
 
   static final _think = RegExp(r'<think>.*?</think>', dotAll: true, caseSensitive: false);
-  static final _channel = RegExp(r'<\|channel>thought\n.*?<channel\|>', dotAll: true);
+  static final _channel = RegExp(r'<\|channel>thought\r?\n.*?<channel\|>', dotAll: true);
   static final _openThink = RegExp(r'<think>', caseSensitive: false);
   static const _openChannel = '<|channel>thought';
 
@@ -348,14 +380,15 @@ class GemmaLlm implements ChatLlm {
 
   /// [cleanReply] for text that is still being written: everything from a thought block that has opened and not
   /// closed yet is cut as well (and an opening tag that has only just started to arrive), so half-finished
-  /// reasoning never shows on screen.
+  /// reasoning never shows on screen. With [finished] the text is complete, so a trailing `<` is kept as written
+  /// (a thought block that never closed is still cut).
   @visibleForTesting
-  static String cleanPartial(String text) {
+  static String cleanPartial(String text, {bool finished = false}) {
     var out = text.replaceAll(_think, '').replaceAll(_channel, '');
     final cuts = [out.indexOf(_openThink), out.indexOf(_openChannel)].where((i) => i >= 0);
     if (cuts.isNotEmpty) {
       out = out.substring(0, cuts.reduce((a, b) => a < b ? a : b));
-    } else {
+    } else if (!finished) {
       final lt = out.lastIndexOf('<');
       if (lt >= 0) {
         final tail = out.substring(lt).toLowerCase();
@@ -369,23 +402,15 @@ class GemmaLlm implements ChatLlm {
 /// The state of one streamed generation, shared between the stream and the code that runs it.
 class _StreamRun {
   bool cancelled = false;
-  InferenceModelSession? session;
 
   /// Wakes the generation loop so it can stop without waiting for the next piece.
   void Function()? wake;
 
-  /// The listener went away: stop the model and let the loop end.
+  /// The listener went away. The generation loop does the stopping itself (it stops the model and closes the
+  /// session in order, and only then lets the next generation start).
   void cancel() {
     if (cancelled) return;
     cancelled = true;
-    final active = session;
-    if (active != null) {
-      () async {
-        try {
-          await active.stopGeneration();
-        } catch (_) {}
-      }();
-    }
     wake?.call();
   }
 }

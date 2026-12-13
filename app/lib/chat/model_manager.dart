@@ -89,6 +89,8 @@ class ChatModelManager extends ChangeNotifier {
   Future<void> refresh() async {
     if (_busy) return;
     final found = await _locate();
+    // A download may have started while the folders were being searched: leave its state and .part alone.
+    if (_busy) return;
     if (found != null) {
       path = found;
       state = ModelState.ready;

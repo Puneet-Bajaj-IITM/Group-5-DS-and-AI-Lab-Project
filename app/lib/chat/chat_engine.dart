@@ -61,7 +61,7 @@ class ChatEngine extends ChangeNotifier {
     // A value read late must not overwrite this choice.
     await loadSettings();
     safetyCheck = on;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
     try {
       await (await SharedPreferences.getInstance()).setBool(safetyCheckKey, on);
     } catch (_) {}
@@ -121,6 +121,12 @@ class ChatEngine extends ChangeNotifier {
         llm.onLoaded = (_) {
           modelLoading = false;
           if (_stageText != null) _onStatus?.call(_stageText!);
+          if (!_disposed) notifyListeners();
+        };
+        // Also runs when the load failed, so "Loading the chat model…" cannot stay on for good.
+        llm.onLoadEnd = () {
+          if (!modelLoading) return;
+          modelLoading = false;
           if (!_disposed) notifyListeners();
         };
       }
