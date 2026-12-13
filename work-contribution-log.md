@@ -24,7 +24,7 @@ The course asks for this log to be updated every week with each member's contrib
 | Jayesh Bansal | AniDex unknown-species gating and UI, full-screen 9:16 live camera with aligned boxes, user guide, and M6 report sign-off | [PR #49](https://github.com/Puneet-Bajaj-IITM/Group-5-DS-and-AI-Lab-Project/pull/49), [user-guide.md](documentation/user-guide.md), [M6 report](documentation/milestone%206/project-report.md) | Jayesh Bansal |
 | Vikas | | | |
 | Puneet Bajaj | | | |
-| Manas Rastogi | Built offline chat linked to camera results, streaming and Safety check; added native photo pixel work and the optional online check; measured chat on the S23 FE and updated the M6 documents | `feature/chat`, `feat/chat-streaming`, `feat/photo-speedup`; `app/lib/chat/`, `app/tool/chat/phone_chat_timing.py`; M6 report sections 3.8, 6.10 and 7.2; user guide, developer guide and non-technical report | Manas Rastogi |
+| Manas Rastogi | Built offline chat linked to camera results, streaming and Safety check; added native photo pixel work and the optional online check; measured chat on the S23 FE and updated the M6 documents | [PR #55](https://github.com/Puneet-Bajaj-IITM/Group-5-DS-and-AI-Lab-Project/pull/55); `feature/chat`, `feat/chat-streaming`, `feat/photo-speedup`; `app/lib/chat/`, `app/tool/chat/phone_chat_timing.py`; M6 report sections 3.8, 6.10 and 7.2; user guide, developer guide and non-technical report | Manas Rastogi |
 
 ### Milestone 6 acknowledgment
 
