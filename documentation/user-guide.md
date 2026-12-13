@@ -30,7 +30,7 @@ All snake detection and classification runs **on your phone** with no internet c
 1. **Live camera (9:16 full-screen):**
    - Opens a full-screen camera preview.
    - A status banner at the top reports whether the model is looking for a snake, identifying one, or showing a verdict.
-   - Bounding boxes highlight detected snakes directly on the live preview.
+   - A box is drawn only around a snake the app has confirmed, in its verdict colour with its name. While the app is still checking, the status bar says so and no box is drawn.
    - Tap **Capture view (0/3)** to save 1–3 clear stills of the same snake, then tap **Review and share** to inspect or submit them.
 2. **Photo:** Take a single still photo with your camera.
 3. **Gallery:** Pick an existing photo from your phone.
