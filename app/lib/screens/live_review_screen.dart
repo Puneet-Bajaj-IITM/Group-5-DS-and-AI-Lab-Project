@@ -468,17 +468,15 @@ class _LiveReviewScreenState extends State<LiveReviewScreen>
     final previewRatio = isLandscape ? camera.value.aspectRatio : 1 / camera.value.aspectRatio;
     final overlay = _live != null
         ? _liveBoxes(_view)
-        : _lastFrame?.gate.snake == true && _lastFrame!.gate.box != null
+        : _lastFrame?.gate.snake == true &&
+            _lastFrame!.gate.box != null &&
+            _identification?.snakeFound == true
         ? SnakeBoxOverlay(
             box: _lastFrame!.gate.box!,
             imageSize: Size(_lastFrame!.width.toDouble(), _lastFrame!.height.toDouble()),
             fit: BoxFit.fill,
-            color: _identification?.snakeFound == true
-                ? VerdictStyle.of(_identification!.verdict).background
-                : Brand.venom,
-            label: _identification?.snakeFound == true
-                ? _identification!.topSpecies?.displayName
-                : identifyingText,
+            color: VerdictStyle.of(_identification!.verdict).background,
+            label: _identification!.topSpecies?.displayName ?? _identification!.verdict.title,
           )
         : null;
 
@@ -522,42 +520,39 @@ class _LiveReviewScreenState extends State<LiveReviewScreen>
   Verdict? _liveVerdict(LiveView? v) =>
       v?.identification?.snakeFound == true ? v!.identification!.verdict : null;
 
-  /// Every tracked snake; the verdict's colour and name on the one it is about.
+  /// Only snakes the verdict lane has confirmed get a box, in the verdict's
+  /// colour with its name. The detector alone also fires on stripes, ropes and
+  /// other long objects, so a box it has not confirmed is never drawn: an
+  /// unconfirmed box would read as a result. Tracking still runs on every
+  /// frame; this only decides what is drawn.
   Widget? _liveBoxes(LiveView? v) {
     if (v == null || v.tracks.isEmpty || v.width == 0) return null;
     final verdict = _liveVerdict(v);
+    final boxes = <OverlayBox>[];
+    for (final t in v.tracks) {
+      final named = v.names[t.id];
+      if (named != null) {
+        // Several snakes: each one is confirmed and named on its own.
+        if (named.snakeFound) boxes.add(_confirmedBox(t, named));
+      } else if (v.names.isEmpty && t.id == v.mainTrack && verdict != null) {
+        // The snake the verdict is about.
+        boxes.add(_confirmedBox(t, v.identification!));
+      }
+    }
+    if (boxes.isEmpty) return null;
     return SnakeBoxesOverlay(
       imageSize: Size(v.width.toDouble(), v.height.toDouble()),
       fit: BoxFit.fill,
-      boxes: [
-        if (v.names.isNotEmpty || v.tracks.length >= 2)
-          for (final t in v.tracks) _namedBox(t, v.names[t.id])
-        else
-          for (final t in v.tracks)
-            if (t.id == v.mainTrack)
-            OverlayBox(
-              t.box,
-              verdict == null ? Brand.venom : VerdictStyle.of(verdict).background,
-              label: verdict == null ? identifyingText : v.identification!.topSpecies?.displayName ?? verdict.title,
-              main: true,
-            )
-          else
-            OverlayBox(t.box, Brand.venom.withValues(alpha: 0.85), label: 'Snake?'),
-      ],
+      boxes: boxes,
     );
   }
 
-  /// A snake named on its own (several in view): its own colour and name,
-  /// "Identifying…" until its own lock settles.
-  OverlayBox _namedBox(Track t, Identification? id) {
-    final named = id != null && id.snakeFound;
-    return OverlayBox(
-      t.box,
-      named ? VerdictStyle.of(id.verdict).background : Brand.venom,
-      label: named ? id.topSpecies?.displayName ?? id.verdict.title : identifyingText,
-      main: named,
-    );
-  }
+  OverlayBox _confirmedBox(Track t, Identification id) => OverlayBox(
+        t.box,
+        VerdictStyle.of(id.verdict).background,
+        label: id.topSpecies?.displayName ?? id.verdict.title,
+        main: true,
+      );
 
   @override
   void dispose() {

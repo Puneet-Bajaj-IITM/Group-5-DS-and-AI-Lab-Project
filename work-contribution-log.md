@@ -24,7 +24,7 @@ The course asks for this log to be updated every week with each member's contrib
 | Member name | Work completed | Evidence / report sections | Member confirmation |
 |---|---|---|---|
 | Jayesh Bansal | AniDex unknown-species gating and UI, full-screen 9:16 live camera with aligned boxes, user guide, and M6 report sign-off | [PR #49](https://github.com/Puneet-Bajaj-IITM/Group-5-DS-and-AI-Lab-Project/pull/49), [user-guide.md](documentation/user-guide.md), [M6 report](documentation/milestone%206/project-report.md) | Jayesh Bansal |
-| Vikas | | | |
+| Vikas | Farrukhabad forest-office and UP Forest Department helpline referrals; two-phone nearby-alert check (<10 s, user-reported) with screenshots; 25 km default contact radius fix and tests; M6 evidence and report update; M6 report sign-off | [M6 report, sections 6.10 and 10](documentation/milestone%206/project-report.md), [two-phone evidence](documentation/milestone%206/evidence/vikas) | Vikas |
 | Puneet Bajaj | | | |
 | Manas Rastogi | Built offline chat linked to camera results, streaming and Safety check, Markdown answers and direct, fuller answers; added native photo pixel work and the optional online check; fixed the bottom tab labels; measured chat on the S23 FE and updated the M6 documents | [PR #55](https://github.com/Puneet-Bajaj-IITM/Group-5-DS-and-AI-Lab-Project/pull/55); `feature/chat`, `feat/chat-streaming`, `feat/photo-speedup`; `app/lib/chat/`, `app/tool/chat/phone_chat_timing.py`; M6 report sections 3.8, 6.10 and 7.2; user guide, developer guide and non-technical report | Manas Rastogi |
 
@@ -33,7 +33,7 @@ The course asks for this log to be updated every week with each member's contrib
 | Team member name | Roll Number | Signature / acknowledgment | Date |
 |---|---|---|---|
 | Jayesh Bansal | 24f100185 | ![Jayesh Bansal](https://drive.google.com/uc?export=download&id=1imepTm_t9vgJVL367tWU-LPYcLq9Zet0) | 11/12/2026 |
-| Vikas | 23f3001800 | | |
+| Vikas | 23f3001800 | Vikas | 12/12/2026 |
 | Puneet Bajaj | 23f3002416 | | |
 | Manas Rastogi | 22f3001477 | ![Manas Rastogi](https://drive.google.com/uc?export=download&id=1j9vC0yjI-eb3lGfETUdnK3GAXq77__lT) | 13/12/2026 |
 

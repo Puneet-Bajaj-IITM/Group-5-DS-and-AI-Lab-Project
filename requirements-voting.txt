@@ -1,2 +1,4 @@
 SQLAlchemy==2.0.57
 pillow==13.0.0
+gunicorn>=23,<24
+psycopg[binary]>=3.2,<4

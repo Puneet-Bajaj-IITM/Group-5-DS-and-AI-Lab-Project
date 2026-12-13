@@ -1,8 +1,9 @@
-"""Local HTTP service for persistent community review of uncertain sightings."""
+"""SQLAlchemy HTTP service for persistent community review of uncertain sightings."""
 
 import argparse
 import hashlib
 import json
+import os
 import secrets
 from datetime import datetime, timezone
 from getpass import getpass
@@ -14,10 +15,10 @@ from wsgiref.simple_server import make_server
 from zipfile import ZipFile
 
 from sqlalchemy import (
-    Column, ForeignKey, Index, Integer, LargeBinary, MetaData, Table, Text,
+    Column, ForeignKey, Index, Integer, JSON, LargeBinary, MetaData, Table, Text,
     and_, create_engine, event, func, select,
 )
-from sqlalchemy.engine import URL
+from sqlalchemy.exc import IntegrityError
 
 from serpentguard.community_voting import ROLE_WEIGHT, RULE_VERSION, SightingBallot
 from serpentguard.voting_evidence import (
@@ -37,8 +38,8 @@ SIGHTINGS = Table(
     Column("sequence", Integer, primary_key=True),
     Column("id", Text, nullable=False, unique=True),
     Column("reporter_id", Text, ForeignKey("users.id"), nullable=False),
-    Column("payload", Text, nullable=False),
-    Column("consensus", Text, nullable=False),
+    Column("payload", JSON, nullable=False),
+    Column("consensus", JSON, nullable=False),
     Column("status", Text, nullable=False, server_default="pending"),
 )
 VOTES = Table(
@@ -68,7 +69,7 @@ APPROVALS = Table(
     Column("revision", Integer, primary_key=True),
     Column("curator_id", Text, ForeignKey("training_curators.user_id"), nullable=False),
     Column("approved_at", Text, nullable=False),
-    Column("consensus", Text, nullable=False),
+    Column("consensus", JSON, nullable=False),
 )
 Index("review_feed", SIGHTINGS.c.status, SIGHTINGS.c.sequence)
 Index("current_votes", VOTES.c.sighting_id, VOTES.c.reviewer_id, VOTES.c.sequence)
@@ -81,11 +82,11 @@ INITIAL_CONSENSUS = {
 CONSENSUS_STATUSES = ("species_consensus", "genus_consensus")
 CURRENT_APPROVAL = and_(
     APPROVALS.c.sighting_id == SIGHTINGS.c.id,
-    APPROVALS.c.revision == func.json_extract(SIGHTINGS.c.consensus, "$.revision"),
+    APPROVALS.c.revision == SIGHTINGS.c.consensus["revision"].as_integer(),
 )
 TRAINING_ELIGIBLE = and_(
     SIGHTINGS.c.status.in_(CONSENSUS_STATUSES),
-    func.json_type(SIGHTINGS.c.payload, "$.training_consent") == "true",
+    SIGHTINGS.c.payload["training_consent"].as_boolean().is_(True),
 )
 
 
@@ -95,14 +96,18 @@ class RequestError(Exception):
         super().__init__(message)
 
 
-def create_database_engine(path):
-    engine = create_engine(URL.create("sqlite", database=str(path)))
-
-    @event.listens_for(engine, "engine_connect")
-    def enable_foreign_keys(connection):
-        connection.exec_driver_sql("PRAGMA foreign_keys = ON")
-        connection.commit()
-
+def create_database_engine(database):
+    """Create a SQLAlchemy engine from a URL or a local SQLite database path."""
+    database = str(database)
+    if "://" not in database:
+        database = f"sqlite:///{Path(database).resolve().as_posix()}"
+    engine = create_engine(database, pool_pre_ping=True)
+    if engine.dialect.name == "sqlite":
+        @event.listens_for(engine, "connect")
+        def enable_foreign_keys(connection, _record):
+            cursor = connection.cursor()
+            cursor.execute("PRAGMA foreign_keys = ON")
+            cursor.close()
     return engine
 
 
@@ -211,26 +216,43 @@ def create_sighting(db, user, data):
         except ValueError as exc:
             raise RequestError(400, str(exc)) from None
     data = {**data, "id": sighting_id, "captured_at": captured_at}
-    payload = json.dumps(data, sort_keys=True)
-    existing = db.execute(
-        select(SIGHTINGS.c.reporter_id, SIGHTINGS.c.payload).where(SIGHTINGS.c.id == sighting_id)
-    ).mappings().one_or_none()
-    if existing is not None:
+    payload = data
+
+    def replay():
+        existing = db.execute(
+            select(SIGHTINGS.c.reporter_id, SIGHTINGS.c.payload).where(SIGHTINGS.c.id == sighting_id)
+        ).mappings().one_or_none()
+        if existing is None:
+            return None
         if (existing["reporter_id"], existing["payload"]) != (user["id"], payload):
             raise RequestError(409, "Sighting ID already exists with different content")
         return 200, data
-    db.execute(SIGHTINGS.insert().values(
-        id=sighting_id, reporter_id=user["id"], payload=payload,
-        consensus=json.dumps(INITIAL_CONSENSUS), status="awaiting_evidence" if has_evidence else "pending",
-    ))
+
+    if (answer := replay()) is not None:
+        return answer
+    try:
+        # A concurrent retry can insert the same ID after the check above; the
+        # savepoint keeps the transaction usable so the retry is answered as one.
+        with db.begin_nested():
+            db.execute(SIGHTINGS.insert().values(
+                id=sighting_id, reporter_id=user["id"], payload=payload,
+                consensus=INITIAL_CONSENSUS, status="awaiting_evidence" if has_evidence else "pending",
+            ))
+    except IntegrityError:
+        if (answer := replay()) is not None:
+            return answer
+        raise
     return 201, data
 
 
-def get_sighting(db, sighting_id):
-    row = db.execute(
+def get_sighting(db, sighting_id, *, lock=False):
+    query = (
         select(SIGHTINGS.c.reporter_id, SIGHTINGS.c.consensus, SIGHTINGS.c.payload, SIGHTINGS.c.status)
         .where(SIGHTINGS.c.id == sighting_id)
-    ).mappings().one_or_none()
+    )
+    if lock:
+        query = query.with_for_update()
+    row = db.execute(query).mappings().one_or_none()
     if row is None:
         raise RequestError(404, "Sighting not found")
     return row
@@ -241,10 +263,12 @@ def evidence_path(sighting_id, slot):
 
 
 def put_evidence(db, user, sighting_id, slot, raw):
-    sighting = get_sighting(db, sighting_id)
+    # Locked so concurrent uploads to one sighting see each other's slots and
+    # the last one marks it ready.
+    sighting = get_sighting(db, sighting_id, lock=True)
     if sighting["reporter_id"] != user["id"]:
         raise RequestError(403, "Only the reporter can upload evidence")
-    manifest = json.loads(sighting["payload"]).get("evidence", [])
+    manifest = sighting["payload"].get("evidence", [])
     if slot >= len(manifest):
         raise RequestError(404, "Evidence slot not found")
     if hashlib.sha256(raw).hexdigest() != manifest[slot]["sha256"]:
@@ -297,7 +321,7 @@ def page(items, rows, limit):
 
 
 def public_capture(payload):
-    item = json.loads(payload)
+    item = dict(payload)
     item.pop("training_consent", None)
     if "evidence" in item:
         # Keep the model guesses for audit and let reviewers make their own identification.
@@ -351,7 +375,7 @@ def cast_vote(db, user, sighting_id, data):
     rank, label = data["rank"], data["label"]
     if not isinstance(rank, str) or not isinstance(label, str):
         raise RequestError(400, "rank and label must be strings")
-    sighting = get_sighting(db, sighting_id)
+    sighting = get_sighting(db, sighting_id, lock=True)
     if sighting["reporter_id"] == user["id"]:
         raise RequestError(403, "Reviewers cannot vote on their own sighting")
     if sighting["status"] == "awaiting_evidence":
@@ -364,7 +388,7 @@ def cast_vote(db, user, sighting_id, data):
     if existing is not None:
         if tuple(existing) != (sighting_id, user["id"], rank, label, previous_id):
             raise RequestError(409, "Vote ID already exists with different content")
-        return 200, json.loads(sighting["consensus"])
+        return 200, sighting["consensus"]
 
     latest_per_reviewer = (
         select(func.max(VOTES.c.sequence))
@@ -395,11 +419,11 @@ def cast_vote(db, user, sighting_id, data):
     ))
     result = ballot.result()
     consensus = {field: result[field] for field in INITIAL_CONSENSUS if field != "revision"}
-    consensus["revision"] = json.loads(sighting["consensus"])["revision"] + 1
+    consensus["revision"] = sighting["consensus"]["revision"] + 1
     consensus["rule_version"] = RULE_VERSION
     db.execute(
         SIGHTINGS.update().where(SIGHTINGS.c.id == sighting_id)
-        .values(consensus=json.dumps(consensus), status=consensus["status"])
+        .values(consensus=consensus, status=consensus["status"])
     )
     return 201, consensus
 
@@ -428,7 +452,7 @@ def training_review_feed(db, user, environ):
         .limit(limit + 1)
     ).mappings().all()
     items = [
-        {**public_capture(row["payload"]), "consensus": json.loads(row["consensus"])}
+        {**public_capture(row["payload"]), "consensus": row["consensus"]}
         for row in rows[:limit]
     ]
     return page(items, rows, limit)
@@ -440,11 +464,11 @@ def approve_for_training(db, user, sighting_id, data):
     revision = data["revision"]
     if type(revision) is not int or revision < 1:
         raise RequestError(400, "revision must be a positive integer")
-    sighting = get_sighting(db, sighting_id)
-    consensus = json.loads(sighting["consensus"])
+    sighting = get_sighting(db, sighting_id, lock=True)
+    consensus = sighting["consensus"]
     if revision != consensus["revision"]:
         raise RequestError(409, "Consensus revision has changed")
-    capture = json.loads(sighting["payload"])
+    capture = sighting["payload"]
     if sighting["status"] not in CONSENSUS_STATUSES or capture.get("training_consent") is not True:
         raise RequestError(409, "Training requires resolved consensus and explicit consent")
 
@@ -455,14 +479,14 @@ def approve_for_training(db, user, sighting_id, data):
     if existing is not None:
         return 200, {
             "sighting_id": sighting_id, "revision": revision, "curator_id": existing["curator_id"],
-            "approved_at": existing["approved_at"], "consensus": json.loads(existing["consensus"]),
+            "approved_at": existing["approved_at"], "consensus": existing["consensus"],
         }
 
     approval = {
         "sighting_id": sighting_id, "revision": revision, "curator_id": user["id"],
         "approved_at": datetime.now(timezone.utc).isoformat(),
     }
-    db.execute(APPROVALS.insert().values(**approval, consensus=json.dumps(consensus)))
+    db.execute(APPROVALS.insert().values(**approval, consensus=consensus))
     return 201, {**approval, "consensus": consensus}
 
 
@@ -478,7 +502,7 @@ def write_training_archive(db, archive):
     ).mappings()
     manifest = []
     for record in records:
-        capture = json.loads(record["payload"])
+        capture = record["payload"]
         images = db.execute(
             select(EVIDENCE.c.slot, EVIDENCE.c.jpeg).where(EVIDENCE.c.sighting_id == record["id"])
             .order_by(EVIDENCE.c.slot)
@@ -493,7 +517,7 @@ def write_training_archive(db, archive):
             exported_images.append({
                 "slot": slot, "path": path, "sha256": hashlib.sha256(jpeg).hexdigest(),
             })
-        snapshot = json.loads(record["consensus"])
+        snapshot = record["consensus"]
         manifest.append(json.dumps({
             "schema_version": 1,
             "sighting_id": record["id"],
@@ -512,7 +536,6 @@ def export_training(path, output, token):
         SCHEMA.create_all(engine)
         with engine.begin() as db:
             # Read approvals, consensus and image bytes from the same database snapshot.
-            db.exec_driver_sql("BEGIN")
             user = authenticate(db, {"HTTP_AUTHORIZATION": f"Bearer {token}"})
             require_curator(db, user)
             with output.open("xb") as destination:
@@ -544,7 +567,7 @@ def dispatch(db, user, environ, data):
         if parts[3] == "my-vote" and method == "GET":
             return 200, my_vote(db, user, sighting_id)
         if parts[3] == "consensus" and method == "GET":
-            return 200, json.loads(get_sighting(db, sighting_id)["consensus"])
+            return 200, get_sighting(db, sighting_id)["consensus"]
         if parts[3] == "approve-for-training" and method == "POST":
             return approve_for_training(db, user, sighting_id, data)
     if len(parts) == 5 and parts[1] == "sightings" and parts[3] == "evidence":
@@ -565,18 +588,20 @@ def make_app(path):
 
     def application(environ, start_response):
         try:
-            with engine.begin() as db:
-                user = authenticate(db, environ)
-                data = None
-                method = environ["REQUEST_METHOD"]
-                if method == "POST":
-                    data = read_json(environ)
-                elif method == "PUT":
-                    data = read_body(environ, "image/jpeg", MAX_EVIDENCE_BYTES)
-                if method in ("POST", "PUT"):
-                    # Serialize offline replays and vote replacements before reading their state.
-                    db.exec_driver_sql("BEGIN IMMEDIATE")
-                status, body = dispatch(db, user, environ, data)
+            method = environ["REQUEST_METHOD"]
+            if method == "GET" and environ.get("PATH_INFO") == "/healthz":
+                with engine.connect() as db:
+                    db.execute(select(1))
+                status, body = HTTPStatus.OK, {"status": "ok"}
+            else:
+                with engine.begin() as db:
+                    user = authenticate(db, environ)
+                    data = None
+                    if method == "POST":
+                        data = read_json(environ)
+                    elif method == "PUT":
+                        data = read_body(environ, "image/jpeg", MAX_EVIDENCE_BYTES)
+                    status, body = dispatch(db, user, environ, data)
         except RequestError as exc:
             status, body = exc.status, {"error": str(exc)}
         status = HTTPStatus(status)
@@ -599,7 +624,7 @@ def make_app(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", type=Path, required=True)
+    parser.add_argument("--db", default=os.environ.get("DATABASE_URL", "community.sqlite3"))
     commands = parser.add_subparsers(dest="command", required=True)
     user_parser = commands.add_parser("add-user")
     user_parser.add_argument("role", choices=ROLE_WEIGHT)
@@ -618,8 +643,8 @@ def main():
             parser.exit(1, f"{exc}\n")
         print(f"Exported {count} approved sightings to {args.output}")
     else:
-        with make_server("127.0.0.1", args.port, make_app(args.db)) as server:
-            print(f"Listening on http://127.0.0.1:{server.server_port}", flush=True)
+        with make_server(os.environ.get("HOST", "0.0.0.0"), args.port, make_app(args.db)) as server:
+            print(f"Listening on {os.environ.get('HOST', '0.0.0.0')}:{server.server_port}", flush=True)
             server.serve_forever()
 
 
