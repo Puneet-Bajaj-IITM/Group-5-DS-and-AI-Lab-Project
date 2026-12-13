@@ -51,6 +51,8 @@ The model uses the GPU when the phone supports it and falls back to the CPU on a
 
 Answers stream to the screen as Gemma writes them, and they are not checked. Sources are the `[n]` markers in the text that point at a passage the search found. If the model is missing or fails before it writes anything, the chat shows quoted source extracts instead. The "Safety check" switch in the chat history drawer (off by default, saved on the phone) brings back the checked mode: the whole answer is written first, checked against the sources and repaired or replaced, and then shown. Existing saved questions migrate automatically and can be sent with Retry.
 
+The two modes use two prompts. With the check on, the model gets the strict prompt (answer only from the sources, at most six short sentences) and five passages. With the check off it gets an open prompt: sources first, cited like [1], plus short general knowledge marked "(general knowledge)", up to about ten sentences and a follow-up suggestion, and up to eight passages (fewer if the prompt would pass about 3,000 tokens). The safety rules are the same in both.
+
 ## The model
 
 The path from photo to verdict is a Dart port of the model bundle's `reference_pipeline.py` (`lib/inference/`). The full write-up is [section 7.10 of the Milestone 4 report](../documentation/milestone%204/project-report.md#710-the-model-in-the-app).

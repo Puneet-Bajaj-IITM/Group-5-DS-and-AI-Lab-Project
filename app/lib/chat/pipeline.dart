@@ -31,6 +31,7 @@ class ChatResponse {
     Map<String, dynamic>? guardrail,
     this.fallbackUsed = false,
     this.timingsMs = const {},
+    this.passagesSent = 0,
   }) : guardrail = guardrail ?? {};
 
   String route;
@@ -42,6 +43,9 @@ class ChatResponse {
   Map<String, dynamic> guardrail;
   bool fallbackUsed;
   Map<String, int> timingsMs;
+
+  /// How many passages went into the prompt (not saved; for the timing log).
+  int passagesSent;
 
   Map<String, dynamic> toJson() => {
     'route': route,
@@ -70,7 +74,7 @@ final _referring = pyRegExp(
 final _citationMark = pyRegExp(citationSource);
 
 class ChatPipeline {
-  ChatPipeline(this.pack, this.linker, this.llm, {List<Map<String, dynamic>>? cards, this.k = 5, this.filters = const Filters()})
+  ChatPipeline(this.pack, this.linker, this.llm, {List<Map<String, dynamic>>? cards, this.k = 5, this.openK = 8, this.filters = const Filters()})
     : cards = cards ?? pack.cards;
 
   final KnowledgePack pack;
@@ -78,15 +82,18 @@ class ChatPipeline {
   ChatLlm llm;
   final List<Map<String, dynamic>> cards;
   final int k;
+
+  /// Passages retrieved when the safety check is off (the open prompt has room for more).
+  final int openK;
   final Filters filters;
 
-  List<Hit> retrieve(QueryInfo info) {
+  List<Hit> retrieve(QueryInfo info, {int? limit}) {
     var query = info.english;
     if (info.speciesIds.isNotEmpty) {
       // make the species explicit for the retriever too
       query += ' ${info.speciesIds.map(linker.name).join(' ')}';
     }
-    return pack.search(query, k: k, filters: filters, speciesIds: info.speciesIds, topics: info.topics);
+    return pack.search(query, k: limit ?? k, filters: filters, speciesIds: info.speciesIds, topics: info.topics);
   }
 
   /// [identification] is the last captured snake as {species_id, confidence, is_demo} (or null).
@@ -131,7 +138,7 @@ class ChatPipeline {
 
     onStage?.call(ChatStage.searching);
     var t = start.elapsedMilliseconds;
-    final hits = retrieve(info);
+    final hits = retrieve(info, limit: check ? k : openK);
     timings['retrieve'] = start.elapsedMilliseconds - t;
     response.retrieved = [
       for (var n = 1; n <= hits.length; n++)
@@ -152,7 +159,10 @@ class ChatPipeline {
     }
     var answer = '';
     try {
-      if (hits.isNotEmpty) answer = await llm.chat(buildMessages(info, hits, history: history));
+      if (hits.isNotEmpty) {
+        answer = await llm.chat(buildMessages(info, hits, history: history));
+        response.passagesSent = hits.length;
+      }
     } on ChatLlmException catch (error) {
       answer = '';
       response.guardrail = {
@@ -222,9 +232,12 @@ class ChatPipeline {
     var answer = '';
     var failed = false;
     String? failure;
+    // The open prompt and up to [openK] passages, trimmed to fit the model's window.
+    hits = fitPassages(info, hits, history: history, open: true);
     if (hits.isNotEmpty) {
+      response.passagesSent = hits.length;
       try {
-        await for (final text in llm.chatStream(buildMessages(info, hits, history: history))) {
+        await for (final text in llm.chatStream(buildMessages(info, hits, history: history, open: true))) {
           answer = text;
           if (text.isNotEmpty) {
             timings.putIfAbsent('first_text', () => start.elapsedMilliseconds);
