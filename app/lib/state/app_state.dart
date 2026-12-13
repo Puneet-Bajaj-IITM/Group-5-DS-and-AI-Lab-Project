@@ -80,6 +80,7 @@ class AppState extends ChangeNotifier {
   /// The optional "Check online" (uploads the photo to the Hugging Face Space). Off unless the person turns it on.
   bool onlineCheck = false;
   String? alertsError;
+  String snakeLanguage = 'en';
 
   /// Set when a new alert arrives; the shell shows it once and clears it.
   ReceivedAlert? incoming;
@@ -90,6 +91,7 @@ class AppState extends ChangeNotifier {
   static const _kAlertsOn = 'alerts.on';
   static const _kRelayOn = 'alerts.relay';
   static const _kOnlineCheck = 'check.online';
+  static const _kSnakeLanguage = 'snake_name_lang';
 
   Future<void> init() async {
     contacts = _store.readList(_kContacts, Contact.fromJson);
@@ -97,6 +99,8 @@ class AppState extends ChangeNotifier {
     lastCapture = LastCapture.tryParse(_store.readMap(_kLastCapture));
     relayOn = _store.getBool(_kRelayOn, fallback: true);
     onlineCheck = _store.getBool(_kOnlineCheck);
+    snakeLanguage = _store.getString(_kSnakeLanguage) ?? 'en';
+    if (!Species.displayLanguages.containsKey(snakeLanguage)) snakeLanguage = 'en';
     final cache = _hospitals.cached();
     hospitals = cache.hospitals;
     hospitalsFetched = cache.fetched;
@@ -113,6 +117,15 @@ class AppState extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------- location
+
+  String speciesName(Species s) => s.nameForLanguage(snakeLanguage);
+
+  Future<void> setSnakeLanguage(String code) async {
+    if (!Species.displayLanguages.containsKey(code) || snakeLanguage == code) return;
+    snakeLanguage = code;
+    await _store.setString(_kSnakeLanguage, code);
+    notifyListeners();
+  }
 
   Future<void> refreshLocation({bool request = true}) async {
     locationStatus = await _location.ensurePermission(request: request);

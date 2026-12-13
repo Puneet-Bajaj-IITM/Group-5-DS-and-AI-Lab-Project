@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../app.dart';
+import '../models/species.dart';
 import '../services/location_service.dart';
 import '../state/app_state.dart';
 import '../util/geo.dart';
@@ -262,6 +263,13 @@ class _IdentifyScreenState extends State<IdentifyScreen> {
                         label: s.alertsOn ? 'Nearby alerts on' : 'Nearby alerts off',
                         ok: s.alertsOn,
                       ),
+                      StatusPill(
+                        onDark: true,
+                        icon: Icons.translate_rounded,
+                        label: 'Names: ${Species.displayLanguages[s.snakeLanguage] ?? 'English'}',
+                        ok: true,
+                        onTap: () => showSnakeLanguagePicker(context),
+                      ),
                     ]),
                   ],
                 ),
@@ -367,7 +375,7 @@ class _IdentifyScreenState extends State<IdentifyScreen> {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    Text(sp?.displayName ?? 'Unidentified snake',
+                                    Text(sp == null ? 'Unidentified snake' : s.speciesName(sp),
                                         style: text.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
                                     const SizedBox(height: 4),
                                     Row(children: [

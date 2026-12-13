@@ -1,9 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../inference/image_ops.dart' show PixelBox;
+import '../models/species.dart';
 import '../models/verdict.dart';
+import '../state/app_state.dart';
 import '../ui/brand.dart';
 
 /// Colours that mean the same thing on every screen.
@@ -419,5 +422,59 @@ class _BoxPainter extends CustomPainter {
       if (a[i] != b[i]) return false;
     }
     return true;
+  }
+}
+
+/// Reads the preferred snake display language from [AppState] when present,
+/// falling back to `'en'` in standalone widget tests.
+String snakeLanguageOf(BuildContext context) {
+  try {
+    return context.select<AppState, String>((s) => s.snakeLanguage);
+  } catch (_) {
+    return 'en';
+  }
+}
+
+/// Lets the user choose English or one of the Indian regional languages for
+/// snake names shown during identification and on cards.
+Future<void> showSnakeLanguagePicker(BuildContext context) async {
+  final state = context.read<AppState>();
+  final picked = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: ListView(
+        shrinkWrap: true,
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
+            child: Text(
+              'Snake name language',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text(
+              'Used when naming snakes in live camera, photos, and videos. '
+              'Falls back to English when a regional name is not available.',
+              style: TextStyle(fontSize: 13),
+            ),
+          ),
+          for (final entry in Species.displayLanguages.entries)
+            ListTile(
+              leading: Icon(
+                state.snakeLanguage == entry.key ? Icons.radio_button_checked : Icons.radio_button_off,
+                color: state.snakeLanguage == entry.key ? Theme.of(context).colorScheme.primary : null,
+              ),
+              title: Text(entry.value),
+              onTap: () => Navigator.pop(context, entry.key),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (picked != null) {
+    await state.setSnakeLanguage(picked);
   }
 }

@@ -324,13 +324,12 @@ class _ResultScreenState extends State<ResultScreen> {
 
 /// What a snake's box says: its top species and percentage, or no species
 /// when the verdict is "could be dangerous".
-String _snakeLabel(Identification id) {
+String _snakeLabel(Identification id, [String lang = 'en']) {
   if (id.verdict == Verdict.unknown) return 'Snake · not sure';
   final top = id.top.firstOrNull;
   if (top == null) return 'Snake';
-  return top.probability.isNaN
-      ? top.species.displayName
-      : '${top.species.displayName} · ${(top.probability * 100).round()}%';
+  final name = top.species.nameForLanguage(lang);
+  return top.probability.isNaN ? name : '$name · ${(top.probability * 100).round()}%';
 }
 
 /// "N snakes in this photo", one row per snake with its label and verdict.
@@ -355,7 +354,7 @@ class _SnakeList extends StatelessWidget {
               child: Row(children: [
                 Icon(Icons.crop_square_rounded, size: 18, color: VerdictStyle.of(snake.verdict).background),
                 const SizedBox(width: 8),
-                Expanded(child: Text(_snakeLabel(snake))),
+                Expanded(child: Text(_snakeLabel(snake, snakeLanguageOf(context)))),
                 Text(snake.verdict.title, style: const TextStyle(fontWeight: FontWeight.w700)),
               ]),
             ),
@@ -387,7 +386,7 @@ class _SpeciesRow extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    sp.displayName,
+                    sp.nameForLanguage(snakeLanguageOf(context)),
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 16,
@@ -554,7 +553,12 @@ class _PhotoWithBox extends StatelessWidget {
     final size = w == null || h == null ? null : Size(w.toDouble(), h.toDouble());
     final aspect = size == null ? 4 / 3 : (size.width / size.height).clamp(0.6, 1.9);
     OverlayBox overlay(PixelBox b, Identification snake, {bool main = false}) =>
-        OverlayBox(b, VerdictStyle.of(snake.verdict).background, label: _snakeLabel(snake), main: main);
+        OverlayBox(
+          b,
+          VerdictStyle.of(snake.verdict).background,
+          label: _snakeLabel(snake, snakeLanguageOf(context)),
+          main: main,
+        );
     return ClipRRect(
       borderRadius: BorderRadius.circular(22),
       child: ColoredBox(

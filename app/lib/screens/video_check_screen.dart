@@ -3,6 +3,10 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+<<<<<<< HEAD
+=======
+import 'package:path_provider/path_provider.dart';
+>>>>>>> 21c6411 (Fix live box bounds, save video sightings, add common & regional snake names)
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 
@@ -40,6 +44,7 @@ class _VideoCheckScreenState extends State<VideoCheckScreen> {
   ui.Image? _frame;
   VideoStep? _latest;
   bool _converting = false;
+  bool _savedSighting = false;
 
   @override
   void initState() {
@@ -90,10 +95,15 @@ class _VideoCheckScreenState extends State<VideoCheckScreen> {
   Future<void> _ready(VideoAnalysis a) async {
     if (!mounted) return;
     setState(() => _analysis = a);
-    // The answer at the end of the clip is what the chat talks about next.
+    // The answer at the end of the clip is what the chat talks about next, and
+    // is saved to local sighting history.
     final finalAnswer = a.finalShown;
     if (finalAnswer != null && finalAnswer.snakeFound) {
       unawaited(context.read<AppState>().rememberCapture(finalAnswer, source: CaptureSource.video));
+      if (!_savedSighting) {
+        _savedSighting = true;
+        unawaited(_recordVideoSighting(finalAnswer));
+      }
     }
     final player = VideoPlayerController.file(File(widget.path));
     try {
@@ -112,6 +122,27 @@ class _VideoCheckScreenState extends State<VideoCheckScreen> {
       await player.dispose();
       if (mounted) setState(() => _playerFailed = true);
     }
+  }
+
+  Future<void> _recordVideoSighting(Identification id) async {
+    String? thumbPath;
+    final frame = _frame;
+    if (frame != null) {
+      try {
+        final data = await frame.toByteData(format: ui.ImageByteFormat.png);
+        if (data != null) {
+          final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/sightings');
+          await dir.create(recursive: true);
+          final file = File('${dir.path}/${DateTime.now().millisecondsSinceEpoch}.png');
+          await file.writeAsBytes(data.buffer.asUint8List(), flush: true);
+          thumbPath = file.path;
+        }
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    try {
+      await context.read<AppState>().saveSighting(id, photoPath: thumbPath);
+    } catch (_) {}
   }
 
   void _onTick() {
@@ -184,7 +215,10 @@ class _VideoCheckScreenState extends State<VideoCheckScreen> {
           child: Stack(fit: StackFit.expand, children: [
             media,
             if (frameSize != null && step!.snakes.length >= 2)
-              SnakeBoxesOverlay(imageSize: frameSize, boxes: [for (final s in step.snakes) _snakeBox(s)])
+              SnakeBoxesOverlay(
+                imageSize: frameSize,
+                boxes: [for (final s in step.snakes) _snakeBox(s, snakeLanguageOf(context))],
+              )
             else if (frameSize != null && step!.frame.gate.snake)
               SnakeBoxesOverlay(
                 imageSize: frameSize,
@@ -243,7 +277,11 @@ class _VideoCheckScreenState extends State<VideoCheckScreen> {
         const Text('Still identifying at the end: the frames never agreed on one snake, or there was no snake. '
             'Keep away anyway.')
       else ...[
-        VerdictBanner(verdict: finalId.verdict, reason: _reason(finalId), snakeFound: finalId.snakeFound),
+        VerdictBanner(
+          verdict: finalId.verdict,
+          reason: _reason(finalId, snakeLanguageOf(context)),
+          snakeFound: finalId.snakeFound,
+        ),
         const SizedBox(height: 12),
         if (finalId.verdict.escalate)
           EmergencyButton(
@@ -274,12 +312,12 @@ class _VideoCheckScreenState extends State<VideoCheckScreen> {
     ];
   }
 
-  static String _reason(Identification id) {
+  static String _reason(Identification id, String lang) {
     final s = id.topSpecies;
     final fb = id.genusFallback;
     final extra = id.verdict == Verdict.unknown && fb != null
         ? ' · likely genus $fb'
-        : (s != null && id.verdict != Verdict.notListed ? ' · ${s.displayName}' : '');
+        : (s != null && id.verdict != Verdict.notListed ? ' · ${s.nameForLanguage(lang)}' : '');
     return '${id.reason}$extra';
   }
 }
@@ -301,9 +339,10 @@ class VideoHud extends StatelessWidget {
     if (s == null) return const SizedBox.shrink();
     final shown = _snakeAnswer(s.shown);
     final style = shown == null ? null : VerdictStyle.of(shown.verdict);
+    final lang = snakeLanguageOf(context);
     final text = shown == null
         ? (s.frame.gate.snake ? identifyingText : 'Looking for a snake…')
-        : '${shown.verdict.title} · ${shown.topSpecies?.displayName ?? shown.reason}';
+        : '${shown.verdict.title} · ${shown.topSpecies?.nameForLanguage(lang) ?? shown.reason}';
     return Align(
       alignment: Alignment.topLeft,
       child: Container(
@@ -402,12 +441,12 @@ class _Timeline extends StatelessWidget {
 Identification? _snakeAnswer(Identification? shown) => shown != null && shown.snakeFound ? shown : null;
 
 /// A snake with several in view: its own colour and name, "Identifying…" until its own lock settles.
-OverlayBox _snakeBox(SnakeLabel s) {
+OverlayBox _snakeBox(SnakeLabel s, [String lang = 'en']) {
   final id = _snakeAnswer(s.id);
   return OverlayBox(
     s.box,
     id == null ? Brand.venom : VerdictStyle.of(id.verdict).background,
-    label: id == null ? identifyingText : id.topSpecies?.displayName ?? id.verdict.title,
+    label: id == null ? identifyingText : id.topSpecies?.nameForLanguage(lang) ?? id.verdict.title,
     main: id != null,
   );
 }

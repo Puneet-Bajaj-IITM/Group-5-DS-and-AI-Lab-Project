@@ -263,61 +263,73 @@ class _LiveReviewScreenState extends State<LiveReviewScreen>
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.black,
-    body: Stack(
-      fit: StackFit.expand,
-      children: [
-        Positioned.fill(
-          child: _camera?.value.isInitialized == true
-              ? _buildFullScreenPreview(_camera!)
-              : Center(
-                  child: Text(
-                    _error ?? 'Opening camera…',
-                    style: const TextStyle(color: Colors.white),
-                    textAlign: TextAlign.center,
+  Widget build(BuildContext context) {
+    final lang = snakeLanguageOf(context);
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: _camera?.value.isInitialized == true
+                ? _buildFullScreenPreview(_camera!, lang)
+                : Center(
+                    child: Text(
+                      _error ?? 'Opening camera…',
+                      style: const TextStyle(color: Colors.white),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
-                ),
-        ),
-        Positioned.fill(
-          child: SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Material(
-                        color: Colors.black54,
-                        shape: const CircleBorder(),
-                        child: IconButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.arrow_back, color: Colors.white),
-                          tooltip: 'Back',
+          ),
+          Positioned.fill(
+            child: SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Material(
+                          color: Colors.black54,
+                          shape: const CircleBorder(),
+                          child: IconButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            icon: const Icon(Icons.arrow_back, color: Colors.white),
+                            tooltip: 'Back',
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _live != null
-                            ? GestureDetector(
-                                onLongPress: () => setState(() => _diagnostics = !_diagnostics),
-                                child: _LiveStatus(text: _liveText(_view), verdict: _liveVerdict(_view)),
-                              )
-                            : _LiveStatus(
-                                text: _classifier == null
-                                    ? 'Live model not connected in this build. Preview and evidence capture are available.'
-                                    : _identification == null
-                                    ? (_lastFrame?.gate.snake == true ? snakeInViewIdentifying : 'Looking for a snake…')
-                                    : !_identification!.snakeFound
-                                    ? 'No snake detected. This does not mean the area is safe.'
-                                    : '${_identification!.verdict.title} · ${_identification!.topSpecies?.displayName ?? _identification!.reason}',
-                                verdict: _identification?.snakeFound == true ? _identification!.verdict : null,
-                              ),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _live != null
+                              ? GestureDetector(
+                                  onLongPress: () => setState(() => _diagnostics = !_diagnostics),
+                                  child: _LiveStatus(text: _liveText(_view, lang), verdict: _liveVerdict(_view)),
+                                )
+                              : _LiveStatus(
+                                  text: _classifier == null
+                                      ? 'Live model not connected in this build. Preview and evidence capture are available.'
+                                      : _identification == null
+                                      ? (_lastFrame?.gate.snake == true ? snakeInViewIdentifying : 'Looking for a snake…')
+                                      : !_identification!.snakeFound
+                                      ? 'No snake detected. This does not mean the area is safe.'
+                                      : '${_identification!.verdict.title} · ${_identification!.topSpecies?.nameForLanguage(lang) ?? _identification!.reason}',
+                                  verdict: _identification?.snakeFound == true ? _identification!.verdict : null,
+                                ),
+                        ),
+                        const SizedBox(width: 8),
+                        Material(
+                          color: Colors.black54,
+                          shape: const CircleBorder(),
+                          child: IconButton(
+                            onPressed: () => showSnakeLanguagePicker(context),
+                            icon: const Icon(Icons.translate_rounded, color: Colors.white),
+                            tooltip: 'Snake name language',
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
                   child: Container(
@@ -454,29 +466,30 @@ class _LiveReviewScreenState extends State<LiveReviewScreen>
             ),
           ),
         ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 
   /// Sizes the camera preview to its oriented aspect ratio (e.g. 9:16 in
   /// portrait, rather than the sensor's landscape ratio) and covers the full
   /// screen so the preview and its overlaid snake boxes stay aligned.
-  Widget _buildFullScreenPreview(CameraController camera) {
+  Widget _buildFullScreenPreview(CameraController camera, String lang) {
     final orientation = camera.value.lockedCaptureOrientation ?? camera.value.deviceOrientation;
     final isLandscape = orientation == DeviceOrientation.landscapeLeft ||
         orientation == DeviceOrientation.landscapeRight;
     final previewRatio = isLandscape ? camera.value.aspectRatio : 1 / camera.value.aspectRatio;
     final overlay = _live != null
-        ? _liveBoxes(_view)
+        ? _liveBoxes(_view, lang)
         : _lastFrame?.gate.snake == true &&
             _lastFrame!.gate.box != null &&
             _identification?.snakeFound == true
         ? SnakeBoxOverlay(
             box: _lastFrame!.gate.box!,
             imageSize: Size(_lastFrame!.width.toDouble(), _lastFrame!.height.toDouble()),
-            fit: BoxFit.fill,
+            fit: BoxFit.cover,
             color: VerdictStyle.of(_identification!.verdict).background,
-            label: _identification!.topSpecies?.displayName ?? _identification!.verdict.title,
+            label: _identification!.topSpecies?.nameForLanguage(lang) ?? _identification!.verdict.title,
           )
         : null;
 
@@ -493,28 +506,34 @@ class _LiveReviewScreenState extends State<LiveReviewScreen>
           w = size.width;
           h = w / previewRatio;
         }
-        return ClipRect(
-          child: OverflowBox(
-            minWidth: w,
-            maxWidth: w,
-            minHeight: h,
-            maxHeight: h,
-            alignment: Alignment.center,
-            child: CameraPreview(camera, child: overlay),
-          ),
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            ClipRect(
+              child: OverflowBox(
+                minWidth: w,
+                maxWidth: w,
+                minHeight: h,
+                maxHeight: h,
+                alignment: Alignment.center,
+                child: CameraPreview(camera),
+              ),
+            ),
+            ?overlay,
+          ],
         );
       },
     );
   }
 
   /// The same wording identifyFrame's answers get below.
-  String _liveText(LiveView? v) {
+  String _liveText(LiveView? v, String lang) {
     final id = v?.identification;
     if (v == null || !v.answered || id == null) {
       return v?.snakeInView == true ? snakeInViewIdentifying : 'Looking for a snake…';
     }
     if (!id.snakeFound) return 'No snake detected. This does not mean the area is safe.';
-    return '${id.verdict.title} · ${id.topSpecies?.displayName ?? id.reason}';
+    return '${id.verdict.title} · ${id.topSpecies?.nameForLanguage(lang) ?? id.reason}';
   }
 
   Verdict? _liveVerdict(LiveView? v) =>
@@ -525,7 +544,7 @@ class _LiveReviewScreenState extends State<LiveReviewScreen>
   /// other long objects, so a box it has not confirmed is never drawn: an
   /// unconfirmed box would read as a result. Tracking still runs on every
   /// frame; this only decides what is drawn.
-  Widget? _liveBoxes(LiveView? v) {
+  Widget? _liveBoxes(LiveView? v, String lang) {
     if (v == null || v.tracks.isEmpty || v.width == 0) return null;
     final verdict = _liveVerdict(v);
     final boxes = <OverlayBox>[];
@@ -533,26 +552,27 @@ class _LiveReviewScreenState extends State<LiveReviewScreen>
       final named = v.names[t.id];
       if (named != null) {
         // Several snakes: each one is confirmed and named on its own.
-        if (named.snakeFound) boxes.add(_confirmedBox(t, named));
+        if (named.snakeFound) boxes.add(_confirmedBox(t, named, lang));
       } else if (v.names.isEmpty && t.id == v.mainTrack && verdict != null) {
         // The snake the verdict is about.
-        boxes.add(_confirmedBox(t, v.identification!));
+        boxes.add(_confirmedBox(t, v.identification!, lang));
       }
     }
     if (boxes.isEmpty) return null;
     return SnakeBoxesOverlay(
       imageSize: Size(v.width.toDouble(), v.height.toDouble()),
-      fit: BoxFit.fill,
+      fit: BoxFit.cover,
       boxes: boxes,
     );
   }
 
-  OverlayBox _confirmedBox(Track t, Identification id) => OverlayBox(
+  OverlayBox _confirmedBox(Track t, Identification id, String lang) => OverlayBox(
         t.box,
         VerdictStyle.of(id.verdict).background,
-        label: id.topSpecies?.displayName ?? id.verdict.title,
+        label: id.topSpecies?.nameForLanguage(lang) ?? id.verdict.title,
         main: true,
       );
+}
 
   @override
   void dispose() {

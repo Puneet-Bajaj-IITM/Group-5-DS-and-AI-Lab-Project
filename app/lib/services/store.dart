@@ -40,4 +40,7 @@ class Store {
 
   bool getBool(String key, {bool fallback = false}) => _prefs.getBool(key) ?? fallback;
   Future<void> setBool(String key, bool value) => _prefs.setBool(key, value);
+
+  String? getString(String key) => _prefs.getString(key);
+  Future<void> setString(String key, String value) => _prefs.setString(key, value);
 }

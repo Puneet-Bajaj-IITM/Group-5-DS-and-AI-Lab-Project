@@ -45,6 +45,23 @@ class Species {
 
   String get displayName => commonName ?? name;
 
+  /// Returns the snake's name in [langCode] (`'en'` or one of
+  /// [RegionalName.languages]), falling back to [displayName] if that language
+  /// has no regional entry for this species.
+  String nameForLanguage(String langCode) {
+    if (langCode != 'en') {
+      for (final r in regionalNames) {
+        if (r.lang == langCode) return '${r.name} (${r.latin})';
+      }
+    }
+    return displayName;
+  }
+
+  static const displayLanguages = {
+    'en': 'English',
+    ...RegionalName.languages,
+  };
+
   /// "Spectacled (Indian) cobra (Naja naja)" or just the scientific name.
   String get fullName => commonName == null ? name : '$commonName ($name)';
 }
