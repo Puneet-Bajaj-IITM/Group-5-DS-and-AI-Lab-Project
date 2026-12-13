@@ -89,6 +89,19 @@ class ChatEngine extends ChangeNotifier {
     await models.refresh();
   }
 
+  /// Loads the chat model ahead of the first question (it takes ~15 s) and runs one tiny generation so the GPU
+  /// is ready too. Does nothing when the model is not installed. Never throws. A question asked meanwhile waits
+  /// for it and shows "Loading the chat model…".
+  Future<void> warmUp() async {
+    try {
+      if (!models.ready) return;
+      final llm = _currentLlm();
+      if (llm is GemmaLlm) await llm.warmUp();
+    } catch (error) {
+      debugPrint('Chat model: warm-up failed ($error)');
+    }
+  }
+
   ChatLlm _currentLlm() {
     final path = models.ready ? models.path : null;
     if (path == null) {
@@ -103,12 +116,12 @@ class ChatEngine extends ChangeNotifier {
         llm.onLoading = () {
           modelLoading = true;
           _onStatus?.call('Loading the chat model…');
-          notifyListeners();
+          if (!_disposed) notifyListeners();
         };
         llm.onLoaded = (_) {
           modelLoading = false;
           if (_stageText != null) _onStatus?.call(_stageText!);
-          notifyListeners();
+          if (!_disposed) notifyListeners();
         };
       }
       _llm = llm;
@@ -148,7 +161,7 @@ class ChatEngine extends ChangeNotifier {
             ChatStage.searching => 'Searching guidance…',
             ChatStage.writing => pipeline.llm is NoModelLlm ? 'Finding sources…' : 'Writing answer…',
           };
-          onStatus?.call(_stageText!);
+          onStatus?.call(modelLoading ? 'Loading the chat model…' : _stageText!);
         },
       );
       debugPrint(

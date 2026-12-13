@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app.dart';
 import '../chat/chat_engine.dart';
+import '../chat/markdown_lite.dart';
 import '../chat/model_manager.dart';
 import '../models/chat.dart';
 import '../models/last_capture.dart';
@@ -45,6 +46,8 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _storageError = false;
   bool _ready = false;
   bool _showLatest = false;
+  bool _prepared = false;
+  bool _modelWasReady = false;
 
   /// The snake a new chat is about: the one passed in, else the last capture.
   LastCapture? _defaultCapture() {
@@ -70,7 +73,13 @@ class _ChatScreenState extends State<ChatScreen> {
     super.initState();
     _conversation = _newConversation();
     _engine.addListener(_refresh);
-    _engine.prepare();
+    _engine.prepare().then((_) {
+      if (!mounted) return;
+      _prepared = true;
+      _modelWasReady = _engine.models.ready;
+      // Load the model now, so the first question does not wait for it.
+      _engine.warmUp();
+    });
     _input.addListener(_refresh);
     _scroll.addListener(_onScroll);
     _loadHistory();
@@ -102,7 +111,13 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _refresh() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    // The model just finished downloading (or was copied in): load it now as well.
+    if (_prepared && !_modelWasReady && _engine.models.ready) {
+      _modelWasReady = true;
+      _engine.warmUp();
+    }
+    setState(() {});
   }
 
   void _onScroll() {
@@ -332,46 +347,78 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Widget _answerText(ChatReply reply) {
-    final spans = <InlineSpan>[];
-    final pattern = RegExp(r'\[(\d{1,2})\]');
-    var end = 0;
-    for (final match in pattern.allMatches(reply.answer)) {
-      spans.add(TextSpan(text: reply.answer.substring(end, match.start)));
-      final sources = reply.citations.where(
-        (source) => source['n'].toString() == match.group(1),
+  Widget _answerText(ChatReply reply) =>
+      SelectionArea(child: _markdown(reply.answer, citations: reply.citations));
+
+  /// The answer's Markdown (see markdown_lite.dart) as widgets. With [citations] the `[n]` markers that match a
+  /// source are tappable; without them (while the answer is still being written) they stay plain text.
+  Widget _markdown(String text, {List<Map<String, dynamic>>? citations}) {
+    final theme = Theme.of(context);
+    final base = theme.textTheme.bodyLarge?.copyWith(height: 1.5);
+    final blocks = parseMarkdownLite(text);
+
+    InlineSpan span(MdSpan part, TextStyle? style) {
+      final shown = style?.copyWith(
+        fontWeight: part.bold ? FontWeight.w700 : null,
+        fontStyle: part.italic ? FontStyle.italic : null,
+        fontFamily: part.code ? 'monospace' : null,
+        backgroundColor: part.code ? theme.colorScheme.surfaceContainerHighest : null,
       );
-      if (sources.isEmpty) {
-        spans.add(TextSpan(text: match.group(0)));
-      } else {
-        final source = sources.first;
-        spans.add(
-          WidgetSpan(
+      final n = part.citation;
+      if (n != null && citations != null) {
+        final sources = citations.where((source) => source['n'].toString() == '$n');
+        if (sources.isNotEmpty) {
+          final source = sources.first;
+          return WidgetSpan(
             alignment: PlaceholderAlignment.middle,
             child: InkWell(
               onTap: () => _showSource(source),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                 child: Text(
-                  match.group(0)!,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  part.text,
+                  style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
-          ),
-        );
+          );
+        }
       }
-      end = match.end;
+      return TextSpan(text: part.text, style: shown);
     }
-    spans.add(TextSpan(text: reply.answer.substring(end)));
-    return SelectionArea(
-      child: Text.rich(
-        TextSpan(children: spans),
-        style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.5),
-      ),
+
+    Widget line(MdBlock block) {
+      var style = base;
+      if (block.kind == MdKind.heading) {
+        final size = (base?.fontSize ?? 16) + switch (block.level) { 1 => 4.0, 2 => 2.0, _ => 1.0 };
+        style = base?.copyWith(fontSize: size, fontWeight: FontWeight.w700);
+      }
+      final rich = Text.rich(TextSpan(children: [for (final part in block.spans) span(part, style)]), style: style);
+      if (block.kind != MdKind.bullet && block.kind != MdKind.numbered) return rich;
+      return Padding(
+        padding: EdgeInsets.only(left: 6.0 + 16 * block.indent),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: block.kind == MdKind.bullet ? 18 : 28,
+              child: Text(block.kind == MdKind.bullet ? '\u2022' : block.marker, style: base),
+            ),
+            Expanded(child: rich),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < blocks.length; i++)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : (blocks[i].gapBefore ? 10 : 2)),
+            child: line(blocks[i]),
+          ),
+      ],
     );
   }
 
@@ -393,10 +440,7 @@ class _ChatScreenState extends State<ChatScreen> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            partial,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.5),
-          ),
+          _markdown(partial),
           const SizedBox(height: 12),
           working,
         ],

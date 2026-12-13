@@ -39,6 +39,9 @@ class GemmaLlm implements ChatLlm {
   PreferredBackend _backend = PreferredBackend.gpu;
   Future<void> _queue = Future.value();
 
+  /// True once the model has been loaded and has produced text (a warm-up or a real answer).
+  bool _warm = false;
+
   static const _backendKey = 'chat_llm_backend';
   static bool _initialised = false;
 
@@ -85,11 +88,74 @@ class GemmaLlm implements ChatLlm {
     return controller.stream;
   }
 
+  /// Loads the model and runs a tiny throwaway generation, so the first real question does not pay for the load
+  /// or for preparing the GPU. Goes through the same queue as the answers (a question asked meanwhile waits for
+  /// it). Never throws: a failure is only logged, and the question then loads the model itself.
+  Future<void> warmUp() {
+    final result = _queue.then((_) => _warmUpOnce());
+    _queue = result.then<void>((_) {}, onError: (_) {});
+    return result;
+  }
+
+  Future<void> _warmUpOnce() async {
+    if (_warm && _model != null) return;
+    final clock = Stopwatch()..start();
+    try {
+      try {
+        await _warmOnce();
+      } on ChatLlmException {
+        rethrow;
+      } catch (error) {
+        if (_backend != PreferredBackend.gpu) rethrow;
+        // The same rule as an answer: a GPU failure switches to the CPU for good.
+        debugPrint('Chat model: GPU failed in warm-up ($error), using the CPU');
+        await _remember('cpu');
+        await _closeModel();
+        _backend = PreferredBackend.cpu;
+        await _warmOnce();
+      }
+      debugPrint('SG_CHAT_WARMUP {"ms": ${clock.elapsedMilliseconds}, "backend": "${_backend.name}"}');
+    } catch (error) {
+      debugPrint('Chat model: warm-up failed ($error)');
+    }
+  }
+
+  Future<void> _warmOnce() async {
+    final model = await _load();
+    final session = await model.createSession(
+      temperature: 0.01,
+      topK: 1,
+      systemInstruction: 'Reply with one short word.',
+      enableThinking: false,
+    );
+    try {
+      await session.addQueryChunk(Message.text(text: 'Hi', isUser: true));
+      await for (final _ in session.getResponseAsync().timeout(
+        timeout,
+        onTimeout: (sink) {
+          sink.addError(const ChatLlmException('the on-device model took too long'));
+          sink.close();
+        },
+      )) {
+        // the first piece shows the model is ready: stop there
+        try {
+          await session.stopGeneration();
+        } catch (_) {}
+        break;
+      }
+    } finally {
+      await session.close();
+    }
+    _warm = true;
+    if (_backend == PreferredBackend.gpu) await _remember('gpu');
+  }
+
   /// Frees the model's memory. The next [chat] loads it again.
   Future<void> unload() {
     final done = _queue.then((_) async {
       final model = _model;
       _model = null;
+      _warm = false;
       try {
         await model?.close();
       } catch (_) {}
@@ -139,6 +205,7 @@ class GemmaLlm implements ChatLlm {
   Future<void> _closeModel() async {
     final model = _model;
     _model = null;
+    _warm = false;
     try {
       await model?.close();
     } catch (_) {}
@@ -254,6 +321,7 @@ class GemmaLlm implements ChatLlm {
       await session.close();
     }
     if (!finished) return;
+    _warm = true;
     if (_backend == PreferredBackend.gpu) await _remember('gpu');
     emit(cleanReply(answer.toString()));
   }
