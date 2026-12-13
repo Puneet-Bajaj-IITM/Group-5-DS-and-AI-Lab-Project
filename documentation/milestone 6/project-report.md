@@ -616,6 +616,23 @@ What the table tells us:
   trade the safety rule asks for, and it is the main cost a user will notice.
 - These numbers are on validation. The M6 thresholds have not been scored on the locked test, and will not be.
 
+The table gives three points. To show the whole trade-off, we swept each of the two danger signals the rules read over
+every cut and drew the ROC and precision-recall curves. These are the same validation photos behind the snake check:
+2,131 WHO-listed photos are the positives and 13,288 harmless snakes are the negatives. A WHO-listed snake that the
+check drops counts as a miss at every cut. The rules combine several signals, so the M6 and frozen M5 rules appear as
+points rather than as cuts on a single curve (`results/m6/safety/roc_pr.py`, `venomous_roc_pr.json`).
+
+![ROC and precision-recall curves for the venomous call on validation, with the M6 and frozen M5 rules marked](../../results/m6/safety/venomous_roc_pr.png)
+
+- The WHO-listed species mass, the signal theta_d cuts, separates the two groups well: ROC AUC 0.972, average
+  precision 0.904. The WHO head is a little weaker, with AUC 0.960 and AP 0.870. With the labels shuffled, the AUC
+  falls to 0.51.
+- The M6 rule sits at the far end of the curve, where recall flattens out. Going from 96.8% to 98.8% recall costs 11
+  more false-alarm points.
+- About 14% of these photos are WHO-listed, so only 0.32 of M6's "Dangerous" calls on harmless-or-listed photos are
+  WHO-listed snakes, down from 0.41 under the frozen thresholds. Precision depends on that share. Venomous snakes
+  outside the WHO list are left out of both groups.
+
 ### 6.4 M6: an "Unknown" answer
 
 DR0 already had an unfamiliarity check: "unknown" when the best cosine to a species prototype is below tau_unknown.
