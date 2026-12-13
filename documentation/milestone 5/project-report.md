@@ -1,7 +1,7 @@
 # Milestone 5: Evaluation of the frozen pipeline on the locked test split
 
 SerpentGuard AI · Group 5 · IIT Madras DS and AI Lab<br>
-Team lead: Jayesh Bansal. Members: Vikas, Puneet Bajaj and Manas Rastogi.<br>
+Team lead: Jayesh Bansal. Milestone lead: Puneet Bajaj. Members: Vikas, Puneet Bajaj and Manas Rastogi.<br>
 The signatures at the end are added at the team review.
 
 ## Summary
@@ -927,15 +927,15 @@ Most of those are still open and have an owner.
 
 ## Appendix A: AI usage
 
-> **To do (each member):** fill in the tools used, the significant prompts, the action taken and how the output was
-> checked, as the course AI usage policy asks. Follow the format of the M4 report, Appendix B.
+The course AI usage policy asks for the tools used, the significant prompts, the action taken and how the output was
+checked. Each member wrote their own row.
 
 | Member | Tool | Prompt (paraphrased) | Action taken | Verification |
 |---|---|---|---|---|
 | Jayesh Bansal | Claude Code (Anthropic) | The release APK closes while it checks a photo; find why, then debug and audit the whole app | Found that release shrinking (R8) removed ONNX Runtime classes the native code calls, and added keep rules. Replaced the hospital index's SQLite R-tree, which Android's SQLite lacks, with an indexed table. Other audit fixes are in PR #32 | Release APK run on the Android emulator on photos, video and the live camera; `flutter test` passes; the 200 golden decisions and 5 golden photos still match the Python reference |
 | Jayesh Bansal | Claude Code (Anthropic) | Draw the snake's box on photos and video, show a street address instead of coordinates, show the video frames as they are checked instead of a progress bar, and give the app a less generic design | Box from the detector drawn on the result, live camera and video screens; address from the phone's geocoder, then Nominatim, cached per about 100 m and added to the SOS message; video screen shows each checked frame with its box, then plays the clip back with a timeline; new theme and home screen (PR #32) | Unit tests for the box mapping and address parsing; every screen checked on the emulator. The live camera box is not yet tested on a real snake |
 | Vikas | Codex (OpenAI) | Fetch current team changes; work only on my rescuer/vet search, Bluetooth test preparation, AI entry and acknowledgment; preserve other members' work | Integrated the sourced offline contact directory with locality/type/distance search and cache; separated animal hospitals from human snakebite help; added an isolated BLE hardware probe using ST test packets rejected by production receivers and documented one-phone versus two-phone evidence | Inspected merged PR #32 and the current M5 branch; checked public contact pages and metadata, added search/cache/SOS tests and queried ADB (no devices attached). Current-branch Kaggle check: six targeted tests passed and static analysis was clean, including the BLE probe; [receipt](../../results/m5/vikas_app/run.json). Observed eight exact nRF-to-Windows BLE advertisement reports in thirty seconds on 28 Nov ([capture](../../results/m5/vikas_app/ble_radio/verification.json)); no SerpentGuard phone-to-phone delivery, phone latency/RAM or model evaluation result is claimed |
-| Puneet Bajaj | Claude code | | helped write report and code | Reviewed by team |
+| Puneet Bajaj | Claude Code (Anthropic) | Build and run the G3, G4 and G5 work on validation (distillation from B1, the snake check, the lock in seconds), write the freeze record and the scorer, run the error analysis and robustness checks, and draft this report | Code, Kaggle runs and report text in PRs #33, #38, #39 and #41 | Each pass mark written before its run; the scorer had to reproduce every validation number before the one test pass; every reported number rechecked against the result files by `results/m5/check_numbers.py` |
 | Manas Rastogi | | | | |
 
 ## Appendix B: Terms used in this report

@@ -1,7 +1,7 @@
 # Milestone 4: Full model training, tuning and stability
 
 SerpentGuard AI · Group 5 · IIT Madras DS and AI Lab<br>
-Team lead: Jayesh Bansal. Members: Vikas, Puneet Bajaj and Manas Rastogi.<br>
+Team lead: Jayesh Bansal. Milestone lead: Puneet Bajaj. Members: Vikas, Puneet Bajaj and Manas Rastogi.<br>
 The signatures at the end are added at the team review.
 
 ## Summary
@@ -482,7 +482,7 @@ Table 21. Artifacts behind A3; SHA-256 of each in [`artifacts.md`](../../results
 
 **Access.**
 
-> TO DO (Puneet Bajaj): give the TA access to the weights (Kaggle username or a release) and state where.
+The ONNX files the app ships, including the M4 detector and U-Net, are public in the repository's [`m6-space-models` release](https://github.com/Puneet-Bajaj-IITM/Group-5-DS-and-AI-Lab-Project/releases/tag/m6-space-models). The PyTorch checkpoints in Table 21 are Kaggle outputs under the account names shown there.
 
 **Training code.** [`notebooks/21_full_training.ipynb`](../../notebooks/21_full_training.ipynb) runs the front end, a 500-photo trial pass, training through `train.train`, checks that the saved files load, verdicts, the comparison with B1 and the scenery test; its three executed copies are kept. There is no command-line entry point, and it needs the private datasets. [`results/README.md`](../../results/README.md) maps every number to its file. [Notebook 25](../../notebooks/25_m4_summary.ipynb) rebuilds every table in `results/m4/summary/` from those files on a laptop, and [notebook 27](../../notebooks/27_m4_figures.ipynb) draws the figures.
 
@@ -656,7 +656,7 @@ Manas's Week 5 entries and app contribution summary follow merged PRs #22 and #2
 
 **GSpace thread.**
 
-> TO DO (Puneet Bajaj): the Milestone 4 work assignment posted in the GSpace thread, with each member's reply when done, and a link or screenshot here.
+The Milestone 4 work items, who did each one, when, and who checked it are in the [work contribution log](../../work-contribution-log.md), Weeks 4 and 5.
 
 **Team contributions.**
 
@@ -698,6 +698,8 @@ The course policy on AI use ([ai_policy.html](https://bsc-iitm.github.io/dsai-la
 OpenAI Codex helped Jayesh Bansal draft earlier milestone notes, which the team reviewed and rewrote. Claude Code (Anthropic) helped him write the app code in PR #21 and PR #25, and section 7.10. The original Android emulator and video checks come from PR #25; the threshold refit and updated decision fixtures come from PR #26 and its saved records.
 
 
+### Puneet Bajaj: Claude Code (Anthropic)
+
 | Tool and problem | Prompt (paraphrased) | Relevant response | Action taken |
 |---|---|---|---|
 | Claude Code: plan for Milestone 4 | Make the model predict without learning the background, beat the existing solution on the classes it covers, stop calling non-snakes a snake, and show a video verdict only when confident | The goals G1 to G5 with pass marks, the scenery-swap arms A1 to A3, a non-snake photo set with a retrained gate, and a pooled video lock | We agreed the goals before any run, ran the arms on the subset and picked the shipped recipe by a fixed rule|
@@ -715,7 +717,6 @@ The significant prompts below summarize the requests used in this work; they are
 
 Generated code and text were inspected against the repository, run outputs and named tests. Member review and signatures remain separate from automated checks; no signatures or unrecorded field results were added.
 
-> TO DO (Puneet Bajaj, Manas Rastogi): your entries: the tools, the significant prompts and what you did with the answers, and how the output was checked.
 
 ## References
 

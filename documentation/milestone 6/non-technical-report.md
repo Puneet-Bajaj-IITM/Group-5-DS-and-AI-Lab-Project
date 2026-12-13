@@ -81,7 +81,7 @@ plain terms.
 - It rarely mistakes other things for a snake. On our test, about 1 non-snake photo in 20 was taken for a snake,
   while almost every real snake was kept.
 - In video and on the live camera, the named species stays steady instead of jumping between answers.
-- A photo takes about two and a half seconds on the phone we tested. <!-- PENDING: Measure before and after photo times for the native pixel path. -->
+- A photo took about two and a half seconds on the phone we tested in Milestone 5. A faster photo path is built, and its time on the phone is not measured yet.
 - In one test, a Bluetooth warning sent from one phone reached a second phone within 10 seconds.
 
 **What does not work yet.**
@@ -130,7 +130,7 @@ The next steps, in order of need:
 
 - Jayesh Bansal (team lead): the Android app, the live camera, AniDex.
 - Vikas: the community review feature, the offline rescuer directory, the Bluetooth alerts.
-- Puneet Bajaj: the snake photo data, model training, the video steadiness rules, the safety rules.
+- Puneet Bajaj (milestone lead for Milestones 2 to 5): the snake photo data, model training, the video steadiness rules, the safety rules, the web demo.
 - Manas Rastogi: data exploration, the app's start screen and camera fixes, offline chat linked to camera results, a faster photo path, and speed and memory testing on the phone.
 
 SerpentGuard was built as a course project in the IIT Madras Data Science and AI Lab. It is decision support only and
