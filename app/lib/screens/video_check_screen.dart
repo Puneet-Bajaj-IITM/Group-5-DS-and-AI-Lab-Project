@@ -3,10 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
-<<<<<<< HEAD
-=======
 import 'package:path_provider/path_provider.dart';
->>>>>>> 21c6411 (Fix live box bounds, save video sightings, add common & regional snake names)
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 

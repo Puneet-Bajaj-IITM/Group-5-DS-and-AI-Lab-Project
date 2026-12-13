@@ -572,7 +572,6 @@ class _LiveReviewScreenState extends State<LiveReviewScreen>
         label: id.topSpecies?.nameForLanguage(lang) ?? id.verdict.title,
         main: true,
       );
-}
 
   @override
   void dispose() {
