@@ -6,6 +6,11 @@ abstract class ChatLlm {
   String get name;
 
   Future<String> chat(List<Map<String, String>> messages, {double temperature = 0.0, int maxTokens = 512});
+
+  /// Like [chat], but the answer arrives as it is written. Every event is the whole cleaned answer so far (not
+  /// just the new piece), so the last event is the final answer. A failure is a [ChatLlmException] stream error.
+  /// Cancelling the subscription stops the generation.
+  Stream<String> chatStream(List<Map<String, String>> messages, {double temperature = 0.0, int maxTokens = 512});
 }
 
 /// Port of `GeneratorError`.
@@ -27,6 +32,10 @@ class NoModelLlm implements ChatLlm {
   @override
   Future<String> chat(List<Map<String, String>> messages, {double temperature = 0.0, int maxTokens = 512}) =>
       Future.error(const ChatLlmException('the chat model is not installed'));
+
+  @override
+  Stream<String> chatStream(List<Map<String, String>> messages, {double temperature = 0.0, int maxTokens = 512}) =>
+      Stream.error(const ChatLlmException('the chat model is not installed'));
 }
 
 /// Test double. `replies` are strings or functions of the messages, used in order; then [defaultReply] answers.
@@ -47,5 +56,15 @@ class ScriptedLlm implements ChatLlm {
     if (reply == null) throw const ChatLlmException('ScriptedLlm has no reply left');
     if (reply is String) return reply;
     return await (reply as FutureOr<String> Function(List<Map<String, String>>))(messages);
+  }
+
+  /// Takes the next reply like [chat] and emits it in cumulative pieces (one more word each time).
+  @override
+  Stream<String> chatStream(List<Map<String, String>> messages, {double temperature = 0.0, int maxTokens = 512}) async* {
+    final text = await chat(messages, temperature: temperature, maxTokens: maxTokens);
+    final words = text.split(' ');
+    for (var i = 1; i <= words.length; i++) {
+      yield words.take(i).join(' ');
+    }
   }
 }

@@ -7,6 +7,7 @@ class ChatReply {
     this.citations = const [],
     this.cards = const [],
     this.fallbackUsed = false,
+    this.checked = true,
   });
 
   final String answer;
@@ -15,12 +16,16 @@ class ChatReply {
   final List<Map<String, dynamic>> cards;
   final bool fallbackUsed;
 
+  /// False when the answer was shown as the model wrote it, without the safety check. Kept for the record.
+  final bool checked;
+
   factory ChatReply.fromJson(Map<String, dynamic> json) => ChatReply(
     answer: json['answer'] as String,
     route: json['route'] as String,
     citations: (json['citations'] as List? ?? []).cast<Map<String, dynamic>>(),
     cards: (json['cards'] as List? ?? []).cast<Map<String, dynamic>>(),
     fallbackUsed: json['fallback_used'] as bool? ?? false,
+    checked: json['checked'] as bool? ?? true,
   );
 
   Map<String, dynamic> toJson() => {
@@ -29,6 +34,7 @@ class ChatReply {
     'citations': citations,
     'cards': cards,
     'fallback_used': fallbackUsed,
+    'checked': checked,
   };
 }
 
@@ -52,6 +58,9 @@ class ChatTurn {
 
   /// What the chat is doing right now ("Searching guidance…"). Not saved.
   String? stage;
+
+  /// The answer so far while it is being written (no safety check). Not saved.
+  String? partial;
 
   Map<String, dynamic> toJson() => {
     'id': id,

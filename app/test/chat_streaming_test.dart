@@ -1,0 +1,239 @@
+// Unchecked (streamed) answers, the cleaning of half-written thought blocks, and the Safety check setting.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:serpentguard/chat/chat_engine.dart';
+import 'package:serpentguard/chat/gemma_llm.dart';
+import 'package:serpentguard/chat/guardrails.dart';
+import 'package:serpentguard/chat/knowledge.dart';
+import 'package:serpentguard/chat/llm.dart';
+import 'package:serpentguard/chat/model_manager.dart';
+import 'package:serpentguard/chat/pipeline.dart';
+import 'package:serpentguard/chat/species.dart';
+import 'package:serpentguard/models/chat.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Writes some text, then fails.
+class _FailsAfterText implements ChatLlm {
+  _FailsAfterText(this.text);
+  final String text;
+  int streams = 0;
+
+  @override
+  String get name => 'fails-after-text';
+
+  @override
+  Future<String> chat(List<Map<String, String>> messages, {double temperature = 0.0, int maxTokens = 512}) =>
+      Future.error(const ChatLlmException('boom'));
+
+  @override
+  Stream<String> chatStream(List<Map<String, String>> messages, {double temperature = 0.0, int maxTokens = 512}) async* {
+    streams++;
+    yield text.substring(0, 10);
+    yield text;
+    throw const ChatLlmException('the on-device model took too long');
+  }
+}
+
+void main() {
+  late KnowledgePack pack;
+  late SpeciesLinker linker;
+  const question = 'how to prevent krait bites at night';
+  // The first sentence cites nothing and is unsafe-looking for checkAnswer; the checked pipeline would drop it.
+  const raw = 'Apply a tourniquet above the bite [1]. Keep your bed off the floor [2]. Sleep under a net [9].';
+
+  setUpAll(() {
+    final source = File('assets/chat/knowledge.json').readAsStringSync();
+    pack = KnowledgePack.parse(source);
+    final species = (jsonDecode(File('assets/species.json').readAsStringSync()) as List).cast<Map<String, dynamic>>();
+    linker = SpeciesLinker(species, pack.aliases);
+  });
+
+  group('unchecked pipeline', () {
+    test('streams growing snapshots and keeps the model text as written', () async {
+      final llm = ScriptedLlm(replies: [raw]);
+      final pipeline = ChatPipeline(pack, linker, llm);
+      final partials = <String>[];
+      final response = await pipeline.answer(question, check: false, onPartial: partials.add);
+
+      expect(llm.calls, hasLength(1));
+      expect(partials.length, greaterThan(2));
+      for (var i = 1; i < partials.length; i++) {
+        expect(partials[i].length, greaterThan(partials[i - 1].length));
+        expect(partials[i].startsWith(partials[i - 1]), isTrue);
+      }
+      expect(partials.last, raw);
+      expect(response.answer, raw);
+      // checkAnswer would not have let this answer through unchanged
+      expect(checkAnswer(raw, pipeline.retrieve(response.query)).answer, isNot(raw));
+      expect([for (final c in response.citations) c['n']], [1, 2]); // [9] is out of range
+      expect(response.fallbackUsed, isFalse);
+      expect(response.guardrail, {'checked': false});
+      expect(response.timingsMs.keys, containsAll(['understand', 'retrieve', 'generate', 'first_text', 'total']));
+    });
+
+    test('citations keep the order of first appearance and drop repeats', () async {
+      final llm = ScriptedLlm(replies: ['Use a torch [2]. Wear boots [1]. Again [2] and [1] [3].']);
+      final response = await ChatPipeline(pack, linker, llm).answer(question, check: false);
+      expect([for (final c in response.citations) c['n']], [2, 1, 3]);
+      expect(response.citations.first['chunk_id'], response.retrieved[1]['chunk_id']);
+    });
+
+    test('no model installed: the extractive answer, as in checked mode', () async {
+      final streamed = await ChatPipeline(pack, linker, const NoModelLlm()).answer(question, check: false);
+      final checked = await ChatPipeline(pack, linker, const NoModelLlm()).answer(question);
+      expect(streamed.fallbackUsed, isTrue);
+      expect(streamed.answer, checked.answer);
+      expect(jsonEncode(streamed.citations), jsonEncode(checked.citations));
+      expect(streamed.guardrail['checked'], isFalse);
+      expect(streamed.timingsMs.containsKey('first_text'), isFalse);
+    });
+
+    test('an empty answer falls back to the sources', () async {
+      final response = await ChatPipeline(pack, linker, ScriptedLlm(replies: [''])).answer(question, check: false);
+      expect(response.fallbackUsed, isTrue);
+      expect(response.answer, startsWith('Here is what the official sources say:'));
+    });
+
+    test('an error after some text keeps that text and marks it incomplete', () async {
+      final llm = _FailsAfterText(raw);
+      final partials = <String>[];
+      final response = await ChatPipeline(pack, linker, llm).answer(question, check: false, onPartial: partials.add);
+      expect(llm.streams, 1);
+      expect(partials, [raw.substring(0, 10), raw]);
+      expect(response.answer, raw);
+      expect(response.fallbackUsed, isFalse);
+      expect(response.guardrail, {'checked': false, 'incomplete': true});
+      expect([for (final c in response.citations) c['n']], [1, 2]);
+    });
+
+    test('out of scope questions never reach the model in either mode', () async {
+      for (final check in [true, false]) {
+        final llm = ScriptedLlm();
+        final response = await ChatPipeline(pack, linker, llm).answer('who won the cricket match', check: check);
+        expect(response.route, 'out_of_scope', reason: 'check: $check');
+        expect(response.answer, outOfScopeReply);
+        expect(llm.calls, isEmpty);
+      }
+    });
+
+    test('emergencies return the cards and never call the model in either mode', () async {
+      for (final check in [true, false]) {
+        final llm = ScriptedLlm();
+        final partials = <String>[];
+        final response = await ChatPipeline(pack, linker, llm).answer(
+          'A snake just bit my father on the leg, what do we do?',
+          fastEmergency: true,
+          check: check,
+          onPartial: partials.add,
+        );
+        expect(response.route, 'emergency', reason: 'check: $check');
+        expect(response.cards, isNotEmpty);
+        expect(llm.calls, isEmpty);
+        expect(partials, isEmpty);
+      }
+    });
+
+    test('checked mode does not stream', () async {
+      final partials = <String>[];
+      await ChatPipeline(pack, linker, ScriptedLlm(replies: [raw])).answer(question, onPartial: partials.add);
+      expect(partials, isEmpty);
+    });
+  });
+
+  group('LLM doubles', () {
+    test('ScriptedLlm.chatStream records the call and emits cumulative pieces', () async {
+      final llm = ScriptedLlm(replies: ['one two three']);
+      final pieces = await llm.chatStream([
+        {'role': 'user', 'content': 'hi'},
+      ]).toList();
+      expect(pieces, ['one', 'one two', 'one two three']);
+      expect(llm.calls, hasLength(1));
+    });
+
+    test('NoModelLlm.chatStream fails with the not-installed error', () async {
+      await expectLater(const NoModelLlm().chatStream(const []).toList(), throwsA(isA<ChatLlmException>()));
+    });
+  });
+
+  group('GemmaLlm.cleanPartial', () {
+    test('plain text is untouched (apart from the ends)', () {
+      expect(GemmaLlm.cleanPartial('Keep calm. [1]'), 'Keep calm. [1]');
+      expect(GemmaLlm.cleanPartial('  a < b and c > d '), 'a < b and c > d');
+    });
+
+    test('a closed think block is removed', () {
+      expect(GemmaLlm.cleanPartial('<think>plan</think>Answer [1]'), 'Answer [1]');
+      expect(GemmaLlm.cleanPartial('<|channel>thought\nplan<channel|>Answer'), 'Answer');
+    });
+
+    test('an unclosed think block is cut', () {
+      expect(GemmaLlm.cleanPartial('Hello <think>still thinking'), 'Hello');
+      expect(GemmaLlm.cleanPartial('<think>still thinking'), '');
+      expect(GemmaLlm.cleanPartial('<think>a</think>Done <THINK>more'), 'Done');
+    });
+
+    test('an unclosed thought channel is cut', () {
+      expect(GemmaLlm.cleanPartial('Hi <|channel>thought\nplan so far'), 'Hi');
+      expect(GemmaLlm.cleanPartial('Hi <|channel>thou'), 'Hi');
+    });
+
+    test('an opening tag that is still arriving is cut', () {
+      expect(GemmaLlm.cleanPartial('Hi <thi'), 'Hi');
+      expect(GemmaLlm.cleanPartial('Hi <'), 'Hi');
+    });
+
+    test('the finished text equals cleanReply', () {
+      const full = '<think>x</think> Answer one. [1]\n<|channel>thought\ny<channel|>Two. [2] ';
+      expect(GemmaLlm.cleanPartial(full), GemmaLlm.cleanReply(full));
+    });
+  });
+
+  group('safety check setting', () {
+    ChatEngine engine() => ChatEngine(
+      models: ChatModelManager(searchDirs: () async => [], downloadDir: () async => throw StateError('no')),
+    );
+
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('is off by default', () async {
+      final e = engine();
+      expect(e.safetyCheck, isFalse);
+      await e.loadSettings();
+      expect(e.safetyCheck, isFalse);
+    });
+
+    test('is saved and read back', () async {
+      final first = engine();
+      var notified = 0;
+      first.addListener(() => notified++);
+      await first.setSafetyCheck(true);
+      expect(first.safetyCheck, isTrue);
+      expect(notified, greaterThan(0));
+      expect((await SharedPreferences.getInstance()).getBool('chat.safety_check'), isTrue);
+
+      final second = engine();
+      await second.loadSettings();
+      expect(second.safetyCheck, isTrue);
+      await second.setSafetyCheck(false);
+      final third = engine();
+      await third.loadSettings();
+      expect(third.safetyCheck, isFalse);
+    });
+  });
+
+  group('ChatReply json', () {
+    test('checked is saved', () {
+      final json = const ChatReply(answer: 'a', route: 'rag', checked: false).toJson();
+      expect(json['checked'], isFalse);
+      expect(ChatReply.fromJson(json).checked, isFalse);
+      expect(ChatReply.fromJson(const ChatReply(answer: 'a', route: 'rag').toJson()).checked, isTrue);
+    });
+
+    test('replies saved before the setting existed count as checked', () {
+      final reply = ChatReply.fromJson({'answer': 'a', 'route': 'rag'});
+      expect(reply.checked, isTrue);
+    });
+  });
+}

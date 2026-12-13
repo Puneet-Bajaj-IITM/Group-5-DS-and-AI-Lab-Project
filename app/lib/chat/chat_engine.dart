@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/chat.dart';
 import 'gemma_llm.dart';
@@ -33,6 +35,38 @@ class ChatEngine extends ChangeNotifier {
   void Function(String)? _onStatus;
   String? _stageText;
 
+  static const safetyCheckKey = 'chat.safety_check';
+
+  /// When on, each answer is written in full, checked against the sources and only then shown. When off (the
+  /// default) answers appear as the model writes them. Saved on the phone.
+  bool safetyCheck = false;
+  Future<void>? _settings;
+  bool _disposed = false;
+
+  /// Reads the saved settings (once). Safe to call many times; never throws.
+  Future<void> loadSettings() => _settings ??= _readSettings();
+
+  Future<void> _readSettings() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getBool(safetyCheckKey) ?? false;
+      if (saved != safetyCheck && !_disposed) {
+        safetyCheck = saved;
+        notifyListeners();
+      }
+    } catch (_) {}
+  }
+
+  Future<void> setSafetyCheck(bool on) async {
+    // A value read late must not overwrite this choice.
+    await loadSettings();
+    safetyCheck = on;
+    notifyListeners();
+    try {
+      await (await SharedPreferences.getInstance()).setBool(safetyCheckKey, on);
+    } catch (_) {}
+  }
+
   /// True while the model file is being loaded into memory (the first answer after opening the chat).
   bool modelLoading = false;
 
@@ -51,6 +85,7 @@ class ChatEngine extends ChangeNotifier {
   /// Starts loading the pack and looks for the model. Safe to call many times.
   Future<void> prepare() async {
     _pipeline ??= _pipelineLoader(const NoModelLlm());
+    unawaited(loadSettings());
     await models.refresh();
   }
 
@@ -89,19 +124,24 @@ class ChatEngine extends ChangeNotifier {
     List<Map<String, dynamic>> history = const [],
     Map<String, dynamic>? identification,
     void Function(String status)? onStatus,
+    void Function(String partial)? onPartial,
   }) async {
     _pipeline ??= _pipelineLoader(const NoModelLlm());
     onStatus?.call('Starting…');
+    await loadSettings();
     await models.refresh();
     final pipeline = await _pipeline!;
     pipeline.llm = _currentLlm();
     _onStatus = onStatus;
+    final clock = Stopwatch()..start();
     try {
       final response = await pipeline.answer(
         question,
         history: history,
         identification: identification,
         fastEmergency: true,
+        check: safetyCheck,
+        onPartial: onPartial,
         onStage: (stage) {
           _stageText = switch (stage) {
             ChatStage.understanding => 'Reading your question…',
@@ -111,12 +151,24 @@ class ChatEngine extends ChangeNotifier {
           onStatus?.call(_stageText!);
         },
       );
+      debugPrint(
+        'SG_CHAT_TIMING ${jsonEncode({
+          'checked': safetyCheck,
+          'route': response.route,
+          'fallback': response.fallbackUsed,
+          'llm': pipeline.llm.name,
+          'chars': response.answer.length,
+          'total': clock.elapsedMilliseconds,
+          ...response.timingsMs,
+        })}',
+      );
       return ChatReply(
         answer: response.answer,
         route: response.route,
         citations: response.citations,
         cards: response.cards,
         fallbackUsed: response.fallbackUsed,
+        checked: response.guardrail['checked'] != false,
       );
     } finally {
       _onStatus = null;
@@ -133,6 +185,7 @@ class ChatEngine extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     models.removeListener(notifyListeners);
     super.dispose();
   }

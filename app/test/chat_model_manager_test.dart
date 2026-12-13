@@ -45,6 +45,18 @@ void main() {
     expect(m.path, '${dir.path}/m.bin');
   });
 
+  test('A leftover .part file is removed once the full model is found, and kept while the model is missing', () async {
+    final part = File('${dir.path}/m.bin.part')..writeAsBytesSync(body.sublist(0, 300));
+    final m = manager(null);
+    await m.refresh();
+    expect(m.state, ModelState.missing);
+    expect(part.existsSync(), isTrue);
+    File('${dir.path}/m.bin').writeAsBytesSync(body);
+    await m.refresh();
+    expect(m.ready, isTrue);
+    expect(part.existsSync(), isFalse);
+  });
+
   test('A full download is checked and installed', () async {
     final seen = <http.BaseRequest>[];
     final m = manager(MockClient.streaming((request, _) async {

@@ -47,7 +47,9 @@ The model file (`gemma-4-E2B-it.litertlm`, 2,588,147,712 bytes, 2.6 GB) is not i
 adb push gemma-4-E2B-it.litertlm /sdcard/Android/data/in.serpentguard.serpentguard/files/models/gemma-4-E2B-it.litertlm
 ```
 
-The model uses the GPU when the phone supports it and falls back to the CPU on any error; the choice is remembered. The model is loaded when the first question is asked and freed when the chat closes. History is saved on the device. Replies include source links. Existing saved questions migrate automatically and can be sent with Retry.
+The model uses the GPU when the phone supports it and falls back to the CPU on any error; the choice is remembered. The model is loaded when the first question is asked and freed when the chat closes. History is saved on the device. Replies include source links.
+
+Answers stream to the screen as Gemma writes them, and they are not checked. Sources are the `[n]` markers in the text that point at a passage the search found. If the model is missing or fails before it writes anything, the chat shows quoted source extracts instead. The "Safety check" switch in the chat history drawer (off by default, saved on the phone) brings back the checked mode: the whole answer is written first, checked against the sources and repaired or replaced, and then shown. Existing saved questions migrate automatically and can be sent with Retry.
 
 ## The model
 

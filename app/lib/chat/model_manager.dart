@@ -93,10 +93,20 @@ class ChatModelManager extends ChangeNotifier {
       path = found;
       state = ModelState.ready;
       message = null;
+      await _removeStalePart();
     } else if (state != ModelState.failed) {
       state = ModelState.missing;
     }
     notifyListeners();
+  }
+
+  /// A model that is already complete makes a half-finished download useless (it can be hundreds of MB).
+  /// Only called while no download is running.
+  Future<void> _removeStalePart() async {
+    try {
+      final part = File('${(await _downloadDir()).path}/$fileName.part');
+      if (await part.exists()) await part.delete();
+    } catch (_) {}
   }
 
   Future<String?> _locate() async {

@@ -35,6 +35,7 @@ class FakeEngine extends ChatEngine {
     List<Map<String, dynamic>> history = const [],
     Map<String, dynamic>? identification,
     void Function(String status)? onStatus,
+    void Function(String partial)? onPartial,
   }) async {
     calls.add((question: question, identification: identification, history: history));
     onStatus?.call('Searching guidance…');

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -154,8 +155,21 @@ class _ChatScreenState extends State<ChatScreen> {
     turn.sending = true;
     turn.error = null;
     turn.stage = 'Starting…';
+    turn.partial = null;
     _refresh();
     await _save();
+    // The text arrives faster than it is worth drawing: rebuild at most every 50 ms.
+    const every = Duration(milliseconds: 50);
+    var lastDraw = DateTime.fromMillisecondsSinceEpoch(0);
+    Timer? pending;
+    void draw() {
+      pending = null;
+      lastDraw = DateTime.now();
+      if (conversation.deleted) return;
+      _refresh();
+      if (mounted && identical(_conversation, conversation) && !_showLatest) _followText();
+    }
+
     try {
       if (conversation.deleted) return;
       final reply = await _engine.answer(
@@ -166,14 +180,26 @@ class _ChatScreenState extends State<ChatScreen> {
           turn.stage = status;
           _refresh();
         },
+        onPartial: (text) {
+          turn.partial = text;
+          if (pending != null) return;
+          final wait = every - DateTime.now().difference(lastDraw);
+          if (wait <= Duration.zero) {
+            draw();
+          } else {
+            pending = Timer(wait, draw);
+          }
+        },
       );
       if (conversation.deleted) return;
       turn.reply = reply;
     } catch (_) {
       turn.error = 'The question could not be answered on this phone. Please retry.';
     } finally {
+      pending?.cancel();
       turn.sending = false;
       turn.stage = null;
+      turn.partial = null;
       if (!conversation.deleted) {
         _refresh();
         await _save();
@@ -182,6 +208,15 @@ class _ChatScreenState extends State<ChatScreen> {
         }
       }
     }
+  }
+
+  /// Keeps the end of a growing answer in view (no animation, it would lag behind the text).
+  void _followText() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients && !_showLatest) {
+        _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      }
+    });
   }
 
   void _jumpToLatest() {
@@ -342,7 +377,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _reply(ChatTurn turn) {
     if (turn.sending) {
-      return Row(
+      final working = Row(
         children: [
           const SizedBox(
             width: 16,
@@ -351,6 +386,19 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
           const SizedBox(width: 10),
           Expanded(child: Text(turn.stage ?? 'Preparing a reply…')),
+        ],
+      );
+      final partial = turn.partial;
+      if (partial == null || partial.isEmpty) return working;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            partial,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.5),
+          ),
+          const SizedBox(height: 12),
+          working,
         ],
       );
     }
@@ -555,6 +603,17 @@ class _ChatScreenState extends State<ChatScreen> {
                           );
                         },
                       ),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                title: const Text('Safety check'),
+                subtitle: const Text(
+                  'Off: answers appear as they are written. On: each answer is checked against the sources first and shown when complete.',
+                ),
+                value: _engine.safetyCheck,
+                onChanged: _conversation.sending || _history.any((item) => item.sending)
+                    ? null
+                    : _engine.setSafetyCheck,
               ),
             ],
           ),
