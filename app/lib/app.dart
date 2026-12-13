@@ -162,45 +162,49 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: _selectTab,
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.center_focus_strong_outlined),
-            selectedIcon: Icon(Icons.center_focus_strong),
-            label: 'Identify',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            selectedIcon: Icon(Icons.map),
-            label: 'Map',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: alerts > 0,
-              label: Text('$alerts'),
-              child: const Icon(Icons.cell_tower_outlined),
+      // A large system font would wrap the six tab labels, so the bar's text grows at most 10%.
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.1,
+        child: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: _selectTab,
+          destinations: [
+            const NavigationDestination(
+              icon: Icon(Icons.center_focus_strong_outlined),
+              selectedIcon: Icon(Icons.center_focus_strong),
+              label: 'Identify',
             ),
-            selectedIcon: const Icon(Icons.cell_tower),
-            label: 'Alerts',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.contacts_outlined),
-            selectedIcon: Icon(Icons.contacts),
-            label: 'Contacts',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.groups_outlined),
-            selectedIcon: Icon(Icons.groups),
-            label: 'Community',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.pets_outlined),
-            selectedIcon: Icon(Icons.pets),
-            label: 'AniDex',
-          ),
-        ],
+            const NavigationDestination(
+              icon: Icon(Icons.map_outlined),
+              selectedIcon: Icon(Icons.map),
+              label: 'Map',
+            ),
+            NavigationDestination(
+              icon: Badge(
+                isLabelVisible: alerts > 0,
+                label: Text('$alerts'),
+                child: const Icon(Icons.cell_tower_outlined),
+              ),
+              selectedIcon: const Icon(Icons.cell_tower),
+              label: 'Alerts',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.contacts_outlined),
+              selectedIcon: Icon(Icons.contacts),
+              label: 'Contacts',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.groups_outlined),
+              selectedIcon: Icon(Icons.groups),
+              label: 'Community',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.pets_outlined),
+              selectedIcon: Icon(Icons.pets),
+              label: 'AniDex',
+            ),
+          ],
+        ),
       ),
     );
   }
