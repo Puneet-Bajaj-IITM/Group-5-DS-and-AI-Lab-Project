@@ -17,7 +17,10 @@ def lines(path, tag):
     if path == "-":
         return []
     out = []
-    for line in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
+    raw = Path(path).read_bytes()
+    # Windows PowerShell 5's Tee-Object writes UTF-16 with a BOM; PowerShell 7 writes UTF-8.
+    text = raw.decode("utf-16") if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else raw.decode("utf-8", errors="replace")
+    for line in text.splitlines():
         line = line.strip()
         i = line.find(tag + ",")
         if i >= 0:

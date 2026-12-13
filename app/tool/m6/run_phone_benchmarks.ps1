@@ -1,7 +1,9 @@
 <#
  The F2 / F4 phone measurements in ONE command (from the app/ folder):
 
-   powershell -File tool/m6/run_phone_benchmarks.ps1 -Device RZCX70EPNTV
+   pwsh -File tool/m6/run_phone_benchmarks.ps1 -Device RZCX70EPNTV
+
+ (PowerShell 7 is preferred: Windows PowerShell 5 writes the logs as UTF-16, which latency_report.py also reads.)
 
  It pushes the golden-photo spec and the Space's 9 preset photos to the phone, runs the per-stage timing
  test (native C against Dart, alternating in the same run) and the latency benchmark (on-device Dart,
@@ -44,6 +46,8 @@ $benchLog = Join-Path $out 'benchmark_raw.log'
 $golden = '--dart-define=GOLDEN_PHOTOS_FILE=/data/local/tmp/golden_photos.json'
 $goldenDir = '--dart-define=GOLDEN_PHOTO_DIR=/data/local/tmp/golden_photos'
 
+# Flutter prints harmless warnings on stderr; under 'Stop', Windows PowerShell 5 would treat them as fatal.
+$ErrorActionPreference = 'Continue'
 & $Flutter test integration_test/photo_timing_test.dart -d $Device --plain-name 'photo pixel work' $golden $goldenDir "--dart-define=ROUNDS=$($Rounds + 1)" 2>&1 | Tee-Object $timingLog
 $space = if ($NoSpace) { '--dart-define=SPACE=off' } else { '--dart-define=SPACE=on' }
 & $Flutter test integration_test/latency_benchmark_test.dart -d $Device $golden $goldenDir '--dart-define=SPACE_EXAMPLES_DIR=/data/local/tmp/space_examples' "--dart-define=ROUNDS=$Rounds" $space 2>&1 | Tee-Object $benchLog
