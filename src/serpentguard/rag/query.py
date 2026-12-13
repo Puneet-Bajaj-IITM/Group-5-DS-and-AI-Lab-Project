@@ -28,9 +28,10 @@ PERSON = (r"(?:me|him|her|them|us|my\s+\w+|our\s+\w+|his\s+\w+|her\s+\w+|a\s+(?:
           r"farmer|worker|friend|neighbou?r)|someone|somebody|the\s+(?:child|kid|patient|victim|baby)|"
           r"(?:i|he|she|they|we)(?:'ve|'s| have| has| was| were| am| is| got| just)?)")
 BITE_EVENT = re.compile(
-    r"\b(?:was|were|got|been|has been|have been|just|is|am|are)\s+(?:just\s+)?(?:bitten|bit)\b"
+    r"\b(?:was|were|got|been|has been|have been|just|is|am|are)\s+(?:just\s+)?(?:bitten|bit|stung)\b"
     r"|\bbit(?:ten)?\s+" + PERSON +
-    r"|\b(?:snake|cobra|krait|viper|serpent)\s+(?:has\s+|just\s+)?(?:bit|bitten|attacked|struck)\b"  # past tense only: "snake bites" is generic
+    r"|\b(?:snake|cobra|krait|viper|serpent)\s+(?:has\s+|just\s+)?(?:bit|bitten|attacked|struck|stung)\b"  # past tense only: "snake bites" is generic
+    r"|\bstung\s+by\s+(?:a\s+|the\s+)?(?:snake|cobra|krait|viper|serpent)\b"
     r"|\bsnake\s?bite\s+(?:victim|patient|case)\b"
     r"|\b(?:my|our|his|her)\s+\w+\s+(?:has\s+|had\s+)?(?:a\s+)?snake\s?bite\b"
     r"|\bi\s+(?:have|got)\s+(?:a\s+)?snake\s?bite\b"

@@ -43,10 +43,11 @@ const personSource =
     r"farmer|worker|friend|neighbou?r)|someone|somebody|the\s+(?:child|kid|patient|victim|baby)|"
     r"(?:i|he|she|they|we)(?:'ve|'s| have| has| was| were| am| is| got| just)?)";
 const biteEventSource =
-    r"\b(?:was|were|got|been|has been|have been|just|is|am|are)\s+(?:just\s+)?(?:bitten|bit)\b"
+    r"\b(?:was|were|got|been|has been|have been|just|is|am|are)\s+(?:just\s+)?(?:bitten|bit|stung)\b"
     r"|\bbit(?:ten)?\s+"
     '$personSource'
-    r"|\b(?:snake|cobra|krait|viper|serpent)\s+(?:has\s+|just\s+)?(?:bit|bitten|attacked|struck)\b"
+    r"|\b(?:snake|cobra|krait|viper|serpent)\s+(?:has\s+|just\s+)?(?:bit|bitten|attacked|struck|stung)\b"
+    r"|\bstung\s+by\s+(?:a\s+|the\s+)?(?:snake|cobra|krait|viper|serpent)\b"
     r"|\bsnake\s?bite\s+(?:victim|patient|case)\b"
     r"|\b(?:my|our|his|her)\s+\w+\s+(?:has\s+|had\s+)?(?:a\s+)?snake\s?bite\b"
     r"|\bi\s+(?:have|got)\s+(?:a\s+)?snake\s?bite\b"
@@ -143,6 +144,9 @@ class QueryInfo {
   List<String> speciesGroups;
   List<String> topics;
   List<String> notes;
+
+  /// What the app found in the user's photo, for the open prompt only (not saved, not used when checked).
+  String? appResult;
 
   Map<String, dynamic> toJson() => {
     'original': original,

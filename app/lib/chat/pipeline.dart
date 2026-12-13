@@ -16,6 +16,40 @@ import 'py_text.dart';
 import 'query.dart';
 import 'species.dart';
 
+/// "hi", "thanks" and the like: answered without the model when the safety check is off.
+final _smallTalk = pyRegExp(
+  r"^\s*(?:(hi+|hello|hey|hlo|namaste|namaskar|good\s+(?:morning|afternoon|evening))|"
+  r"(thanks?|thank\s+you|thx|ok(?:ay)?|bye|great|nice))(?:\s+(?:there|serpentguard|so\s+much|a\s+lot))?[\s!.,]*$",
+  ignoreCase: true,
+);
+
+const greetingReply =
+    'Ask me about snakes and snakebite safety in India: first aid, what to do when you see a snake, keeping snakes '
+    'away from home, or the snake you just photographed.';
+const thanksReply =
+    'Glad to help. If anyone is ever bitten, use the SOS button and go to the nearest hospital quickly.';
+
+/// The reply to small talk, or null when [text] is a real question.
+String? smallTalkReply(String text) {
+  final m = _smallTalk.firstMatch(text);
+  if (m == null) return null;
+  return m.group(1) != null ? greetingReply : thanksReply;
+}
+
+/// Tidies the model's source marks for the chat's source chips: "[1, 2]" becomes "[1][2]", and a mark for a source
+/// that was not sent (above [sent]) or for the "[APP RESULT]" is dropped.
+String normaliseCitations(String text, {int? sent}) {
+  var out = text.replaceAll(RegExp(r'\s?\[APP RESULT\]', caseSensitive: false), '');
+  out = out.replaceAllMapped(
+    RegExp(r'\[(\d{1,2}(?:\s*,\s*\d{1,2})+)\]'),
+    (m) => m.group(1)!.split(',').map((n) => '[${n.trim()}]').join(),
+  );
+  if (sent != null) {
+    out = out.replaceAllMapped(RegExp(r'\s?\[(\d{1,2})\]'), (m) => int.parse(m.group(1)!) > sent ? '' : m.group(0)!);
+  }
+  return out;
+}
+
 const outOfScopeReply =
     'I can only help with snakes and snakebite safety in India: first aid, prevention, '
     'identification and what to do when you see a snake.';
@@ -71,6 +105,12 @@ final _referring = pyRegExp(
   ignoreCase: true,
 );
 
+final _pointing = pyRegExp(
+  r"\b(?:this|that)\s+(?:snake|one|species)\b|\b(?:is|was)\s+(?:this|that|it)\b|\bwhat(?:'s|\s+is)\s+(?:this|that|it)\b|"
+  r"\b(?:my|the)\s+(?:photo|picture|result|capture)\b|\bidentification\b",
+  ignoreCase: true,
+);
+
 final _citationMark = pyRegExp(citationSource);
 
 class ChatPipeline {
@@ -92,6 +132,11 @@ class ChatPipeline {
     if (info.speciesIds.isNotEmpty) {
       // make the species explicit for the retriever too
       query += ' ${info.speciesIds.map(linker.name).join(' ')}';
+    }
+    if (info.appResult != null) {
+      // "what is this?" has no searchable words of its own: search the photo's snake family too.
+      final families = {for (final id in info.speciesIds) '${linker.species[id]?['family'] ?? ''}'};
+      query += ' snake venomous ${families.join(' ')}';
     }
     return pack.search(query, k: limit ?? k, filters: filters, speciesIds: info.speciesIds, topics: info.topics);
   }
@@ -123,7 +168,14 @@ class ChatPipeline {
     if (fastEmergency && info.emergency) {
       return ChatResponse(route: 'emergency', query: info, cards: cards);
     }
-    _applyContext(info, history, identification);
+    if (!check && !info.emergency) {
+      final reply = smallTalkReply(info.english);
+      if (reply != null) {
+        info.intent = 'small_talk';
+        return ChatResponse(route: 'small_talk', query: info, answer: reply);
+      }
+    }
+    _applyContext(info, history, identification, open: !check);
     timings['understand'] = start.elapsedMilliseconds;
     final response = ChatResponse(route: 'rag', query: info);
     if (info.emergency) {
@@ -238,10 +290,10 @@ class ChatPipeline {
       response.passagesSent = hits.length;
       try {
         await for (final text in llm.chatStream(buildMessages(info, hits, history: history, open: true))) {
-          answer = text;
+          answer = normaliseCitations(text, sent: hits.length);
           if (text.isNotEmpty) {
             timings.putIfAbsent('first_text', () => start.elapsedMilliseconds);
-            onPartial?.call(text);
+            onPartial?.call(answer);
           }
         }
       } on ChatLlmException catch (error) {
@@ -274,8 +326,24 @@ class ChatPipeline {
   }
 
   /// Resolve references before retrieval, preserving explicit names and intent.
-  void _applyContext(QueryInfo info, List<Map<String, dynamic>> history, Map<String, dynamic>? identification) {
+  /// With [open] (safety check off) a question pointing at the photo ("what is this?", "is this dangerous?") uses the
+  /// app's result first, and the result goes to the model as an APP RESULT with the app's verdict.
+  void _applyContext(
+    QueryInfo info,
+    List<Map<String, dynamic>> history,
+    Map<String, dynamic>? identification, {
+    bool open = false,
+  }) {
     if (info.intent == 'out_of_scope' || info.speciesIds.isNotEmpty || info.speciesGroups.isNotEmpty) return;
+    if (open && identification != null && _pointing.hasMatch(info.english)) {
+      final id = identification['species_id'];
+      if (id is int && linker.species.containsKey(id)) {
+        info.speciesIds = [id];
+        info.appResult = _appResult(id, identification);
+        info.notes.add('used the app result for the photo');
+        return;
+      }
+    }
     if (!_referring.hasMatch(info.english)) return;
     var context = '';
     for (final turn in history.reversed) {
@@ -297,6 +365,7 @@ class ChatPipeline {
       final id = identification['species_id'];
       if (id is int && linker.species.containsKey(id)) {
         info.speciesIds = [id];
+        if (open) info.appResult = _appResult(id, identification);
         context =
             'Classifier suggestion: ${linker.name(id)}. '
             'Confidence: ${_pyValue(identification['confidence'])}. '
@@ -327,3 +396,18 @@ String _pyValue(Object? value) => switch (value) {
   false => 'False',
   _ => '$value',
 };
+
+extension on ChatPipeline {
+  /// "Coelognathus radiatus (no common name); app verdict: Not on the WHO list; confidence 82%."
+  String _appResult(int id, Map<String, dynamic> identification) {
+    final row = linker.species[id]!;
+    final common = row['common'] as String?;
+    final name = common == null ? '${row['species']}' : '$common (${row['species']})';
+    final verdict = identification['verdict'];
+    final confidence = identification['confidence'];
+    final pct = confidence is num ? ', confidence ${(confidence * 100).round()}%' : '';
+    final demo = identification['is_demo'] == true ? ' This was a demo result, not a real check.' : '';
+    return 'The app identified the snake in the user\'s photo as $name'
+        '${verdict == null ? '' : '. App verdict: $verdict'}$pct.$demo';
+  }
+}

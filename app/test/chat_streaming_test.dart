@@ -11,6 +11,7 @@ import 'package:serpentguard/chat/knowledge.dart';
 import 'package:serpentguard/chat/llm.dart';
 import 'package:serpentguard/chat/model_manager.dart';
 import 'package:serpentguard/chat/pipeline.dart';
+import 'package:serpentguard/chat/query.dart';
 import 'package:serpentguard/chat/species.dart';
 import 'package:serpentguard/models/chat.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -43,6 +44,8 @@ void main() {
   const question = 'how to prevent krait bites at night';
   // The first sentence cites nothing and is unsafe-looking for checkAnswer; the checked pipeline would drop it.
   const raw = 'Apply a tourniquet above the bite [1]. Keep your bed off the floor [2]. Sleep under a net [9].';
+  // What the chat shows: the mark for source 9, which was never sent, is dropped.
+  const shown = 'Apply a tourniquet above the bite [1]. Keep your bed off the floor [2]. Sleep under a net.';
 
   setUpAll(() {
     final source = File('assets/chat/knowledge.json').readAsStringSync();
@@ -64,8 +67,8 @@ void main() {
         expect(partials[i].length, greaterThan(partials[i - 1].length));
         expect(partials[i].startsWith(partials[i - 1]), isTrue);
       }
-      expect(partials.last, raw);
-      expect(response.answer, raw);
+      expect(partials.last, shown);
+      expect(response.answer, shown);
       // checkAnswer would not have let this answer through unchanged
       expect(checkAnswer(raw, pipeline.retrieve(response.query)).answer, isNot(raw));
       expect([for (final c in response.citations) c['n']], [1, 2]); // [9] is out of range
@@ -102,8 +105,8 @@ void main() {
       final partials = <String>[];
       final response = await ChatPipeline(pack, linker, llm).answer(question, check: false, onPartial: partials.add);
       expect(llm.streams, 1);
-      expect(partials, [raw.substring(0, 10), raw]);
-      expect(response.answer, raw);
+      expect(partials, [raw.substring(0, 10), shown]);
+      expect(response.answer, shown);
       expect(response.fallbackUsed, isFalse);
       expect(response.guardrail, {'checked': false, 'incomplete': true});
       expect([for (final c in response.citations) c['n']], [1, 2]);
@@ -327,4 +330,55 @@ void main() {
       expect(reply.checked, isTrue);
     });
   });
+
+  group('answer style (safety check off)', () {
+    final capture = {'species_id': 25, 'confidence': 0.82, 'is_demo': false, 'verdict': 'Not on the WHO list'};
+
+    test('"snake stung" and "stung by a snake" are bites', () {
+      expect(isEmergency('snake stung', 'snake stung'), isTrue);
+      expect(isEmergency('I was stung by a cobra', 'I was stung by a cobra'), isTrue);
+      expect(isEmergency('do snakes sting?', 'do snakes sting?'), isFalse);
+    });
+
+    test('small talk gets a short reply without the model, only when unchecked', () async {
+      final llm = ScriptedLlm(defaultReply: 'model text');
+      final pipeline = ChatPipeline(pack, linker, llm);
+      final hi = await pipeline.answer('hi', check: false);
+      expect(hi.route, 'small_talk');
+      expect(hi.answer, greetingReply);
+      expect((await pipeline.answer('thank you!', check: false)).answer, thanksReply);
+      expect(llm.calls, isEmpty);
+      expect(smallTalkReply('hi, is a krait dangerous?'), isNull);
+      expect((await pipeline.answer('hi', check: true)).route, isNot('small_talk'));
+    });
+
+    test('a question about the photo sends the app result with its verdict; checked mode does not', () async {
+      final llm = ScriptedLlm(defaultReply: 'It is a trinket snake [1].');
+      final pipeline = ChatPipeline(pack, linker, llm);
+      await pipeline.answer('what is this?', identification: capture, check: false);
+      final user = llm.calls.last.last['content']!;
+      expect(user, contains('APP RESULT:'));
+      expect(user, contains('App verdict: Not on the WHO list'));
+      expect(user, contains('confidence 82%'));
+      await pipeline.answer('is it venomous?', identification: capture, check: true);
+      expect(llm.calls.last.last['content'], isNot(contains('APP RESULT')));
+    });
+
+    test('a bitten animal is sent to a vet, a person to a hospital', () async {
+      final llm = ScriptedLlm(defaultReply: 'Go now [1].');
+      final pipeline = ChatPipeline(pack, linker, llm);
+      await pipeline.answer('my dog was bitten by a snake', check: false);
+      expect(llm.calls.last.last['content'], contains(animalEmergencyNote));
+      await pipeline.answer('a snake bit my son', check: false);
+      expect(llm.calls.last.last['content'], contains(openEmergencyNote));
+      await pipeline.answer('a snake bit my son', check: true);
+      expect(llm.calls.last.last['content'], contains(emergencyNote));
+    });
+
+    test('source marks are tidied for the chips', () {
+      expect(normaliseCitations('Seal holes [1, 2, 8]. Trim plants [3,4].'), 'Seal holes [1][2][8]. Trim plants [3][4].');
+      expect(normaliseCitations('Name [APP RESULT]. Fact [2] [37].', sent: 8), 'Name. Fact [2].');
+    });
+  });
 }
+
