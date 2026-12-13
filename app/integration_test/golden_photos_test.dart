@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,8 +25,14 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('golden photos give the reference answers on the device', (tester) async {
-    const raw = String.fromEnvironment('GOLDEN_PHOTOS');
-    expect(raw, isNotEmpty, reason: 'pass --dart-define-from-file=build/golden_defines.json');
+    // The spec is 20 kB: on Windows that overflows cmd.exe's 8191-character
+    // limit when passed as a define, so it can also be read from a file on
+    // the device (adb push test/golden/golden_photos.json /data/local/tmp/ and
+    // --dart-define=GOLDEN_PHOTOS_FILE=/data/local/tmp/golden_photos.json).
+    const inline = String.fromEnvironment('GOLDEN_PHOTOS');
+    const path = String.fromEnvironment('GOLDEN_PHOTOS_FILE');
+    final raw = inline.isNotEmpty ? inline : (path.isNotEmpty ? File(path).readAsStringSync() : '');
+    expect(raw, isNotEmpty, reason: 'pass --dart-define-from-file=build/golden_defines.json or GOLDEN_PHOTOS_FILE');
     final spec = jsonDecode(raw) as Map<String, dynamic>;
     final tolerance = (spec['tolerance'] as num).toDouble();
     expect(await SnakePipeline.modelsBundled(), isTrue, reason: 'run tool/m5/build_assets.py');
@@ -38,9 +45,13 @@ void main() {
     var worstSnakeP = 0.0, worstTop = 0.0;
     for (final photo in (spec['photos'] as List).cast<Map<String, dynamic>>()) {
       final id = photo['photo_id'];
-      final bytes = (await http.get(Uri.parse(photo['url'] as String),
-              headers: {'User-Agent': 'SerpentGuard-test/0.1 (student research app)'}))
-          .bodyBytes;
+      const photoDir = String.fromEnvironment('GOLDEN_PHOTO_DIR'); // pre-fetched photos for a phone without internet
+      final local = File('$photoDir/$id.jpg');
+      final bytes = photoDir.isNotEmpty && local.existsSync()
+          ? local.readAsBytesSync()
+          : (await http.get(Uri.parse(photo['url'] as String),
+                  headers: {'User-Agent': 'SerpentGuard-test/0.1 (student research app)'}))
+              .bodyBytes;
       expect(sha1.convert(bytes).toString(), photo['sha1'], reason: '$id.jpg is not the golden photo');
       final r = await pipeline.run(await SnakePipeline.decode(bytes));
       final want = photo['answer'] as Map<String, dynamic>;

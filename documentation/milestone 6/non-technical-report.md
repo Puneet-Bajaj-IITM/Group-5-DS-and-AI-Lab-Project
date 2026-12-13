@@ -17,7 +17,7 @@ and the doctor, although it never replaces a doctor's own judgement.
 ## What the app does
 
 SerpentGuard is an Android app. It works without an internet connection, so it can be used in a field or a village
-with no signal.
+with no signal. The optional Check online switch is off by default; when turned on, it uploads the photo to the project's Hugging Face Space for a check and falls back to the phone result if the check fails.
 
 **It looks at a snake in three ways.** You can take a photo or pick one from the gallery, choose a short video, or point
 the live camera at the snake. The app first checks whether there is a snake in the picture at all. If there is, it
@@ -37,6 +37,9 @@ If the app finds no snake, it says so in grey and adds that this does not mean t
 **It helps in an emergency.** An SOS button calls 112, 108 or 102 and sends your location by SMS to the contacts you have
 saved. An "I've been bitten" screen gives first-aid do's and don'ts, such as keeping the bitten limb still and not
 cutting the wound or tying a tight band.
+
+**It answers questions.** Ask SerpentGuard answers questions offline and shows the sources it used. You can ask about
+the snake you just photographed. A question about a bite brings up first aid and an SOS button straight away.
 
 **It finds help without internet.** Nearby hospitals are saved on the phone and can be searched offline. A small
 directory of rescuer, forest office and vet numbers, checked against official pages, can be searched by place, type
@@ -78,7 +81,7 @@ plain terms.
 - It rarely mistakes other things for a snake. On our test, about 1 non-snake photo in 20 was taken for a snake,
   while almost every real snake was kept.
 - In video and on the live camera, the named species stays steady instead of jumping between answers.
-- A photo takes about two and a half seconds on the phone we tested.
+- A photo takes about two and a half seconds on the phone we tested. <!-- PENDING: Measure before and after photo times for the native pixel path. -->
 - In one test, a Bluetooth warning sent from one phone reached a second phone within 10 seconds.
 
 **What does not work yet.**
@@ -102,6 +105,8 @@ plain terms.
 - **Testing is narrow.** Speed and memory were measured on one phone, a fairly recent Samsung. Cheaper phones,
   battery use and heat have not been tested. The app has not yet been tried by villagers, rescuers or forest staff in
   the field.
+- **Chat answers can be wrong.** Answers are not checked when Safety check is off. English is the tested language,
+  and the optional download needs about 2.6 GB of free storage. Chat speed has been measured on one phone.
 - **Gaps in the help features.** The rescuer directory is small, about a dozen numbers, and we have not confirmed by
   calling that each one answers. Passing a warning on through a third phone has not been tested. Local-language names
   exist for only a few dangerous species and have not been checked by native speakers.
@@ -126,7 +131,7 @@ The next steps, in order of need:
 - Jayesh Bansal (team lead): the Android app, the live camera, AniDex.
 - Vikas: the community review feature, the offline rescuer directory, the Bluetooth alerts.
 - Puneet Bajaj: the snake photo data, model training, the video steadiness rules, the safety rules.
-- Manas Rastogi: data exploration, the app's start screen and camera fixes, speed and memory testing on the phone.
+- Manas Rastogi: data exploration, the app's start screen and camera fixes, offline chat linked to camera results, a faster photo path, and speed and memory testing on the phone.
 
 SerpentGuard was built as a course project in the IIT Madras Data Science and AI Lab. It is decision support only and
 is not medical advice.
