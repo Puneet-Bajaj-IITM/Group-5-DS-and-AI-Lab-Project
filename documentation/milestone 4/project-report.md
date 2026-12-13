@@ -743,5 +743,5 @@ Each team member signs one row after the review. By signing, each member confirm
 |---|---|---|---|
 | Jayesh Bansal | 24f100185 | ![Jayesh Bansal](https://drive.google.com/uc?export=download&id=1imepTm_t9vgJVL367tWU-LPYcLq9Zet0) | 25/11/2026 |
 | Vikas | 23f3001800 | Vikas | 25/11/2026 |
-| Puneet Bajaj | 23f3002416 | Puneet Bajaj | Puneet Bajaj |
+| Puneet Bajaj | 23f3002416 | Puneet Bajaj | 13/12/2026 |
 | Manas Rastogi | 22f3001477 | PENDING (review expanded report; earlier acknowledgment is in the work log) | PENDING |
