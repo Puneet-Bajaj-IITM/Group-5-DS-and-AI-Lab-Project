@@ -47,7 +47,7 @@ The model file (`gemma-4-E2B-it.litertlm`, 2,588,147,712 bytes, 2.6 GB) is not i
 adb push gemma-4-E2B-it.litertlm /sdcard/Android/data/in.serpentguard.serpentguard/files/models/gemma-4-E2B-it.litertlm
 ```
 
-The model uses the GPU when the phone supports it and falls back to the CPU on any error; the choice is remembered. The model is loaded when the first question is asked and freed when the chat closes. History is saved on the device. Replies include source links.
+The model uses the GPU when the phone supports it and falls back to the CPU on any error; the choice is remembered. When installed, the model is loaded and warmed up when chat opens, and freed when chat closes. History is saved on the device. Replies include source links.
 
 Answers stream to the screen as Gemma writes them, and they are not checked. Sources are the `[n]` markers in the text that point at a passage the search found. If the model is missing or fails before it writes anything, the chat shows quoted source extracts instead. The "Safety check" switch in the chat history drawer (off by default, saved on the phone) brings back the checked mode: the whole answer is written first, checked against the sources and repaired or replaced, and then shown. Existing saved questions migrate automatically and can be sent with Retry.
 
@@ -56,6 +56,8 @@ The two modes use two prompts. With the check on, the model gets the strict prom
 ## The model
 
 The path from photo to verdict is a Dart port of the model bundle's `reference_pipeline.py` (`lib/inference/`). The full write-up is [section 7.10 of the Milestone 4 report](../documentation/milestone%204/project-report.md#710-the-model-in-the-app).
+
+On Android, photo pixel work runs in C (`android/app/src/main/cpp/sg_pixels.c`) through `lib/inference/native_pixels.dart`. The Dart implementation remains the fallback.
 
 1. Copy `classifier.onnx`, `detector.onnx` and `segmenter.onnx` (fp32) from the bundle's `models/` into `assets/models/`, and check them against its `SHA256SUMS`. They are git-ignored (54 MB). `assets/model/pipeline.json` and `tables.json` are committed.
 2. `flutter test` runs the 200 golden decisions (`test/golden_decisions_test.dart`). With `SG_CV_FIXTURES` set, it also runs the pixel checks against cv2 (`test/image_ops_test.dart`; make the fixtures with `tool/make_cv_fixtures.py` and opencv-python-headless 5.0.0.93).

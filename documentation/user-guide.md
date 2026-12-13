@@ -26,7 +26,9 @@ Open **Ask SerpentGuard** from the chat button on the **Identify** screen to ask
 
 ## 2. Identifying a Snake (`Identify` tab)
 
-All snake detection and species identification runs **directly on your phone** — no internet connection is needed.
+Snake detection and species identification work offline, directly on your phone.
+
+The optional **Check online (uploads the photo to Hugging Face)** switch is off by default. When on, it uploads the photo to the project's Hugging Face Space for a check. If there is no internet connection or the online check fails, the app shows the on-device result.
 
 ### Step-by-step: How to scan a snake
 1. Open the **Identify** tab.

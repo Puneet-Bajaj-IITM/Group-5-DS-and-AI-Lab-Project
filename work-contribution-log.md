@@ -16,6 +16,7 @@ The course asks for this log to be updated every week with each member's contrib
 | Photo path and online check | Added native pixel work with a Dart fallback and an optional online photo check. `feat/photo-speedup`; `app/android/app/src/main/cpp/sg_pixels.c`, `app/lib/inference/native_pixels.dart`, `app/lib/services/online_check.dart` | Manas Rastogi | 12 Dec 2026 | Manas Rastogi |
 | Phone measurements | Measured chat on the Samsung Galaxy S23 FE and added the chat timing tool. `app/tool/chat/phone_chat_timing.py`; M6 report section 6.10 | Manas Rastogi | 13 Dec 2026 | Manas Rastogi |
 | M6 documents | Updated the M6 report, user guide, developer guide and non-technical report for chat and the native photo path. M6 report sections 3.8, 6.10 and 7.2; `documentation/user-guide.md`, `documentation/developer-guide.md`, `documentation/milestone 6/non-technical-report.md` | Manas Rastogi | 13 Dec 2026 | Manas Rastogi |
+| Bottom tab labels | Six tabs share the width (64 dp each on a 384 dp phone); 'Community' wrapped. The labels use the condensed display face at 13 and the bar's text scale is capped at 1.1; `app/test/nav_labels_test.dart`. `app/lib/ui/brand.dart`, `app/lib/app.dart` | Manas Rastogi | 13 Dec 2026 | Manas Rastogi |
 
 ### Member contribution summary
 

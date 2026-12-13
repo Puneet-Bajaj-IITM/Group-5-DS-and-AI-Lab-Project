@@ -17,7 +17,7 @@ and the doctor, although it never replaces a doctor's own judgement.
 ## What the app does
 
 SerpentGuard is an Android app. It works without an internet connection, so it can be used in a field or a village
-with no signal.
+with no signal. The optional Check online switch is off by default; when turned on, it uploads the photo to the project's Hugging Face Space for a check and falls back to the phone result if the check fails.
 
 **It looks at a snake in three ways.** You can take a photo or pick one from the gallery, choose a short video, or point
 the live camera at the snake. The app first checks whether there is a snake in the picture at all. If there is, it
@@ -131,7 +131,7 @@ The next steps, in order of need:
 - Jayesh Bansal (team lead): the Android app, the live camera, AniDex.
 - Vikas: the community review feature, the offline rescuer directory, the Bluetooth alerts.
 - Puneet Bajaj: the snake photo data, model training, the video steadiness rules, the safety rules.
-- Manas Rastogi: data exploration, the app's start screen and camera fixes, speed and memory testing on the phone.
+- Manas Rastogi: data exploration, the app's start screen and camera fixes, offline chat linked to camera results, a faster photo path, and speed and memory testing on the phone.
 
 SerpentGuard was built as a course project in the IIT Madras Data Science and AI Lab. It is decision support only and
 is not medical advice.

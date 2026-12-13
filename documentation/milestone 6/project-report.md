@@ -122,7 +122,7 @@ The TA listed these KPIs on 30 November 2026. This is where each one stands at t
 | "Unknown" for unseen species and unrelated inputs | Unseen species named harmless: 37 of 451. A non-snake photo, such as a person, gets "No snake found" | 6.4 |
 | Scenery swap | M5 test gap 0.057 (mark 0.084); models unchanged in M6 | 6.1 |
 | Multi-snake lock; no-snake feeds never "Dangerous" | Each boxed snake has its own lock (unit-tested, unmeasured on real clips); both snakes found in 90 of 300 joined validation pairs, every snake in 1 of 55 real photos of touching snakes. No-snake video still shows "Dangerous" on 24 of 32 runs | 6.5, 6.7 |
-| Latency | Photo 2.5 s, live verdict 655 ms on a Galaxy S23 FE (M5). The Dart preprocessing (63% of photo time) is open | 6.10 <!-- PENDING: Measure before and after photo times for the native pixel path. --> |
+| Latency | Photo 2.5 s, live verdict 655 ms on a Galaxy S23 FE (M5). The native photo path is built; before and after times are pending | 6.10 <!-- PENDING: Measure before and after photo times for the native pixel path. --> |
 | Offline rescuer lookup, addresses, two-phone Bluetooth SOS | Offline directory with 12 sourced contacts, including Farrukhabad Forest Department and UP Forest Department referrals; Vikas reports a two-phone nearby alert arrived within 10 s. Local responder coordinates and third-phone relay are not established | 3.8, 6.10 |
 
 ## 2. Data
@@ -335,7 +335,7 @@ it stays until the lock changes (M5 report, section 5.6).
 The app is written in Flutter and runs the four ONNX models with `flutter_onnxruntime` on the phone. Every number it
 uses (cuts, thresholds, tau, lock settings) is read from `app/assets/model/pipeline.json`, and the app checks every
 model file's SHA-256 against that file before it runs it (M5 report, section 9). The photo path's exposure fix,
-resize and crop now run in C through `dart:ffi`, using up to 4 threads. Android's NDK builds the code with CMake.
+resizing, model input preparation, mask processing and cropping now run in C through `dart:ffi`, using up to 4 threads. Android's NDK builds the code with CMake.
 The Dart version remains as a fallback and test oracle (M4 report, section 7.10). `app/integration_test/native_exact_test.dart`
 checks that the native output is byte-identical to Dart.
 
@@ -887,13 +887,13 @@ other thresholds, so only the top-1 row compares like with like.
 **App with M6 thresholds** (`app/tool/m6/set_thresholds.py`). `pipeline.json` now holds the M6 thresholds, with the
 frozen M5 set kept beside them. The tool refuses to write if the thresholds were fitted for a different snake check
 cut or prior tau. We regenerated the golden decisions: of the 200 rows, none that was "dangerous" became "not on the
-WHO list". `flutter test`: 166 passed, 3 skipped.
+WHO list". M6 thresholds `flutter test` run: 166 passed, 3 skipped.
 
 **Speed and size on a phone** (Samsung Galaxy S23 FE, measured by Manas Rastogi in M5; M5 report, section 7.3):
 
 | What | Time | Peak memory |
 |---|---:|---:|
-| One 1600 x 2133 photo, full pipeline with the mirror pass | 2,470 ms | 631 MB | <!-- PENDING: Measure before and after photo times for the native pixel path. -->
+| One 1600 x 2133 photo, full pipeline with the mirror pass | 2,470 ms | 631 MB <!-- PENDING: Measure before and after photo times for the native pixel path. --> |
 | Live camera, box lane per frame | 50 ms | |
 | Live camera, verdict lane per frame | 655 ms | |
 
@@ -901,8 +901,8 @@ Where did the M5 photo time go? About 63% was Dart pixel work (exposure fix and 
 files are 65.1 MB against the M1 budget of 25 to 30 MB; with all four in fp16 they would be 36.9 MB (M5 report,
 section 9). int8 broke both the classifier and the snake check, so we do not use it.
 
-**Native photo preprocessing (Manas).** Exposure fix, resize and crop now run in C through `dart:ffi`, on up to 4
-threads, built by the Android NDK with CMake. Dart remains the fallback and the test oracle; the native output is
+**Native photo preprocessing (Manas).** Exposure fix, resizing, model input preparation, mask processing and cropping
+now run in C through `dart:ffi`, on up to 4 threads, built by the Android NDK with CMake. Dart remains the fallback and the test oracle; the native output is
 byte-identical (`app/integration_test/native_exact_test.dart`). Before and after photo times are being measured with
 `app/tool/m6/run_phone_benchmarks.ps1`.
 <!-- PENDING: Measure before and after photo times for the native pixel path. -->
@@ -912,8 +912,24 @@ The M5 times were photo 2.5 s and live verdict 655 ms on the S23 FE.
 guidelines and species pages. Its Dart port is checked against Python outputs by `app/test/chat_golden_test.dart`.
 Gemma 4 E2B is an optional one-time download of 2,588,147,712 bytes, about 2.6 GB; it adds 0 MB until downloaded.
 The arm64 release app is 138 MB, up from 113 MB before chat. Unused plugin libraries are excluded; otherwise it would be 248.7 MB.
+
+The retrieval evaluation used 38 questions and the routing evaluation used 22 cases (`data/rag/evals/`). BM25, the
+retriever used in the app, had recall@5 of 1.000; emergency routing was correct on 22 of 22 cases (`results/rag/retrieval.json`,
+`results/rag/routing.json`). The checked end-to-end evaluation used 45 questions per generator, measured on a laptop
+through Ollama, not on the phone (`results/rag/e2e-*.json`). The answer checks and fallbacks here describe the checked
+pipeline; the app's Safety check is off by default.
+
+| Generator | Accepted-answer rate | Fallback rate | Answers with unsafe text | Median latency |
+|---|---:|---:|---:|---:|
+| Gemma 4 E2B | 94.7% | 4.4% | 0 | 2,827 ms |
+| Qwen 3.5 2B | 94.7% | 4.4% | 0 | 9,031 ms |
+| LFM3 1.7B | 84.2% | 17.8% | 0 | 4,560 ms |
+
+Gemma 4 E2B was chosen because it matched Qwen's accepted-answer and fallback rates, had the lowest median latency
+of these runs, and runs on the phone (`app/lib/chat/model_manager.dart`).
+
 The following early GPU measurements were made on a Samsung Galaxy S23 FE on 13 December 2026. The phone was charging
-at about 11% battery and was warm, so they will be measured again on a full battery. The timing tool is
+at about 11% battery and was warm, which limits how representative these timings are. The timing tool is
 `app/tool/chat/phone_chat_timing.py`.
 
 | What | First words on screen | Complete answer |
@@ -1026,7 +1042,7 @@ Every photo, video or live-camera result is saved as the last capture, and the c
 about this snake" on a photo result); the user can remove it. Answers stream with numbered links to source passages. The Safety check switch in the history
 drawer is off by default; when on, it checks completed answers for citations, unsafe advice, medicine doses and
 support from the sources, and removes failing sentences or replaces the answer with extracts. Bite questions show
-first aid and an SOS button at once. The red SOS bar stays visible at the top of chat.
+first aid and an SOS button at once. The red SOS bar stays visible at the top of chat. The chat evaluation is in section 6.10.
 
 ## 8. Limitations and ethics
 
@@ -1059,7 +1075,7 @@ permission (M3 report, section 7). The indiansnakes.org photos and some video cl
 
 **Privacy.** The web demo uses an uploaded photo only to answer, and asks users not to upload photos of people
 (`deploy/space/how_to_use.md`). Community review shares a sighting only after the user confirms, with a separate
-choice about training consent (M4 report, section 10.2).
+choice about training consent (M4 report, section 10.2). The optional Check online switch is off by default; when enabled, it uploads the photo to the project's Hugging Face Space.
 
 **What we would do next.** Three items from this report decide the next move. No-snake video needs real no-snake
 video for training and tuning, not more still photos (section 6.8). The safety bound needs a new locked test before
@@ -1101,7 +1117,7 @@ member fills in their own M1 and M6 rows.
 | Jayesh Bansal (team lead) | Literature review and report editing/verification | Coordination and distributing the work | | The Flutter app (PR #21); the model in the app, video check, live-camera adapter, regional names (PR #25) | Boxes, street addresses, live video, background image work, release-build fix (PR #32); every snake named in live camera (PR #39); AniDex (PR #35) | Full-screen 9:16 live camera with aligned boxes, AniDex unknown-species gating and card UI, user guide (PR #49) |
 | Vikas | | Preprocessing pipeline (notebook 06), presentation, help with the analysis | Presentation | Community backend and notebook 26 (PR #19); SQLite drafts, cached review, sync, live-camera screen (PR #24); bundle verification; retrieval experiment; M4 deck | Offline rescuer and vet directory; Bluetooth radio check (`vikas-contact-ble.md`) | Farrukhabad forest-office referral; two-phone nearby-alert evidence (<10 s reported); contact-radius fix and tests; M6 evidence/report update |
 | Puneet Bajaj | | Data collection, cleaning, splits, licence filter, Kaggle datasets, mask pipeline, notebooks 01 to 05 and 07 | Ablations | Arms, non-snake set and gate, full training, video lock, model bundle, safety refit for the app's front end | | |
-| Manas Rastogi | | Exploratory analysis; extra-source research; first versions of notebooks 08 and 09 | | Startup screen, launcher branding, CameraX fix (PRs #22, #28) | Live camera on the M5 path (PR #37); phone latency, memory and golden photos on the S23 FE | |
+| Manas Rastogi | | Exploratory analysis; extra-source research; first versions of notebooks 08 and 09 | | Startup screen, launcher branding, CameraX fix (PRs #22, #28) | Live camera on the M5 path (PR #37); phone latency, memory and golden photos on the S23 FE | Offline chat linked to camera results, streaming and Safety check; native photo path and optional online check; phone measurements; M6 documents |
 
 Kaggle runs used several members' accounts; the account owner is not the author of the run (M4 report, section 10).
 Weekly detail is in `work-contribution-log.md`.

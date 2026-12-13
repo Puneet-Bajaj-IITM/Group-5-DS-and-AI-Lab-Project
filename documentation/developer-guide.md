@@ -102,20 +102,34 @@ SHA-256. Without the model, chat returns quoted source extracts. `flutter_gemma`
 LiteRT-LM, on the GPU with a remembered CPU fallback. The model loads and warms up when chat opens. Unused plugin
 libraries are excluded through `packaging.jniLibs.excludes` in `app/android/app/build.gradle.kts`.
 
+- Safety check is saved in SharedPreferences as `chat.safety_check` and is off by default. Off, answers stream without
+  checking; on, the completed answer is checked for citations, unsafe advice, doses and support from sources, then
+  repaired or replaced with extracts before display (`app/lib/chat/chat_engine.dart`, `app/lib/chat/pipeline.dart`).
+- The optional online photo check is saved as `check.online` and is off by default. `app/lib/services/online_check.dart`
+  uploads the photo to the project's Hugging Face Space and has a 10-second timeout; failure uses the on-device result.
+- `app/lib/chat/markdown_lite.dart` parses the small Markdown subset used to render answers, including headings, lists,
+  emphasis, code and source markers. `app/lib/models/last_capture.dart` stores the latest snake result and supplies its
+  identification as chat context; a no-snake result is not a capture.
+- The app no longer calls `src/serpentguard/chat_api.py`; it remains available for laptop use. `scripts/eval_rag.py`
+  evaluates the Python chat pipeline directly.
+
 The app bundles `app/assets/chat/knowledge.json` (2.17 MB, 1,098 passages from guidelines and species pages).
-The Dart search ports the BM25 keyword search in `src/serpentguard/rag/`. From the repo root, rebuild the pack and
-the Python reference fixtures with:
+The Dart search ports the BM25 keyword search in `src/serpentguard/rag/`. To rebuild from a clean clone, install
+`requirements-rag.txt` and Poppler's `pdftotext` on PATH. The build fetches source documents over the network and
+writes the git-ignored `data/rag/build/`; the default embedder also downloads its model if needed. From the repo root:
 
 ```bash
+python -m pip install -r requirements-rag.txt
+PYTHONPATH=src python scripts/build_rag_index.py --fetch
 python scripts/export_chat_pack.py
 python scripts/make_chat_goldens.py
 python scripts/export_chat_pack.py --check
 python scripts/make_chat_goldens.py --check
 ```
 
-Both scripts read `data/rag/build/chunks.jsonl`, `data/rag/build/index_meta.json` and the reviewed files in
-`data/rag/`. They need numpy and rank-bm25 from `requirements-retrieval.txt`; the golden script also needs
-`requests`. The `--check` commands compare the committed files with fresh output.
+The export and golden scripts read `data/rag/build/chunks.jsonl`, `data/rag/build/index_meta.json` and the reviewed
+files in `data/rag/`. The `--check` commands compare the committed files with fresh output. `requirements-chat.txt`
+contains the Python chat API dependencies; the full index build needs `requirements-rag.txt`.
 
 ### Rebuilding the thresholds
 
@@ -141,7 +155,7 @@ None of these read a test photo. Don't rescore the locked test; it was scored on
 ## 4. Building the app
 
 The photo pixel code in `app/android/app/src/main/cpp/sg_pixels.c` is built with CMake and the Android NDK.
-Install both through Android Studio's SDK Manager. The build uses the NDK version selected by Flutter,
+Install both through Android Studio's SDK Manager; the CMake minimum is 3.18 (`app/android/app/src/main/cpp/CMakeLists.txt`). The build uses the NDK version selected by Flutter,
 `ndkVersion = flutter.ndkVersion` in `app/android/app/build.gradle.kts`. Dart calls the native code through
 `app/lib/inference/native_pixels.dart` and remains the fallback.
 
