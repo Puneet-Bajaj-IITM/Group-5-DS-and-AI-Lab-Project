@@ -11,6 +11,7 @@ from rank_bm25 import BM25Okapi
 from ..retrieval import reciprocal_rank_fusion
 from . import BUILD_DIR
 from .documents import read_jsonl
+from .species_cards import SOURCE_ID as SPECIES_CARD_SOURCE
 from .textutil import tokenize
 
 DEFAULT_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -56,12 +57,15 @@ class Filters:
     languages: frozenset | None = None
     source_ids: frozenset | None = None
     exclude_risk_flags: frozenset = frozenset()
+    exclude_only_topics: frozenset = frozenset()  # leave out a chunk that has topics and all of them are in here
 
     def allows(self, chunk):
         return (chunk["audience"] in self.audiences and chunk["status"] in self.statuses
                 and (self.languages is None or chunk["language"] in self.languages)
                 and (self.source_ids is None or chunk["source_id"] in self.source_ids)
-                and not (self.exclude_risk_flags & set(chunk["risk_flags"])))
+                and not (self.exclude_risk_flags & set(chunk["risk_flags"]))
+                and not (self.exclude_only_topics and chunk["topics"]
+                         and set(chunk["topics"]) <= self.exclude_only_topics))
 
 
 @dataclass
@@ -77,6 +81,12 @@ AUTHORITY_PRIOR = {"national_official": 1.10, "international_official": 1.06, "t
                    "journal": 1.0, "academic": 0.98, "community": 0.92, "aggregator_open": 0.9, "aggregator": 0.85}
 SPECIES_BOOST = 1.25
 TOPIC_BOOST = 1.12
+
+
+def card_allowed(chunk, species_ids):
+    """A species card is only a candidate when the question is about that species: without a linked species the
+    short cards would crowd out the guidance documents on general questions."""
+    return chunk["source_id"] != SPECIES_CARD_SOURCE or bool(set(species_ids) & set(chunk["species_ids"]))
 
 
 class HybridIndex:
@@ -117,7 +127,7 @@ class HybridIndex:
     def search(self, query, *, k=6, filters=None, species_ids=(), topics=(), pool=40, rerank=True, mode="hybrid"):
         """mode: hybrid (BM25 + dense fused by RRF), bm25 or dense. Filters always apply before ranking."""
         filters = filters or Filters()
-        allowed = np.array([filters.allows(c) for c in self.chunks])
+        allowed = np.array([filters.allows(c) and card_allowed(c, species_ids) for c in self.chunks])
         if not allowed.any() or not query.strip():
             return []
         tokens = tokenize(query)

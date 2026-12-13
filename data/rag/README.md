@@ -31,6 +31,7 @@ question ──understand──▶ language, English translation, intent, emerge
 
 ```text
 PYTHONPATH=src python scripts/build_rag_index.py [--fetch]   # ingest + embed (about 1–3 min on CPU)
+PYTHONPATH=src python scripts/build_rag_index.py --species-cards [--no-embeddings]   # only the species cards (S42), no fetching
 PYTHONPATH=src python -m pytest tests/test_rag.py           # offline tests, no model or network
 PYTHONPATH=src python scripts/eval_rag.py retrieval         # Recall/MRR/nDCG, ablations, filter-leak probes
 PYTHONPATH=src python scripts/eval_rag.py routing [--llm]   # emergency detection and language

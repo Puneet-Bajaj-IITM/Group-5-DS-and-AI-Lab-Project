@@ -106,6 +106,8 @@ SPECIES_QUESTIONS = [
     "Is the banded krait a danger to farmers?",
     "N. naja habitat in India",
     "Which pythons live in India?",
+    "Is the trinket snake venomous?",
+    "Tell me about Trimeresurus popeiorum.",
 ]
 
 UNDERSTAND_EXTRAS = [
@@ -168,6 +170,7 @@ LINK_EXTRAS = [
     "kraits cobras vipers pythons",
     "naga Naag nag",
     "hook-nosed sea snake and flower pot snake",
+    "trinket snake; the common trinket snake; Coelognathus helena",
     "",
 ]
 

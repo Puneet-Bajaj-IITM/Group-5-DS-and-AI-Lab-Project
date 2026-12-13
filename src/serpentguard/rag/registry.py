@@ -7,7 +7,7 @@ from . import SOURCES_CSV
 
 AUDIENCES = {"public", "clinician", "policy", "legal", "taxonomy", "reference", "observation", "images", "service", "ecology"}
 STATUSES = {"current", "draft", "superseded"}
-INGEST = {"yes", "no", "structured"}
+INGEST = {"yes", "no", "structured", "local"}  # local: generated from a project file, never downloaded
 
 
 @dataclass(frozen=True)
@@ -43,12 +43,12 @@ def load_sources(path=SOURCES_CSV):
             raise ValueError(f"{source.source_id}: unknown status {source.status!r}")
         if source.ingest not in INGEST:
             raise ValueError(f"{source.source_id}: unknown ingest value {source.ingest!r}")
-        if source.fmt not in {"pdf", "html", "api"}:
+        if source.fmt not in {"pdf", "html", "api", "json"}:
             raise ValueError(f"{source.source_id}: unknown format {source.fmt!r}")
         sources.append(source)
     return sources
 
 
-def ingestible(sources, *, structured=False):
-    wanted = {"structured"} if structured else {"yes"}
+def ingestible(sources, *, structured=False, local=False):
+    wanted = {"structured"} if structured else {"yes", "local"} if local else {"yes"}
     return [source for source in sources if source.ingest in wanted]

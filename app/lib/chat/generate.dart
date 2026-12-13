@@ -1,6 +1,7 @@
 /// Prompts for the chat model. Port of the prompt side of src/serpentguard/rag/generate.py.
 library;
 
+import 'chat_mode.dart';
 import 'knowledge.dart';
 import 'py_text.dart';
 import 'query.dart';
@@ -85,12 +86,14 @@ String formatSources(List<Hit> hits) {
 }
 
 /// `history` holds {role, content} maps, oldest first; only the last four turns are sent.
-/// With [open] the system prompt is [openSystemPrompt] instead of [systemPrompt].
+/// With [open] the system prompt is [openSystemPrompt] instead of [systemPrompt], and the [mode] adds its line before
+/// the sources. The checked prompt does not change with the mode.
 List<Map<String, String>> buildMessages(
   QueryInfo info,
   List<Hit> hits, {
   List<Map<String, dynamic>> history = const [],
   bool open = false,
+  ChatMode mode = ChatMode.ask,
 }) {
   final String language;
   if (info.language == 'hinglish') {
@@ -105,6 +108,7 @@ List<Map<String, String>> buildMessages(
     parts.add(!open ? emergencyNote : (_animal.hasMatch(info.english) ? animalEmergencyNote : openEmergencyNote));
   }
   if (open && info.appResult != null) parts.add('APP RESULT:\n${info.appResult}');
+  if (open && mode.promptLine != null) parts.add(mode.promptLine!);
   parts.add(
     'SOURCES (there are ${hits.length}, numbered 1 to ${hits.length}; cite only these numbers):\n'
     '${formatSources(hits)}',
@@ -136,12 +140,13 @@ List<Hit> fitPassages(
   List<Hit> hits, {
   List<Map<String, dynamic>> history = const [],
   bool open = false,
+  ChatMode mode = ChatMode.ask,
   int budget = promptTokenBudget,
   int minPassages = 3,
 }) {
   var kept = hits;
   while (kept.length > minPassages &&
-      estimateTokens(buildMessages(info, kept, history: history, open: open)) > budget) {
+      estimateTokens(buildMessages(info, kept, history: history, open: open, mode: mode)) > budget) {
     kept = kept.sublist(0, kept.length - 1);
   }
   return kept;

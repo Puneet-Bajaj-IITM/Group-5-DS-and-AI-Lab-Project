@@ -229,6 +229,7 @@ void main() {
     final search = map(constants['search']);
     expect(authorityPrior, map(search['authority_prior']));
     expect([speciesBoost, topicBoost], [search['species_boost'], search['topic_boost']]);
+    expect(speciesCardSource, search['species_card_source']);
     final regexes = map(constants['regex_sources']);
     String source(String key) => map(regexes[key])['pattern'] as String;
     expect(query.hinglishSource, source('query.HINGLISH'));

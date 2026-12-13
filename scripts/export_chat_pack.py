@@ -66,6 +66,7 @@ def build_constants():
     return {
         "search": {"pool": 40, "rrf_k": 60, "default_k": 5, "authority_prior": rag_index.AUTHORITY_PRIOR,
                    "species_boost": rag_index.SPECIES_BOOST, "topic_boost": rag_index.TOPIC_BOOST,
+                   "species_card_source": rag_index.SPECIES_CARD_SOURCE,
                    "public_filter": {"audiences": sorted(rag_chat.PUBLIC.audiences),
                                      "statuses": sorted(rag_chat.PUBLIC.statuses)},
                    "boost_order": ["authority", "species", "topic"]},
