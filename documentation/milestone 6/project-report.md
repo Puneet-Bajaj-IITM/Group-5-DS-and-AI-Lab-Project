@@ -122,7 +122,7 @@ The TA listed these KPIs on 30 November 2026. This is where each one stands at t
 | "Unknown" for unseen species and unrelated inputs | Unseen species named harmless: 37 of 451. A non-snake photo, such as a person, gets "No snake found" | 6.4 |
 | Scenery swap | M5 test gap 0.057 (mark 0.084); models unchanged in M6 | 6.1 |
 | Multi-snake lock; no-snake feeds never "Dangerous" | Each boxed snake has its own lock (unit-tested, unmeasured on real clips); both snakes found in 90 of 300 joined validation pairs, every snake in 1 of 55 real photos of touching snakes. No-snake video still shows "Dangerous" on 24 of 32 runs | 6.5, 6.7 |
-| Latency | Photo 2.5 s, live verdict 655 ms on a Galaxy S23 FE (M5). The Dart preprocessing (63% of photo time) is open | 6.10 |
+| Latency | Photo 2.5 s, live verdict 655 ms on a Galaxy S23 FE (M5). The Dart preprocessing (63% of photo time) is open | 6.10 <!-- PENDING: Measure before and after photo times for the native pixel path. --> |
 | Offline rescuer lookup, addresses, two-phone Bluetooth SOS | Offline directory with 12 sourced contacts, including Farrukhabad Forest Department and UP Forest Department referrals; Vikas reports a two-phone nearby alert arrived within 10 s. Local responder coordinates and third-phone relay are not established | 3.8, 6.10 |
 
 ## 2. Data
@@ -334,8 +334,10 @@ it stays until the lock changes (M5 report, section 5.6).
 
 The app is written in Flutter and runs the four ONNX models with `flutter_onnxruntime` on the phone. Every number it
 uses (cuts, thresholds, tau, lock settings) is read from `app/assets/model/pipeline.json`, and the app checks every
-model file's SHA-256 against that file before it runs it (M5 report, section 9). The image steps are written in plain
-Dart, following OpenCV's algorithms, so the tests need no native build (M4 report, section 7.10).
+model file's SHA-256 against that file before it runs it (M5 report, section 9). The photo path's exposure fix,
+resize and crop now run in C through `dart:ffi`, using up to 4 threads. Android's NDK builds the code with CMake.
+The Dart version remains as a fallback and test oracle (M4 report, section 7.10). `app/integration_test/native_exact_test.dart`
+checks that the native output is byte-identical to Dart.
 
 **Parity with the Python reference.** How do we know the phone does what the notebooks do? Golden files. 200 saved
 validation decision rows go through Dart's mirror pass, prior and rules and must match the repository's
@@ -353,6 +355,8 @@ Around the model, the app has these features (M4 report, section 10.1; M5 report
 | Street address | From the phone's geocoder, then Nominatim, cached per about 100 m and added to the SOS message | built (PR #32) |
 | Live camera | Two lanes: a box on every frame, and a verdict lane | built (PR #37, #39, #44) |
 | Community review | Local drafts, cached review and a backend for shared votes with role-weighted consensus | built (PR #19, #24) |
+| Chat (Ask SerpentGuard) | Offline questions with source links, including questions about the last capture | built |
+| Online check | Identify switch, off by default; checks a photo through the Hugging Face Space while the on-device check also runs. Uses the on-device result if the Space does not answer within 10 s | built |
 | Regional names | 7 languages for 9 of the 16 WHO-listed species | partial, not yet checked by native speakers |
 | AniDex | A separate tab that names 154 common animals and 335 breeds with BioCLIP 2 and a general CLIP, zero-shot; it does not feed a snake verdict | built (PR #35); "Unknown" class open (section 7) |
 
@@ -889,18 +893,37 @@ WHO list". `flutter test`: 166 passed, 3 skipped.
 
 | What | Time | Peak memory |
 |---|---:|---:|
-| One 1600 x 2133 photo, full pipeline with the mirror pass | 2,470 ms | 631 MB |
+| One 1600 x 2133 photo, full pipeline with the mirror pass | 2,470 ms | 631 MB | <!-- PENDING: Measure before and after photo times for the native pixel path. -->
 | Live camera, box lane per frame | 50 ms | |
 | Live camera, verdict lane per frame | 655 ms | |
 
-Where does the photo time go? About 63% of it is Dart pixel work (exposure fix and crop), not the models. The model
+Where did the M5 photo time go? About 63% was Dart pixel work (exposure fix and crop), not the models. The model
 files are 65.1 MB against the M1 budget of 25 to 30 MB; with all four in fp16 they would be 36.9 MB (M5 report,
 section 9). int8 broke both the classifier and the snake check, so we do not use it.
 
-**Dart preprocessing: not changed in M6.** The photo path still does its exposure fix and crop in Dart, so the M5
-times above (photo 2.5 s, live verdict 655 ms on the S23 FE) still stand. The live camera already runs its models in
-native ONNX Runtime lanes (Manas, 28 November); moving the photo path's pixel work to native code is the main latency
-item left.
+**Native photo preprocessing (Manas).** Exposure fix, resize and crop now run in C through `dart:ffi`, on up to 4
+threads, built by the Android NDK with CMake. Dart remains the fallback and the test oracle; the native output is
+byte-identical (`app/integration_test/native_exact_test.dart`). Before and after photo times are being measured with
+`app/tool/m6/run_phone_benchmarks.ps1`.
+<!-- PENDING: Measure before and after photo times for the native pixel path. -->
+The M5 times were photo 2.5 s and live verdict 655 ms on the S23 FE.
+
+**Offline chat (Manas).** BM25 keyword search uses a bundled 2.17 MB knowledge pack with 1,098 passages from
+guidelines and species pages. Its Dart port is checked against Python outputs by `app/test/chat_golden_test.dart`.
+Gemma 4 E2B is an optional one-time download of 2,588,147,712 bytes, about 2.6 GB; it adds 0 MB until downloaded.
+The arm64 release app is 138 MB, up from 113 MB before chat. Unused plugin libraries are excluded; otherwise it would be 248.7 MB.
+The following early GPU measurements were made on a Samsung Galaxy S23 FE on 13 December 2026. The phone was charging
+at about 11% battery and was warm, so they will be measured again on a full battery. The timing tool is
+`app/tool/chat/phone_chat_timing.py`.
+
+| What | First words on screen | Complete answer |
+|---|---:|---:|
+| Model load and GPU warm-up when the chat opens | | 10.8 s |
+| First question after opening the chat (572 characters) | 10.1 s | 33.9 s |
+| Same, before the warm-up was added | 32.7 s | 47.5 s |
+| Follow-up question, model already loaded (311 characters) | 5.1 s | 13.9 s |
+
+On 13 December 2026, `flutter test` had 254 passed and 3 skipped, and `flutter analyze` was clean.
 
 **Full-screen 9:16 live camera (Jayesh, PR #49).** The preview now takes the camera's ratio in the phone's own
 orientation (9:16 when held upright, the sensor ratio in landscape) and fills the screen with `BoxFit.cover`. The snake
@@ -977,7 +1000,7 @@ Four M6 findings tell the next team where not to look:
 | Item | Owner | Status |
 |---|---|---|
 | "Unknown" class in AniDex | Jayesh Bansal | Done (PR #49), see the block below |
-| What replaced the 3.5 GB Gemma model, and the chat's deployed size | Manas Rastogi | Answered: the chat is not in the final app, see the block below |
+| What replaced the 3.5 GB Gemma model, and the chat's deployed size | Manas Rastogi | Answered: see the block below |
 | Live camera demo video | Manas Rastogi, Jayesh Bansal | Open |
 | Regional names for 175 of 184 species; native-speaker check | team | Open |
 | Named individual snake-handler contacts and verified local responder pins for Farrukhabad | Vikas | Open; official forest-office referral and state helpline added, but the checked UP rescuer portal exposes registration rather than a public searchable roster. Phone availability and service coverage have not been confirmed by call; no office pin is published in the source |
@@ -996,9 +1019,14 @@ unknown scan stops there: no breed guess is made and nothing is saved. A unit te
 embedding is rejected even when its softmax score is high (`app/test/anidex_test.dart`). It has not been measured on
 a set of real photos of people and non-animals.
 
-**The chat is not in the final app.** The app on `main` has no chat screen and bundles no language model, so the
-3.5 GB Gemma model is simply gone from the phone (0 MB). The chat work stays on the `feature/chat` branch (last change
-20 November) and is not merged.
+**The chat is in the app, offline.** Gemma 4 E2B is an optional one-time download of about 2.6 GB, not part of the
+APK. It adds 0 MB until downloaded; the download can resume and is checked by SHA-256. The arm64 release app is
+138 MB, compared with 113 MB before chat. Without the model, chat gives quoted extracts from its bundled sources.
+Every photo, video or live-camera result is saved as the last capture, and the chat starts about that snake ("Ask
+about this snake" on a photo result); the user can remove it. Answers stream with numbered links to source passages. The Safety check switch in the history
+drawer is off by default; when on, it checks completed answers for citations, unsafe advice, medicine doses and
+support from the sources, and removes failing sentences or replaces the answer with extracts. Bite questions show
+first aid and an SOS button at once. The red SOS bar stays visible at the top of chat.
 
 ## 8. Limitations and ethics
 
@@ -1018,6 +1046,9 @@ others, and the app's users are in India. So the headline top-1 of 0.714 oversta
 
 **Narrow device testing.** Latency, memory and the on-device golden photos were measured on one phone, a Galaxy S23
 FE, not on a mid-range phone. Battery use and heat are unmeasured (M5 report, section 7.6).
+
+**Chat limits.** The small model can be wrong, and answers are unchecked when Safety check is off. English is the
+tested language, timings are from one phone, and the optional model needs about 2.6 GB of free storage.
 
 **Size.** 65.1 MB of models, plus about 380 MB for AniDex's encoders (`app/assets/anidex/README.md`), against the M1
 budget of 25 to 30 MB for the snake models.
