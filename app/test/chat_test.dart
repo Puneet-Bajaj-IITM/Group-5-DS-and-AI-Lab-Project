@@ -24,6 +24,7 @@ class FakeEngine extends ChatEngine {
 
   final ChatReply? reply;
   int failures;
+  int warmUps = 0;
   final calls = <({String question, Map<String, dynamic>? identification, List<Map<String, dynamic>> history})>[];
 
   @override
@@ -35,6 +36,7 @@ class FakeEngine extends ChatEngine {
     List<Map<String, dynamic>> history = const [],
     Map<String, dynamic>? identification,
     void Function(String status)? onStatus,
+    void Function(String partial)? onPartial,
   }) async {
     calls.add((question: question, identification: identification, history: history));
     onStatus?.call('Searching guidance…');
@@ -51,6 +53,9 @@ class FakeEngine extends ChatEngine {
           ],
         );
   }
+
+  @override
+  Future<void> warmUp() async => warmUps++;
 
   @override
   Future<void> unloadModel() async {}
@@ -159,6 +164,37 @@ void main() {
     expect(engine.calls.last.identification, isNull);
     // The second question still carries the first answer as history.
     expect(engine.calls.last.history, isNotEmpty);
+  });
+
+  testWidgets('Opening the chat warms the model up once, and closing it mid-way is harmless', (tester) async {
+    final engine = FakeEngine(missingModel(empty));
+    await open(tester, engine, await appState());
+    expect(engine.warmUps, 1);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('A finished answer shows bullets, and the [n] in a bullet opens its source', (tester) async {
+    final engine = FakeEngine(
+      missingModel(empty),
+      reply: const ChatReply(
+        answer: 'Precautions:\n\n*   Keep a safe distance [1].\n*   Watch *where* you step [1].',
+        route: 'rag',
+        citations: [
+          {'n': 1, 'source_name': 'Test guideline', 'url': 'https://example.org', 'page': 1},
+        ],
+      ),
+    );
+    await open(tester, engine, await appState());
+    await ask(tester, 'What should I do?');
+    expect(find.text('\u2022'), findsNWidgets(2));
+    expect(find.textContaining('Keep a safe distance', findRichText: true), findsOneWidget);
+    expect(find.textContaining('*where*', findRichText: true), findsNothing); // the marks are not shown
+    expect(find.text('[1]'), findsNWidgets(2));
+    await tester.tap(find.text('[1]').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Open original source'), findsOneWidget);
   });
 
   testWidgets('Without a capture there is no header and no snake is sent', (tester) async {

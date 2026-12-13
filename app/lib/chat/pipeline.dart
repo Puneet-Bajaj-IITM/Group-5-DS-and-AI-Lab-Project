@@ -67,6 +67,8 @@ final _referring = pyRegExp(
   ignoreCase: true,
 );
 
+final _citationMark = pyRegExp(citationSource);
+
 class ChatPipeline {
   ChatPipeline(this.pack, this.linker, this.llm, {List<Map<String, dynamic>>? cards, this.k = 5, this.filters = const Filters()})
     : cards = cards ?? pack.cards;
@@ -89,12 +91,18 @@ class ChatPipeline {
 
   /// [identification] is the last captured snake as {species_id, confidence, is_demo} (or null).
   /// With [fastEmergency] a bite never waits for generation: the cards are the answer, as in the phone API.
+  ///
+  /// With [check] (the default) the whole answer is generated, then checked against the sources and repaired or
+  /// replaced. Without it the answer is streamed: [onPartial] gets the text so far each time it grows, and the
+  /// text is kept as the model wrote it (see [_streamUnchecked]).
   Future<ChatResponse> answer(
     String question, {
     List<Map<String, dynamic>> history = const [],
     Map<String, dynamic>? identification,
     bool fastEmergency = false,
     ChatStageCallback? onStage,
+    bool check = true,
+    void Function(String partial)? onPartial,
   }) async {
     final timings = <String, int>{};
     final start = Stopwatch()..start();
@@ -138,6 +146,10 @@ class ChatPipeline {
 
     onStage?.call(ChatStage.writing);
     t = start.elapsedMilliseconds;
+    if (!check) {
+      await _streamUnchecked(response, info, hits, history, start, timings, t, onPartial);
+      return response;
+    }
     var answer = '';
     try {
       if (hits.isNotEmpty) answer = await llm.chat(buildMessages(info, hits, history: history));
@@ -173,22 +185,79 @@ class ChatPipeline {
       cited = [for (var n = 1; n <= (hits.length < 2 ? hits.length : 2); n++) n];
     }
     response.answer = answer;
-    response.citations = [
-      for (final n in cited)
-        if (n >= 1 && n <= hits.length)
-          {
-            'n': n,
-            'chunk_id': hits[n - 1].chunk.chunkId,
-            'source_name': hits[n - 1].chunk.sourceName,
-            'url': hits[n - 1].chunk.sourceUrl,
-            'page': hits[n - 1].chunk.pageStart,
-            'section': pyTail(hits[n - 1].chunk.sectionPath, 2).join(' > '),
-            'published': hits[n - 1].chunk.published,
-          },
-    ];
+    response.citations = _citationsFor(cited, hits);
     timings['total'] = start.elapsedMilliseconds;
     response.timingsMs = timings;
     return response;
+  }
+
+  static List<Map<String, dynamic>> _citationsFor(List<int> cited, List<Hit> hits) => [
+    for (final n in cited)
+      if (n >= 1 && n <= hits.length)
+        {
+          'n': n,
+          'chunk_id': hits[n - 1].chunk.chunkId,
+          'source_name': hits[n - 1].chunk.sourceName,
+          'url': hits[n - 1].chunk.sourceUrl,
+          'page': hits[n - 1].chunk.pageStart,
+          'section': pyTail(hits[n - 1].chunk.sectionPath, 2).join(' > '),
+          'published': hits[n - 1].chunk.published,
+        },
+  ];
+
+  /// Generation without the safety check: the model's text goes to [onPartial] as it is written and is kept as it
+  /// is. Sources are the `[n]` markers the model wrote that point at a retrieved passage. If the model is missing
+  /// or fails before it writes anything, the extractive answer is used, as in checked mode. If it fails part-way,
+  /// what was written stays and the guardrail record says it is incomplete.
+  Future<void> _streamUnchecked(
+    ChatResponse response,
+    QueryInfo info,
+    List<Hit> hits,
+    List<Map<String, dynamic>> history,
+    Stopwatch start,
+    Map<String, int> timings,
+    int generateStart,
+    void Function(String partial)? onPartial,
+  ) async {
+    var answer = '';
+    var failed = false;
+    String? failure;
+    if (hits.isNotEmpty) {
+      try {
+        await for (final text in llm.chatStream(buildMessages(info, hits, history: history))) {
+          answer = text;
+          if (text.isNotEmpty) {
+            timings.putIfAbsent('first_text', () => start.elapsedMilliseconds);
+            onPartial?.call(text);
+          }
+        }
+      } on ChatLlmException catch (error) {
+        failed = true;
+        failure = error.toString();
+      }
+    }
+    timings['generate'] = start.elapsedMilliseconds - generateStart;
+    List<int> cited;
+    if (answer.isEmpty) {
+      answer = fallbackAnswer(hits);
+      response.fallbackUsed = true;
+      response.guardrail = {
+        'checked': false,
+        if (failed) 'error': failure,
+      };
+      cited = [for (var n = 1; n <= (hits.length < 2 ? hits.length : 2); n++) n];
+    } else {
+      response.guardrail = {'checked': false, if (failed) 'incomplete': true};
+      cited = [];
+      for (final match in _citationMark.allMatches(answer)) {
+        final n = pyParseDigits(match.group(1)!);
+        if (n >= 1 && n <= hits.length && !cited.contains(n)) cited.add(n);
+      }
+    }
+    response.answer = answer;
+    response.citations = _citationsFor(cited, hits);
+    timings['total'] = start.elapsedMilliseconds;
+    response.timingsMs = timings;
   }
 
   /// Resolve references before retrieval, preserving explicit names and intent.
