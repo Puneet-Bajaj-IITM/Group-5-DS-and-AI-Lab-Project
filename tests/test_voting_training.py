@@ -3,12 +3,14 @@ import json
 import tempfile
 import unittest
 from io import BytesIO
+from unittest import mock
 from pathlib import Path
 from uuid import uuid4
 from zipfile import ZipFile
 
 from PIL import Image
 
+from serpentguard import voting_api
 from serpentguard.voting_api import RequestError, export_training, make_app, provision_user
 
 
@@ -128,3 +130,29 @@ class TrainingExportTests(unittest.TestCase):
         self.assertEqual(export_training(self.db, fresh, self.curator["token"]), 1)
         with ZipFile(fresh) as archive:
             self.assertEqual(json.loads(archive.read("manifest.jsonl"))["consensus"]["label"], "Ptyas")
+
+    def test_concurrent_sighting_retry_is_idempotent(self):
+        sighting_id, _ = self.submit(True, upload=False)
+        data = {
+            "id": sighting_id, "trigger": "unknown", "source": "photo",
+            "snake_found": True, "captured_at": "2026-11-16T08:30:00Z", "training_consent": True,
+            "evidence": [{"sha256": hashlib.sha256(self.jpeg).hexdigest()}],
+        }
+        create = voting_api.create_sighting
+
+        def racing(db, user, body):
+            # The retry's existence check misses the row another request inserts first.
+            execute, hidden = db.execute, []
+
+            def first_check_misses(statement, *args, **kwargs):
+                if not hidden and "sightings.reporter_id" in str(statement):
+                    hidden.append(True)
+                    statement = statement.where(voting_api.SIGHTINGS.c.id == "")
+                return execute(statement, *args, **kwargs)
+
+            with mock.patch.object(db, "execute", first_check_misses):
+                return create(db, user, body)
+
+        with mock.patch.object(voting_api, "create_sighting", racing):
+            self.request("POST", "/sightings", self.reporter, 200, data=data)
+            self.request("POST", "/sightings", self.reporter, 409, data={**data, "training_consent": False})

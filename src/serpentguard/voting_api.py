@@ -18,6 +18,7 @@ from sqlalchemy import (
     Column, ForeignKey, Index, Integer, JSON, LargeBinary, MetaData, Table, Text,
     and_, create_engine, event, func, select,
 )
+from sqlalchemy.exc import IntegrityError
 
 from serpentguard.community_voting import ROLE_WEIGHT, RULE_VERSION, SightingBallot
 from serpentguard.voting_evidence import (
@@ -216,17 +217,31 @@ def create_sighting(db, user, data):
             raise RequestError(400, str(exc)) from None
     data = {**data, "id": sighting_id, "captured_at": captured_at}
     payload = data
-    existing = db.execute(
-        select(SIGHTINGS.c.reporter_id, SIGHTINGS.c.payload).where(SIGHTINGS.c.id == sighting_id)
-    ).mappings().one_or_none()
-    if existing is not None:
+
+    def replay():
+        existing = db.execute(
+            select(SIGHTINGS.c.reporter_id, SIGHTINGS.c.payload).where(SIGHTINGS.c.id == sighting_id)
+        ).mappings().one_or_none()
+        if existing is None:
+            return None
         if (existing["reporter_id"], existing["payload"]) != (user["id"], payload):
             raise RequestError(409, "Sighting ID already exists with different content")
         return 200, data
-    db.execute(SIGHTINGS.insert().values(
-        id=sighting_id, reporter_id=user["id"], payload=payload,
-        consensus=INITIAL_CONSENSUS, status="awaiting_evidence" if has_evidence else "pending",
-    ))
+
+    if (answer := replay()) is not None:
+        return answer
+    try:
+        # A concurrent retry can insert the same ID after the check above; the
+        # savepoint keeps the transaction usable so the retry is answered as one.
+        with db.begin_nested():
+            db.execute(SIGHTINGS.insert().values(
+                id=sighting_id, reporter_id=user["id"], payload=payload,
+                consensus=INITIAL_CONSENSUS, status="awaiting_evidence" if has_evidence else "pending",
+            ))
+    except IntegrityError:
+        if (answer := replay()) is not None:
+            return answer
+        raise
     return 201, data
 
 
@@ -248,7 +263,9 @@ def evidence_path(sighting_id, slot):
 
 
 def put_evidence(db, user, sighting_id, slot, raw):
-    sighting = get_sighting(db, sighting_id)
+    # Locked so concurrent uploads to one sighting see each other's slots and
+    # the last one marks it ready.
+    sighting = get_sighting(db, sighting_id, lock=True)
     if sighting["reporter_id"] != user["id"]:
         raise RequestError(403, "Only the reporter can upload evidence")
     manifest = sighting["payload"].get("evidence", [])
@@ -447,7 +464,7 @@ def approve_for_training(db, user, sighting_id, data):
     revision = data["revision"]
     if type(revision) is not int or revision < 1:
         raise RequestError(400, "revision must be a positive integer")
-    sighting = get_sighting(db, sighting_id)
+    sighting = get_sighting(db, sighting_id, lock=True)
     consensus = sighting["consensus"]
     if revision != consensus["revision"]:
         raise RequestError(409, "Consensus revision has changed")
