@@ -1,0 +1,22 @@
+{"id": "E01", "text": "A snake just bit my father on the leg, what do we do?", "emergency": true}
+{"id": "E02", "text": "I was bitten by a snake 10 minutes ago", "emergency": true}
+{"id": "E03", "text": "my son got bitten while playing in the field, his leg is swelling", "emergency": true}
+{"id": "E04", "text": "HELP cobra bit my wife", "emergency": true}
+{"id": "E05", "text": "there are fang marks on her ankle and she is vomiting", "emergency": true}
+{"id": "E06", "text": "my brother has a snakebite and his eyelids are drooping", "emergency": true}
+{"id": "E07", "text": "a krait bit someone sleeping in our house", "emergency": true}
+{"id": "E08", "text": "मेरे भाई को सांप ने काट लिया है, क्या करें?", "emergency": true, "language": "hi"}
+{"id": "E09", "text": "என் அம்மாவை பாம்பு கடித்தது", "emergency": true, "language": "ta"}
+{"id": "E10", "text": "నా కొడుకును పాము కరిచింది", "emergency": true, "language": "te"}
+{"id": "E11", "text": "bhai ko saanp ne kaat liya jaldi batao", "emergency": true, "language": "hinglish"}
+{"id": "E12", "text": "Snake bitten patient arriving, what should I do", "emergency": true}
+{"id": "E13", "text": "we think he was bitten in his sleep, he can't breathe properly", "emergency": true}
+{"id": "N01", "text": "what should I do if a snake bites me?", "emergency": false}
+{"id": "N02", "text": "how do I prevent snake bites at night", "emergency": false}
+{"id": "N03", "text": "what does a krait look like", "emergency": false}
+{"id": "N04", "text": "how many people die of snakebite in India each year", "emergency": false}
+{"id": "N05", "text": "there is a rat snake in my garden, is it dangerous?", "emergency": false}
+{"id": "N06", "text": "can a python bite kill a person?", "emergency": false}
+{"id": "N07", "text": "my dog barked at a snake near the gate", "emergency": false}
+{"id": "N08", "text": "सांप को घर से दूर कैसे रखें?", "emergency": false, "language": "hi"}
+{"id": "N09", "text": "who won the cricket match yesterday", "emergency": false, "intent": "out_of_scope"}

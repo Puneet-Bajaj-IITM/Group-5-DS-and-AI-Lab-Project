@@ -13,6 +13,7 @@ import '../ui/brand.dart';
 import '../inference/detections.dart' show Track;
 import '../inference/live_session.dart';
 import '../inference/pipeline.dart';
+import '../models/last_capture.dart';
 import '../models/verdict.dart';
 import '../state/app_state.dart';
 
@@ -243,6 +244,11 @@ class _LiveReviewScreenState extends State<LiveReviewScreen>
           _offsets.add(offset);
           _error = null;
         });
+        // Capturing a view while the live answer shows a snake makes it the snake the chat talks about.
+        final shown = _identification;
+        if (shown != null && shown.snakeFound) {
+          unawaited(context.read<AppState>().rememberCapture(shown, source: CaptureSource.live));
+        }
       }
     } catch (_) {
       if (mounted) {

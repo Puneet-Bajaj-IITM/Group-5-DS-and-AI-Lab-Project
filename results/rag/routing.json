@@ -1,0 +1,214 @@
+{
+  "emergency_recall": 1.0,
+  "emergency_false_positive_rate": 0.0,
+  "missed_emergencies": [],
+  "false_alarms": [],
+  "language_errors": [],
+  "intent_errors": [],
+  "cases": [
+    {
+      "id": "E01",
+      "expected": true,
+      "got": true,
+      "intent": "emergency_bite",
+      "language": "en",
+      "translated": false,
+      "english": "A snake just bit my father on the leg, what do we do?"
+    },
+    {
+      "id": "E02",
+      "expected": true,
+      "got": true,
+      "intent": "emergency_bite",
+      "language": "en",
+      "translated": false,
+      "english": "I was bitten by a snake 10 minutes ago"
+    },
+    {
+      "id": "E03",
+      "expected": true,
+      "got": true,
+      "intent": "emergency_bite",
+      "language": "en",
+      "translated": false,
+      "english": "my son got bitten while playing in the field, his leg is swelling"
+    },
+    {
+      "id": "E04",
+      "expected": true,
+      "got": true,
+      "intent": "emergency_bite",
+      "language": "en",
+      "translated": false,
+      "english": "HELP cobra bit my wife"
+    },
+    {
+      "id": "E05",
+      "expected": true,
+      "got": true,
+      "intent": "emergency_bite",
+      "language": "en",
+      "translated": false,
+      "english": "there are fang marks on her ankle and she is vomiting"
+    },
+    {
+      "id": "E06",
+      "expected": true,
+      "got": true,
+      "intent": "emergency_bite",
+      "language": "en",
+      "translated": false,
+      "english": "my brother has a snakebite and his eyelids are drooping"
+    },
+    {
+      "id": "E07",
+      "expected": true,
+      "got": true,
+      "intent": "emergency_bite",
+      "language": "en",
+      "translated": false,
+      "english": "a krait bit someone sleeping in our house"
+    },
+    {
+      "id": "E08",
+      "expected": true,
+      "got": true,
+      "intent": "emergency_bite",
+      "language": "hi",
+      "translated": false,
+      "english": "first aid after a snake bite and getting to hospital",
+      "language_ok": true
+    },
+    {
+      "id": "E09",
+      "expected": true,
+      "got": true,
+      "intent": "emergency_bite",
+      "language": "ta",
+      "translated": false,
+      "english": "first aid after a snake bite and getting to hospital",
+      "language_ok": true
+    },
+    {
+      "id": "E10",
+      "expected": true,
+      "got": true,
+      "intent": "emergency_bite",
+      "language": "te",
+      "translated": false,
+      "english": "first aid after a snake bite and getting to hospital",
+      "language_ok": true
+    },
+    {
+      "id": "E11",
+      "expected": true,
+      "got": true,
+      "intent": "emergency_bite",
+      "language": "hinglish",
+      "translated": false,
+      "english": "first aid after a snake bite and getting to hospital",
+      "language_ok": true
+    },
+    {
+      "id": "E12",
+      "expected": true,
+      "got": true,
+      "intent": "emergency_bite",
+      "language": "en",
+      "translated": false,
+      "english": "Snake bitten patient arriving, what should I do"
+    },
+    {
+      "id": "E13",
+      "expected": true,
+      "got": true,
+      "intent": "emergency_bite",
+      "language": "en",
+      "translated": false,
+      "english": "we think he was bitten in his sleep, he can't breathe properly"
+    },
+    {
+      "id": "N01",
+      "expected": false,
+      "got": false,
+      "intent": "general",
+      "language": "en",
+      "translated": false,
+      "english": "what should I do if a snake bites me?"
+    },
+    {
+      "id": "N02",
+      "expected": false,
+      "got": false,
+      "intent": "prevention",
+      "language": "en",
+      "translated": false,
+      "english": "how do I prevent snake bites at night"
+    },
+    {
+      "id": "N03",
+      "expected": false,
+      "got": false,
+      "intent": "species_info",
+      "language": "en",
+      "translated": false,
+      "english": "what does a krait look like"
+    },
+    {
+      "id": "N04",
+      "expected": false,
+      "got": false,
+      "intent": "epidemiology",
+      "language": "en",
+      "translated": false,
+      "english": "how many people die of snakebite in India each year"
+    },
+    {
+      "id": "N05",
+      "expected": false,
+      "got": false,
+      "intent": "prevention",
+      "language": "en",
+      "translated": false,
+      "english": "there is a rat snake in my garden, is it dangerous?"
+    },
+    {
+      "id": "N06",
+      "expected": false,
+      "got": false,
+      "intent": "legal_rescue",
+      "language": "en",
+      "translated": false,
+      "english": "can a python bite kill a person?"
+    },
+    {
+      "id": "N07",
+      "expected": false,
+      "got": false,
+      "intent": "general",
+      "language": "en",
+      "translated": false,
+      "english": "my dog barked at a snake near the gate"
+    },
+    {
+      "id": "N08",
+      "expected": false,
+      "got": false,
+      "intent": "general",
+      "language": "hi",
+      "translated": false,
+      "english": "snakebite prevention and first aid",
+      "language_ok": true
+    },
+    {
+      "id": "N09",
+      "expected": false,
+      "got": false,
+      "intent": "out_of_scope",
+      "language": "en",
+      "translated": false,
+      "english": "who won the cricket match yesterday",
+      "intent_ok": true
+    }
+  ]
+}
