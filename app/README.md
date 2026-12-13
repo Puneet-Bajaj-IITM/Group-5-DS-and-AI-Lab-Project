@@ -32,9 +32,32 @@ Building needs Android SDK platform 37 (`platforms;android-37.0`). `permission_h
 
 Testing Bluetooth alerts needs **two real Android phones**, because emulators can't advertise to each other. On a single phone, use **Alerts → Simulate an alert from another phone**.
 
+## Chat
+
+The chat runs on the phone, with no server and no network. It answers from a knowledge pack bundled with the app (`assets/chat/knowledge.json`, built by `scripts/export_chat_pack.py` from the sources in `data/rag/`) and a Gemma 4 E2B model that runs on the device through `flutter_gemma`. The retrieval and safety rules in `lib/chat/` are a line-by-line port of the Python reference in `src/serpentguard/rag`; `test/chat_golden_test.dart` checks them against `test/fixtures/chat_golden.json`, which the Python code produced.
+
+By default the chat is about the last snake you captured (a photo, a video check or a live capture). A card at the top says which one, with "Don't use" to drop it. Recognized bite emergencies return pinned first-aid cards at once, without the model.
+
+The model file (`gemma-4-E2B-it.litertlm`, 2,588,147,712 bytes, 2.6 GB) is not in the APK. Until it is installed, answers are cited extracts from the sources and the screen says "Offline quick answers (model not installed)". The app looks for the file in these places, in order: the app's documents folder, `Android/data/in.serpentguard.serpentguard/files/models/`, and the app's private `models` folder. A file counts only when its size is exact. There are two ways to install it:
+
+- In the app: open Chat and tap "Download the chat model (2.6 GB, Wi-Fi)". The download shows progress, can be cancelled, resumes where it stopped, and is checked against its SHA-256 (`181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c`) when it finishes. Keep the app open while it downloads.
+- With a cable: download the file from [litert-community/gemma-4-E2B-it-litert-lm](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) (the plain file, not the `-gpu` one), then push it. The folder exists after the app has run once.
+
+```powershell
+adb push gemma-4-E2B-it.litertlm /sdcard/Android/data/in.serpentguard.serpentguard/files/models/gemma-4-E2B-it.litertlm
+```
+
+The model uses the GPU when the phone supports it and falls back to the CPU on any error; the choice is remembered. When installed, the model is loaded and warmed up when chat opens, and freed when chat closes. History is saved on the device. Replies include source links.
+
+Answers stream to the screen as Gemma writes them, and they are not checked. Sources are the `[n]` markers in the text that point at a passage the search found. If the model is missing or fails before it writes anything, the chat shows quoted source extracts instead. The "Safety check" switch in the chat history drawer (off by default, saved on the phone) brings back the checked mode: the whole answer is written first, checked against the sources and repaired or replaced, and then shown. Existing saved questions migrate automatically and can be sent with Retry.
+
+The two modes use two prompts. With the check on, the model gets the strict prompt (answer only from the sources, at most six short sentences) and five passages. With the check off it gets an open prompt: sources first, cited like [1], plus short general knowledge marked "(general knowledge)", up to about ten sentences and a follow-up suggestion, and up to eight passages (fewer if the prompt would pass about 3,000 tokens). The safety rules are the same in both.
+
 ## The model
 
 The path from photo to verdict is a Dart port of the model bundle's `reference_pipeline.py` (`lib/inference/`). The full write-up is [section 7.10 of the Milestone 4 report](../documentation/milestone%204/project-report.md#710-the-model-in-the-app).
+
+On Android, photo pixel work runs in C (`android/app/src/main/cpp/sg_pixels.c`) through `lib/inference/native_pixels.dart`. The Dart implementation remains the fallback.
 
 1. Copy `classifier.onnx`, `detector.onnx` and `segmenter.onnx` (fp32) from the bundle's `models/` into `assets/models/`, and check them against its `SHA256SUMS`. They are git-ignored (54 MB). `assets/model/pipeline.json` and `tables.json` are committed.
 2. `flutter test` runs the 200 golden decisions (`test/golden_decisions_test.dart`). With `SG_CV_FIXTURES` set, it also runs the pixel checks against cv2 (`test/image_ops_test.dart`; make the fixtures with `tool/make_cv_fixtures.py` and opencv-python-headless 5.0.0.93).

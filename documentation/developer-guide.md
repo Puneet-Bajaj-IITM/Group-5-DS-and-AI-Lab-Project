@@ -87,6 +87,50 @@ so a fresh clone only needs the ONNX files copied in.
 
 Without the ONNX files the app still builds and runs, but every result is marked as a demo.
 
+### Chat model and knowledge pack
+
+Gemma 4 E2B (`gemma-4-E2B-it.litertlm`) is not in git or the APK. It is 2,588,147,712 bytes, about 2.6 GB, with
+SHA-256 `181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c`. Download it from the chat screen,
+or copy an existing file to a connected phone:
+
+```bash
+adb push gemma-4-E2B-it.litertlm /sdcard/Android/data/in.serpentguard.serpentguard/files/models/gemma-4-E2B-it.litertlm
+```
+
+The download URL is set in `app/lib/chat/model_manager.dart`. The in-app download can resume and is checked by
+SHA-256. Without the model, chat returns quoted source extracts. `flutter_gemma` 0.13.6 runs the model using
+LiteRT-LM, on the GPU with a remembered CPU fallback. The model loads and warms up when chat opens. Unused plugin
+libraries are excluded through `packaging.jniLibs.excludes` in `app/android/app/build.gradle.kts`.
+
+- Safety check is saved in SharedPreferences as `chat.safety_check` and is off by default. Off, answers stream without
+  checking; on, the completed answer is checked for citations, unsafe advice, doses and support from sources, then
+  repaired or replaced with extracts before display (`app/lib/chat/chat_engine.dart`, `app/lib/chat/pipeline.dart`).
+- The optional online photo check is saved as `check.online` and is off by default. `app/lib/services/online_check.dart`
+  uploads the photo to the project's Hugging Face Space and has a 10-second timeout; failure uses the on-device result.
+- `app/lib/chat/markdown_lite.dart` parses the small Markdown subset used to render answers, including headings, lists,
+  emphasis, code and source markers. `app/lib/models/last_capture.dart` stores the latest snake result and supplies its
+  identification as chat context; a no-snake result is not a capture.
+- The app no longer calls `src/serpentguard/chat_api.py`; it remains available for laptop use. `scripts/eval_rag.py`
+  evaluates the Python chat pipeline directly.
+
+The app bundles `app/assets/chat/knowledge.json` (2.17 MB, 1,098 passages from guidelines and species pages).
+The Dart search ports the BM25 keyword search in `src/serpentguard/rag/`. To rebuild from a clean clone, install
+`requirements-rag.txt` and Poppler's `pdftotext` on PATH. The build fetches source documents over the network and
+writes the git-ignored `data/rag/build/`; the default embedder also downloads its model if needed. From the repo root:
+
+```bash
+python -m pip install -r requirements-rag.txt
+PYTHONPATH=src python scripts/build_rag_index.py --fetch
+python scripts/export_chat_pack.py
+python scripts/make_chat_goldens.py
+python scripts/export_chat_pack.py --check
+python scripts/make_chat_goldens.py --check
+```
+
+The export and golden scripts read `data/rag/build/chunks.jsonl`, `data/rag/build/index_meta.json` and the reviewed
+files in `data/rag/`. The `--check` commands compare the committed files with fresh output. `requirements-chat.txt`
+contains the Python chat API dependencies; the full index build needs `requirements-rag.txt`.
+
 ### Rebuilding the thresholds
 
 | Step | Script | Input |
@@ -109,6 +153,11 @@ None of these read a test photo. Don't rescore the locked test; it was scored on
 | `app/assets/anidex/` | `python tool/anidex/build_anidex.py`, from `app/` |
 
 ## 4. Building the app
+
+The photo pixel code in `app/android/app/src/main/cpp/sg_pixels.c` is built with CMake and the Android NDK.
+Install both through Android Studio's SDK Manager; the CMake minimum is 3.18 (`app/android/app/src/main/cpp/CMakeLists.txt`). The build uses the NDK version selected by Flutter,
+`ndkVersion = flutter.ndkVersion` in `app/android/app/build.gradle.kts`. Dart calls the native code through
+`app/lib/inference/native_pixels.dart` and remains the fallback.
 
 ```bash
 cd app
@@ -220,6 +269,32 @@ flutter test integration_test/<file>.dart -d <device>            # on a phone or
 ```
 
 The voting backend test is skipped unless `SERPENTGUARD_PYTHON` points at a Python with `requirements-voting.txt`.
+
+Chat tests include `test/chat_golden_test.dart`, which compares the Dart port with the Python outputs in
+`test/fixtures/chat_golden.json`, and the other `test/chat*_test.dart` files. On 13 December 2026, `flutter test`
+had 254 passed and 3 skipped, and `flutter analyze` was clean. `app/tool/chat/phone_chat_timing.py` reads the
+`SG_CHAT_TIMING` log line for each answer and records phone timings. From the repo root, run
+`python app/tool/chat/phone_chat_timing.py --serial <device>` with the app on a connected Android phone; the script
+accepts `--questions`, `--out`, `--label` and `--timeout` as well.
+
+For the native photo checks, from `app/` on a connected Android device:
+
+```bash
+flutter test integration_test/native_exact_test.dart -d <device>
+flutter test integration_test/photo_timing_test.dart -d <device>
+```
+
+The first compares native bytes with Dart on random images and app photos, at 1, 3 and 4 threads. Its header gives
+the extra steps for golden photos. The second records whole-path time and peak memory; its header notes that
+integration tests use a debug test build. To run the before and after benchmark from `app/` in PowerShell:
+
+```powershell
+powershell -File tool/m6/run_phone_benchmarks.ps1 -Device <device>
+```
+
+Use a charged, cool phone with battery saver off. The script downloads and pushes golden photos, runs the timing and
+latency tests, and writes results under `results/m6/latency/`. Add `-NoSpace` to skip the Space or `-Rounds N` to
+change the number of runs. It also pushes the Space preset photos to the phone.
 
 ### Milestone checks without a GPU
 

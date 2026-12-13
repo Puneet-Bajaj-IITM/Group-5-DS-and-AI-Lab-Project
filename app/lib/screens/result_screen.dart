@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../app.dart';
 import '../inference/image_ops.dart' show PixelBox;
+import '../models/last_capture.dart';
 import '../models/records.dart';
 import '../models/species.dart';
 import '../models/verdict.dart';
@@ -14,6 +16,7 @@ import '../ui/brand.dart';
 import '../util/geo.dart';
 import '../widgets/common.dart';
 import 'first_aid_screen.dart';
+import 'chat_screen.dart';
 
 /// Shown with every snake result: on real photos of several snakes the app boxes all of them in only 1 of 55
 /// (results/m6/detector/README.md), so it must not imply it found them all.
@@ -48,7 +51,10 @@ class _ResultScreenState extends State<ResultScreen> {
     super.initState();
     if (_saved) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<AppState>().saveSighting(_id, photoPath: widget.photoPath);
+      final state = context.read<AppState>();
+      state.saveSighting(_id, photoPath: widget.photoPath);
+      // The chat talks about this snake until the next capture.
+      state.rememberCapture(_id, source: CaptureSource.photo, photoPath: widget.photoPath);
     });
   }
 
@@ -95,6 +101,7 @@ class _ResultScreenState extends State<ResultScreen> {
     setState(
       () => _id = (state.classifier as DemoClassifier).forSpecies(picked.id),
     );
+    unawaited(state.rememberCapture(_id, source: CaptureSource.photo, photoPath: widget.photoPath));
   }
 
   @override
@@ -120,6 +127,18 @@ class _ResultScreenState extends State<ResultScreen> {
             if (widget.photoPath != null &&
                 File(widget.photoPath!).existsSync())
               _PhotoWithBox(path: widget.photoPath!, id: _id, saved: sighting?.result),
+            if (_id.online)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Row(children: [
+                  Icon(Icons.cloud_done_rounded, size: 18, color: scheme.primary),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text('Online check (Hugging Face): this photo was uploaded and checked on our server.',
+                        style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                  ),
+                ]),
+              ),
             if (sighting != null) ...[
               const SizedBox(height: 10),
               Row(children: [
@@ -147,6 +166,26 @@ class _ResultScreenState extends State<ResultScreen> {
             if (_id.isDemo) ...[const DemoBadge(), const SizedBox(height: 12)],
             VerdictBanner(verdict: worst.verdict, reason: worst.reason, snakeFound: _id.snakeFound),
             if (_id.others.isNotEmpty) ...[const SizedBox(height: 12), _SnakeList(id: _id)],
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ChatScreen(
+                      capture: LastCapture.from(
+                        _id,
+                        source: CaptureSource.photo,
+                        photoPath: widget.photoPath,
+                        time: sighting?.time,
+                      ),
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.chat_bubble_outline_rounded),
+                label: const Text('Ask about this snake'),
+              ),
+            ),
             const SizedBox(height: 16),
             if (worst.verdict.escalate) ...[
               EmergencyButton(

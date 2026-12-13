@@ -1,0 +1,24 @@
+alias,species,kind
+indian cobra,Naja naja,exact
+spectacled cobra,Naja naja,exact
+common cobra,Naja naja,exact
+russells viper,Daboia russelii,exact
+russell viper,Daboia russelii,exact
+chain viper,Daboia russelii,exact
+saw scaled viper,Echis carinatus,exact
+sawscaled viper,Echis carinatus,exact
+carpet viper,Echis carinatus,exact
+common krait,Bungarus caeruleus,exact
+indian krait,Bungarus caeruleus,exact
+blue krait,Bungarus caeruleus,exact
+king cobra,Ophiophagus hannah,exact
+oriental rat snake,Ptyas mucosa,exact
+indian rat snake,Ptyas mucosa,exact
+rat snake,Ptyas mucosa,exact
+dhaman,Ptyas mucosa,exact
+hump nosed pit viper,Hypnale hypnale,exact
+hook nosed sea snake,Hydrophis schistosus,exact
+brahminy blind snake,Indotyphlops braminus,exact
+flowerpot snake,Indotyphlops braminus,exact
+big four,Naja naja;Daboia russelii;Echis carinatus;Bungarus caeruleus,group
+big 4,Naja naja;Daboia russelii;Echis carinatus;Bungarus caeruleus,group

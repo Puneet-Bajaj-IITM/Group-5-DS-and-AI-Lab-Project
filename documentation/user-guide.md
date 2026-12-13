@@ -20,11 +20,15 @@ The bottom navigation bar has **six tabs**. A red **SOS** button stays visible o
 | **Community** | Capture and submit 1–3 views of an unclear snake for community review. |
 | **AniDex** | Scan everyday animals (pets, farm animals, birds, wildlife, bugs) to build your personal animal collection. |
 
+Open **Ask SerpentGuard** from the chat button on the **Identify** screen to ask questions offline.
+
 ---
 
 ## 2. Identifying a Snake (`Identify` tab)
 
-All snake detection and species identification runs **directly on your phone** — no internet connection is needed.
+Snake detection and species identification work offline, directly on your phone.
+
+The optional **Check online (uploads the photo to Hugging Face)** switch is off by default. When on, it uploads the photo to the project's Hugging Face Space for a check. If there is no internet connection or the online check fails, the app shows the on-device result.
 
 ### Step-by-step: How to scan a snake
 1. Open the **Identify** tab.
@@ -111,3 +115,32 @@ If someone has been bitten:
 
 > [!WARNING]
 > **AniDex is for learning and fun only — it is NOT a snake safety check.** Even if AniDex recognises a snake, always use the **Identify** tab for SerpentGuard's venom and safety check, and stay at least 2 metres away.
+
+---
+
+## 6. Ask SerpentGuard (Chat)
+
+**Ask SerpentGuard** answers questions about snakes offline using sources saved in the app. Open it with the chat
+button on the **Identify** screen. On a photo result, tap **Ask about this snake**. After a video or live-camera
+check, open the chat and it starts with that snake (your last capture). You can remove the capture from the
+conversation.
+
+1. **First time:** For answers written by the model, tap **Download the chat model (2.6 GB, Wi-Fi)**. It needs about
+   **2.6 GB** of free storage. The download can resume if interrupted and is checked when complete. Without it, chat
+   still answers with quoted extracts from its sources.
+2. **Ask a question:** Type your question and send it. The answer normally appears as it is written. Tap a numbered
+   source link, such as **[1]**, to open the source passage.
+3. **After a bite:** A bite question shows first-aid cards and **Open SOS** at once. The red **Possible snakebite?**
+   bar at the top of chat also opens SOS. Go to hospital after any bite.
+4. **Check answers:** Open the chat history drawer and turn on **Safety check** to check answers before they appear.
+   It is off by default. With it on, the answer appears when complete, and unsafe or unsupported text may be removed
+   or replaced with source extracts.
+5. **History:** Open the history drawer to return to a conversation or delete it. Conversations are saved on your
+   phone only.
+
+| Answer being written | Finished answer with its source links |
+|---|---|
+| ![Chat answer being written](milestone%206/evidence/manas/chat_streaming.png) | ![A finished answer with its source links](milestone%206/evidence/manas/chat_answer_sources.png) |
+
+The model is small and can be wrong. When **Safety check** is off, answers are not checked. English is the tested
+language, and chat timing has been measured on one phone. Read the sources and follow the emergency steps after a bite.

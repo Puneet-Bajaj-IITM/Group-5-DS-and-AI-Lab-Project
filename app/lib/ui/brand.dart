@@ -165,8 +165,9 @@ class Brand {
         indicatorColor: scheme.primaryContainer,
         height: 70,
         elevation: 0,
+        // Six tabs share the width (64 dp each on a 384 dp phone): the condensed face keeps "Community" on one line.
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (s) => b(12.5, w: s.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w600),
+          (s) => d(13, w: s.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w700, ls: 0),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
