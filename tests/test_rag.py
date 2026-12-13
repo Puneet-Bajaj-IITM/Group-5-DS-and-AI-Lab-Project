@@ -13,6 +13,7 @@ from serpentguard.rag.generate import GeneratorError, ScriptedGenerator, build_m
 from serpentguard.rag.guardrails import check_answer, fallback_answer
 from serpentguard.rag.index import Filters, HashingEmbedder, Hit, HybridIndex
 from serpentguard.rag.query import bad_translation, detect_language, is_emergency, understand
+from serpentguard.rag import species_cards
 from serpentguard.rag.registry import load_sources
 from serpentguard.rag.species import SpeciesLinker
 from serpentguard.rag.tagging import apply_tags
@@ -153,6 +154,56 @@ class IndexTests(unittest.TestCase):
                 file.write("\n" + json.dumps(chunk("new", "new text")))
             with self.assertRaises(ValueError):
                 HybridIndex.load(HashingEmbedder(), folder)
+
+
+class SpeciesCardTests(unittest.TestCase):
+    SOURCE = species_cards.species_source()
+    CARDS = species_cards.build_chunks(SOURCE)
+
+    def test_source_is_registered_as_a_local_public_source(self):
+        self.assertEqual((self.SOURCE.ingest, self.SOURCE.audience, self.SOURCE.name),
+                         ("local", "public", "SerpentGuard species list"))
+        self.assertTrue(self.SOURCE.url.endswith("/app/assets/species.json"))
+
+    def test_one_card_per_species_linked_to_itself(self):
+        self.assertEqual(sorted(sum((c.species_ids for c in self.CARDS), [])), list(range(184)))
+        for card in self.CARDS:
+            self.assertEqual((card.topics, card.audience, card.status, card.language, card.risk_flags),
+                             (["species_id"], "public", "current", "en", []))
+        self.assertEqual(len({c.chunk_id for c in self.CARDS}), 184)
+
+    def test_card_text(self):
+        krait = species_cards.card_text(LINKER.species[29])
+        self.assertIn("Common krait (Bungarus caeruleus), family Elapidae, genus Bungarus.", krait)
+        self.assertIn("South-East Asia: Category 1.", krait)
+        self.assertIn("treats it as dangerous (WHO Category 1)", krait)
+        self.assertNotIn("Even so", krait)
+        blind = species_cards.card_text(LINKER.species[0])
+        self.assertIn("not dangerous", blind)
+        self.assertIn("Local names: not recorded.", blind)
+        self.assertTrue(blind.endswith("keep a safe distance and do not handle it; photo identification can be wrong."))
+        nameless = species_cards.card_text(LINKER.species[25])
+        self.assertTrue(nameless.startswith("Coelognathus radiatus, family Colubridae"))
+        for row in LINKER.species.values():
+            self.assertNotRegex(species_cards.card_text(row).lower(), r"harmless|\bis safe|are safe")
+
+    def test_cards_are_only_candidates_when_their_species_is_linked(self):
+        index = HybridIndex.build([c.to_json() for c in self.CARDS] + CORPUS, HashingEmbedder())
+        self.assertFalse([h for h in index.search("common krait family genus", k=10) if h.chunk["source_id"] == "S42"])
+        hits_ = index.search("common krait family genus", k=10, species_ids=[29])
+        self.assertEqual([h.chunk["species_ids"] for h in hits_ if h.chunk["source_id"] == "S42"], [[29]])
+
+    def test_trinket_snake_links_to_one_species(self):
+        self.assertEqual(LINKER.link("is a trinket snake venomous")[0], [24])
+        self.assertEqual(LINKER.link("the common trinket snake")[0], [24])
+
+    def test_exclude_only_topics_filter(self):
+        only = chunk("a", "antivenom text", topics=["antivenom", "diagnosis_tests"])
+        mixed = chunk("b", "antivenom and first aid", topics=["antivenom", "first_aid"])
+        untagged = chunk("c", "no topics")
+        default, strict = Filters(), Filters(exclude_only_topics=frozenset({"antivenom", "diagnosis_tests"}))
+        self.assertTrue(all(default.allows(c) for c in (only, mixed, untagged)))
+        self.assertEqual([strict.allows(c) for c in (only, mixed, untagged)], [False, True, True])
 
 
 def hits(*texts):

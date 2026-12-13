@@ -11,6 +11,7 @@ from .chunking import chunk_document
 from .documents import Document, write_jsonl
 from .fetch import manifest_path, raw_path
 from .registry import ingestible, load_sources
+from . import species_cards
 from .species import SpeciesLinker
 from .tagging import apply_tags
 
@@ -79,7 +80,18 @@ def build_corpus(out_dir=BUILD_DIR, *, linker=None, sources=None):
     linker = linker or SpeciesLinker()
     report = {"sources": {}, "skipped": {}}
     all_chunks, documents = [], []
-    for source in sources if sources is not None else ingestible(load_sources()):
+    for source in sources if sources is not None else ingestible(load_sources(), local=True):
+        if source.ingest == "local":
+            # Written from a project file, not downloaded: one card per species of the app's list.
+            chunks = species_cards.build_chunks(source, linker.species_path)
+            all_chunks.extend(chunks)
+            documents.append(species_cards.document_row(source, 2 * len(chunks)))
+            report["sources"][source.source_id] = {
+                "title": source.name, "status": source.status, "blocks": 2 * len(chunks), "chunks": len(chunks),
+                "tokens_mean": round(sum(c.n_tokens for c in chunks) / len(chunks), 1),
+                "tokens_max": max(c.n_tokens for c in chunks), "audience": {source.audience: len(chunks)},
+                "with_species": len(chunks), "risk_flags": {}}
+            continue
         manifest_file = manifest_path(source)
         if not manifest_file.exists():
             report["skipped"][source.source_id] = "not downloaded"

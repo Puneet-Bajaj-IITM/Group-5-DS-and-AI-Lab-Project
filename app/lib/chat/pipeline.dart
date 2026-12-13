@@ -8,6 +8,7 @@
 ///       -> guardrails  citations, unsafe advice, doses, grounding; on failure an extractive fallback replaces it
 library;
 
+import 'chat_mode.dart';
 import 'generate.dart';
 import 'guardrails.dart';
 import 'knowledge.dart';
@@ -127,7 +128,9 @@ class ChatPipeline {
   final int openK;
   final Filters filters;
 
-  List<Hit> retrieve(QueryInfo info, {int? limit}) {
+  /// With a [mode] other than Ask, its topics are boosted too (after the question's own) and, for first aid,
+  /// passages that are only about drugs or hospital treatment are left out.
+  List<Hit> retrieve(QueryInfo info, {int? limit, ChatMode mode = ChatMode.ask}) {
     var query = info.english;
     if (info.speciesIds.isNotEmpty) {
       // make the species explicit for the retriever too
@@ -138,7 +141,19 @@ class ChatPipeline {
       final families = {for (final id in info.speciesIds) '${linker.species[id]?['family'] ?? ''}'};
       query += ' snake venomous ${families.join(' ')}';
     }
-    return pack.search(query, k: limit ?? k, filters: filters, speciesIds: info.speciesIds, topics: info.topics);
+    final topics = [
+      ...info.topics,
+      for (final topic in mode.topics)
+        if (!info.topics.contains(topic)) topic,
+    ];
+    final excluded = mode.excludedOnlyTopics;
+    return pack.search(
+      query,
+      k: limit ?? k,
+      filters: excluded.isEmpty ? filters : filters.excludingOnlyTopics(excluded),
+      speciesIds: info.speciesIds,
+      topics: topics,
+    );
   }
 
   /// [identification] is the last captured snake as {species_id, confidence, is_demo} (or null).
@@ -147,6 +162,9 @@ class ChatPipeline {
   /// With [check] (the default) the whole answer is generated, then checked against the sources and repaired or
   /// replaced. Without it the answer is streamed: [onPartial] gets the text so far each time it grows, and the
   /// text is kept as the model wrote it (see [_streamUnchecked]).
+  ///
+  /// The [mode] steers retrieval and, without the check, adds one line to the prompt (see [ChatMode]). A bite
+  /// question is answered as first aid whatever the mode (Ask already is, so it stays as it was).
   Future<ChatResponse> answer(
     String question, {
     List<Map<String, dynamic>> history = const [],
@@ -155,6 +173,7 @@ class ChatPipeline {
     ChatStageCallback? onStage,
     bool check = true,
     void Function(String partial)? onPartial,
+    ChatMode mode = ChatMode.ask,
   }) async {
     final timings = <String, int>{};
     final start = Stopwatch()..start();
@@ -176,6 +195,8 @@ class ChatPipeline {
       }
     }
     _applyContext(info, history, identification, open: !check);
+    mode = mode.forQuestion(emergency: info.emergency);
+    if (mode != ChatMode.ask) info.notes.add('mode: ${mode.label.toLowerCase()}');
     timings['understand'] = start.elapsedMilliseconds;
     final response = ChatResponse(route: 'rag', query: info);
     if (info.emergency) {
@@ -190,7 +211,7 @@ class ChatPipeline {
 
     onStage?.call(ChatStage.searching);
     var t = start.elapsedMilliseconds;
-    final hits = retrieve(info, limit: check ? k : openK);
+    final hits = retrieve(info, limit: check ? k : openK, mode: mode);
     timings['retrieve'] = start.elapsedMilliseconds - t;
     response.retrieved = [
       for (var n = 1; n <= hits.length; n++)
@@ -206,7 +227,7 @@ class ChatPipeline {
     onStage?.call(ChatStage.writing);
     t = start.elapsedMilliseconds;
     if (!check) {
-      await _streamUnchecked(response, info, hits, history, start, timings, t, onPartial);
+      await _streamUnchecked(response, info, hits, history, start, timings, t, onPartial, mode);
       return response;
     }
     var answer = '';
@@ -280,16 +301,17 @@ class ChatPipeline {
     Map<String, int> timings,
     int generateStart,
     void Function(String partial)? onPartial,
+    ChatMode mode,
   ) async {
     var answer = '';
     var failed = false;
     String? failure;
     // The open prompt and up to [openK] passages, trimmed to fit the model's window.
-    hits = fitPassages(info, hits, history: history, open: true);
+    hits = fitPassages(info, hits, history: history, open: true, mode: mode);
     if (hits.isNotEmpty) {
       response.passagesSent = hits.length;
       try {
-        await for (final text in llm.chatStream(buildMessages(info, hits, history: history, open: true))) {
+        await for (final text in llm.chatStream(buildMessages(info, hits, history: history, open: true, mode: mode))) {
           answer = normaliseCitations(text, sent: hits.length);
           if (text.isNotEmpty) {
             timings.putIfAbsent('first_text', () => start.elapsedMilliseconds);

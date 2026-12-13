@@ -40,6 +40,7 @@ def _variants(common):
 
 class SpeciesLinker:
     def __init__(self, species_path=SPECIES_JSON, aliases_path=ALIASES_CSV):
+        self.species_path = species_path
         self.species = {row["id"]: row for row in json.load(open(species_path, encoding="utf-8"))}
         self.by_name = {row["species"]: row["id"] for row in self.species.values()}
         raw = defaultdict(set)

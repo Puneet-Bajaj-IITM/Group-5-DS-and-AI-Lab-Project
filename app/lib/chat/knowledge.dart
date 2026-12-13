@@ -92,18 +92,33 @@ class Filters {
     this.languages,
     this.sourceIds,
     this.excludeRiskFlags = const {},
+    this.excludeOnlyTopics = const {},
   });
 
   final Set<String> audiences, statuses;
   final Set<String>? languages, sourceIds;
   final Set<String> excludeRiskFlags;
 
+  /// A passage is left out when it has topics and every one of them is in this set (the default leaves out none).
+  final Set<String> excludeOnlyTopics;
+
+  /// These filters, also leaving out passages that are only about [topics].
+  Filters excludingOnlyTopics(Set<String> topics) => Filters(
+    audiences: audiences,
+    statuses: statuses,
+    languages: languages,
+    sourceIds: sourceIds,
+    excludeRiskFlags: excludeRiskFlags,
+    excludeOnlyTopics: {...excludeOnlyTopics, ...topics},
+  );
+
   bool allows(Chunk chunk) =>
       audiences.contains(chunk.audience) &&
       statuses.contains(chunk.status) &&
       (languages == null || languages!.contains(chunk.language)) &&
       (sourceIds == null || sourceIds!.contains(chunk.sourceId)) &&
-      !chunk.riskFlags.any(excludeRiskFlags.contains);
+      !chunk.riskFlags.any(excludeRiskFlags.contains) &&
+      !(excludeOnlyTopics.isNotEmpty && chunk.topics.isNotEmpty && chunk.topics.every(excludeOnlyTopics.contains));
 }
 
 class Hit {
@@ -127,6 +142,10 @@ const authorityPrior = {
 const speciesBoost = 1.25;
 const topicBoost = 1.12;
 
+/// The source of the species cards (one short card per species). A card is only a candidate when the question is
+/// about that species: without one, the short cards would crowd out the guidance documents on general questions.
+const speciesCardSource = 'S42';
+
 extension KnowledgeSearch on KnowledgePack {
   /// `HybridIndex.search(..., mode="bm25")`: BM25 over the allowed chunks, rank-fused with an empty dense list
   /// (so a hit scores 1/(60+rank)), then authority, species and topic boosts, ties broken by chunk id.
@@ -139,7 +158,12 @@ extension KnowledgeSearch on KnowledgePack {
     int pool = 40,
     bool rerank = true,
   }) {
-    final allowed = [for (final chunk in chunks) filters.allows(chunk)];
+    final speciesSet = speciesIds.toSet();
+    final allowed = [
+      for (final chunk in chunks)
+        filters.allows(chunk) &&
+            (chunk.sourceId != speciesCardSource || chunk.speciesIds.any(speciesSet.contains)),
+    ];
     if (!allowed.contains(true) || pyStrip(query).isEmpty) return [];
     final tokens = tokenize(query);
     final raw = tokens.isEmpty ? List<double>.filled(chunks.length, 0.0) : bm25.getScores(tokens);
@@ -154,7 +178,6 @@ extension KnowledgeSearch on KnowledgePack {
       for (final i in order.take(pool))
         if (scores[i] > 0) i,
     ];
-    final speciesSet = speciesIds.toSet();
     final topicSet = topics.toSet();
     final hits = <Hit>[];
     for (var rank = 1; rank <= bm25Order.length; rank++) {

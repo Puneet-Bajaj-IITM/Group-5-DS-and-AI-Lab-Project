@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app.dart';
 import '../chat/chat_engine.dart';
+import '../chat/chat_mode.dart';
 import '../chat/markdown_lite.dart';
 import '../chat/model_manager.dart';
 import '../models/chat.dart';
@@ -213,6 +214,10 @@ class _ChatScreenState extends State<ChatScreen> {
       );
       if (conversation.deleted) return;
       turn.reply = reply;
+      // A bite: the chat switches to First aid, where the next questions stay on what to do now.
+      if (reply.route == 'emergency' && _engine.mode != ChatMode.firstAid) {
+        unawaited(_engine.setMode(ChatMode.firstAid));
+      }
     } catch (_) {
       turn.error = 'The question could not be answered on this phone. Please retry.';
     } finally {
@@ -583,9 +588,26 @@ class _ChatScreenState extends State<ChatScreen> {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final suggestions = [
-      'I saw a snake near my house',
-      'How can I prevent snakes entering my home?',
-      'Tell me about a snake species',
+      ...switch (_engine.mode) {
+        ChatMode.ask => const [
+          'I saw a snake near my house',
+          'How can I prevent snakes entering my home?',
+          'Tell me about a snake species',
+        ],
+        ChatMode.firstAid => const [
+          'Someone was bitten — what now?',
+          'What should I not do after a bite?',
+          'Which signs to watch on the way to hospital?',
+          'What should I tell the hospital?',
+        ],
+        ChatMode.learn => const [
+          'What are the Big Four snakes?',
+          'How do I tell a krait from a wolf snake?',
+          'How do I keep snakes out of my home?',
+          'Is it legal to kill a snake in India?',
+          'What are common snake myths in India?',
+        ],
+      },
       if (_conversation.capture != null) ...[
         'Is this snake dangerous? What should I do?',
         'Where does this snake live?',
@@ -714,6 +736,19 @@ class _ChatScreenState extends State<ChatScreen> {
                     ],
                   ),
                 ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: SegmentedButton<ChatMode>(
+                segments: [
+                  for (final mode in ChatMode.values) ButtonSegment(value: mode, label: Text(mode.label)),
+                ],
+                selected: {_engine.mode},
+                showSelectedIcon: false,
+                expandedInsets: EdgeInsets.zero,
+                style: SegmentedButton.styleFrom(visualDensity: VisualDensity.compact),
+                onSelectionChanged: (selection) => _engine.setMode(selection.first),
               ),
             ),
             _ModelBanner(engine: _engine),

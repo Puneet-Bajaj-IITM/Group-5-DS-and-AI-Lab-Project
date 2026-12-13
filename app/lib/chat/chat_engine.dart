@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/chat.dart';
+import 'chat_mode.dart';
 import 'gemma_llm.dart';
 import 'guardrails.dart';
 import 'knowledge.dart';
@@ -41,6 +42,10 @@ class ChatEngine extends ChangeNotifier {
   /// When on, each answer is written in full, checked against the sources and only then shown. When off (the
   /// default) answers appear as the model writes them. Saved on the phone.
   bool safetyCheck = false;
+  static const modeKey = 'chat.mode';
+
+  /// What the chat is for: any question, first aid, or learning about snakes. Saved on the phone.
+  ChatMode mode = ChatMode.ask;
   Future<void>? _settings;
   bool _disposed = false;
 
@@ -51,8 +56,10 @@ class ChatEngine extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final saved = prefs.getBool(safetyCheckKey) ?? false;
-      if (saved != safetyCheck && !_disposed) {
+      final savedMode = ChatMode.fromKey(prefs.getString(modeKey));
+      if ((saved != safetyCheck || savedMode != mode) && !_disposed) {
         safetyCheck = saved;
+        mode = savedMode;
         notifyListeners();
       }
     } catch (_) {}
@@ -65,6 +72,16 @@ class ChatEngine extends ChangeNotifier {
     if (!_disposed) notifyListeners();
     try {
       await (await SharedPreferences.getInstance()).setBool(safetyCheckKey, on);
+    } catch (_) {}
+  }
+
+  Future<void> setMode(ChatMode next) async {
+    // A value read late must not overwrite this choice.
+    await loadSettings();
+    mode = next;
+    if (!_disposed) notifyListeners();
+    try {
+      await (await SharedPreferences.getInstance()).setString(modeKey, next.key);
     } catch (_) {}
   }
 
@@ -161,6 +178,7 @@ class ChatEngine extends ChangeNotifier {
         identification: identification,
         fastEmergency: true,
         check: safetyCheck,
+        mode: mode,
         onPartial: onPartial,
         onStage: (stage) {
           _stageText = switch (stage) {
@@ -174,6 +192,7 @@ class ChatEngine extends ChangeNotifier {
       debugPrint(
         'SG_CHAT_TIMING ${jsonEncode({
           'checked': safetyCheck,
+          'mode': mode.key,
           'route': response.route,
           'fallback': response.fallbackUsed,
           'llm': pipeline.llm.name,
