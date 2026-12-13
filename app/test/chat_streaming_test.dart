@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:serpentguard/chat/chat_engine.dart';
 import 'package:serpentguard/chat/gemma_llm.dart';
+import 'package:serpentguard/chat/generate.dart';
 import 'package:serpentguard/chat/guardrails.dart';
 import 'package:serpentguard/chat/knowledge.dart';
 import 'package:serpentguard/chat/llm.dart';
@@ -139,6 +140,84 @@ void main() {
       final partials = <String>[];
       await ChatPipeline(pack, linker, ScriptedLlm(replies: [raw])).answer(question, onPartial: partials.add);
       expect(partials, isEmpty);
+    });
+  });
+
+  group('prompts and passages', () {
+    test('the open prompt is used only when the check is off, and the checked messages are the strict ones', () async {
+      final open = ScriptedLlm(replies: [raw]);
+      await ChatPipeline(pack, linker, open).answer(question, check: false);
+      final checked = ScriptedLlm(replies: [raw]);
+      final pipeline = ChatPipeline(pack, linker, checked);
+      final response = await pipeline.answer(question);
+
+      final openSystem = open.calls.single.first['content']!;
+      final strictSystem = checked.calls.single.first['content']!;
+      expect(openSystem, openSystemPrompt.replaceAll('{language}', 'English'));
+      expect(strictSystem, systemPrompt.replaceAll('{language}', 'English'));
+      expect(strictSystem, contains('Answer ONLY from the numbered SOURCES'));
+      expect(openSystem, contains('(general knowledge)'));
+      expect(strictSystem, isNot(contains('general knowledge')));
+      // checked mode sends exactly what buildMessages always built (five passages)
+      final hits = pipeline.retrieve(response.query);
+      expect(hits, hasLength(5));
+      expect(jsonEncode(checked.calls.single), jsonEncode(buildMessages(response.query, hits)));
+      expect(jsonEncode(buildMessages(response.query, hits, open: false)), jsonEncode(buildMessages(response.query, hits)));
+    });
+
+    test('the open prompt keeps the safety rules and the language line', () {
+      for (final needle in ['tourniquet', 'cut or suck', 'catch, handle or kill', 'DRAFT or SUPERSEDED', 'doses', 'nearest hospital', '{language}']) {
+        expect(openSystemPrompt, contains(needle), reason: needle);
+      }
+    });
+
+    test('five passages are retrieved when checking and eight when not', () async {
+      final checked = await ChatPipeline(pack, linker, ScriptedLlm(replies: [raw])).answer(question);
+      expect(checked.retrieved, hasLength(5));
+      expect(checked.passagesSent, 5);
+      final llm = ScriptedLlm(replies: [raw]);
+      final response = await ChatPipeline(pack, linker, llm).answer(question, check: false);
+      expect(response.retrieved, hasLength(8));
+      expect(response.passagesSent, lessThanOrEqualTo(8));
+      expect(response.passagesSent, greaterThan(5));
+      final user = llm.calls.single.last['content']!;
+      expect(user, contains('there are ${response.passagesSent}, numbered 1 to ${response.passagesSent}'));
+      expect(estimateTokens(llm.calls.single), lessThanOrEqualTo(promptTokenBudget));
+    });
+
+    test('the lowest-ranked passages are dropped first, and never below three', () async {
+      final pipeline = ChatPipeline(pack, linker, const NoModelLlm());
+      final info = (await ChatPipeline(pack, linker, ScriptedLlm(replies: [raw])).answer(question, check: false)).query;
+      final hits = pipeline.retrieve(info, limit: 8);
+      expect(hits, hasLength(8));
+      expect(fitPassages(info, hits, open: true), hasLength(lessThanOrEqualTo(8)));
+      final sixFit = estimateTokens(buildMessages(info, hits.take(6).toList(), open: true));
+      final fitted = fitPassages(info, hits, open: true, budget: sixFit);
+      expect(fitted, hasLength(6));
+      expect([for (final h in fitted) h.chunk.chunkId], [for (final h in hits.take(6)) h.chunk.chunkId]);
+      expect(estimateTokens(buildMessages(info, fitted, open: true)), lessThanOrEqualTo(sixFit));
+      expect(fitPassages(info, hits, open: true, budget: 1), hasLength(3));
+      // a long conversation leaves less room for passages
+      final history = [
+        for (var i = 0; i < 4; i++) {'role': i.isEven ? 'user' : 'assistant', 'content': 'x' * 800},
+      ];
+      expect(
+        fitPassages(info, hits, history: history, open: true, budget: sixFit).length,
+        lessThan(fitted.length),
+      );
+    });
+
+    test('citations may point at any passage that was sent, and not beyond', () async {
+      final llm = ScriptedLlm(replies: ['Answer [1] [7] [9].']);
+      final response = await ChatPipeline(pack, linker, llm).answer(question, check: false);
+      expect(response.passagesSent, 8);
+      expect([for (final c in response.citations) c['n']], [1, 7]);
+    });
+
+    test('isRefusal recognises an "I do not know" answer', () {
+      expect(isRefusal(noSourcesFallback), isTrue);
+      expect(isRefusal("I don't have reliable information on that."), isTrue);
+      expect(isRefusal('Keep your distance and call a rescuer [1].'), isFalse);
     });
   });
 

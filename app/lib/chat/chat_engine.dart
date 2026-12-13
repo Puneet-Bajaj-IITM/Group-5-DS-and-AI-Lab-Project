@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/chat.dart';
 import 'gemma_llm.dart';
+import 'guardrails.dart';
 import 'knowledge.dart';
 import 'llm.dart';
 import 'model_manager.dart';
@@ -177,6 +178,8 @@ class ChatEngine extends ChangeNotifier {
           'fallback': response.fallbackUsed,
           'llm': pipeline.llm.name,
           'chars': response.answer.length,
+          'refused': isRefusal(response.answer),
+          'k': response.passagesSent,
           'total': clock.elapsedMilliseconds,
           ...response.timingsMs,
         })}',

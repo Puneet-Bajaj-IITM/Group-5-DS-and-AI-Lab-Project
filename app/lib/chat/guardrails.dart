@@ -56,6 +56,9 @@ const referralSource =
     r"ambulance|rescuer|forest department|emergency)\b";
 
 final _citation = pyRegExp(citationSource);
+
+/// True when [text] says it has no reliable information (an "I don't know" answer).
+bool isRefusal(String text) => pyRegExp(refusalSource, ignoreCase: true).hasMatch(text);
 final _sentenceSplit = pyRegExp(sentenceSplitSource);
 final _negation = pyRegExp(negationSource, ignoreCase: true);
 final _unsafeAdvice = {for (final e in unsafeAdviceSources.entries) e.key: pyRegExp(e.value, ignoreCase: true)};

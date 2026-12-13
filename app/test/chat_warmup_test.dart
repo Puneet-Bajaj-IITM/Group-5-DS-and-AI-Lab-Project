@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:serpentguard/chat/chat_engine.dart';
@@ -21,6 +22,7 @@ class _FakeGemma extends GemmaLlm {
   final release = Completer<void>();
   Future<void> _gate = Future.value();
   bool loadFails = false;
+  String reply = 'Keep a safe distance [1].';
 
   @override
   Future<void> warmUp() {
@@ -44,7 +46,7 @@ class _FakeGemma extends GemmaLlm {
   Stream<String> chatStream(List<Map<String, String>> messages, {double temperature = 0.0, int maxTokens = 512}) async* {
     await _gate;
     events.add('chat');
-    yield 'Keep a safe distance [1].';
+    yield reply;
   }
 }
 
@@ -100,6 +102,30 @@ void main() {
     await engine.prepare();
     await engine.warmUp();
     expect(asked, 1); // the model was looked at, and there was nothing to warm
+  });
+
+  test('the timing line says how many passages were sent and whether the answer was a refusal', () async {
+    Future<Map<String, dynamic>> logged(String reply) async {
+      final lines = <String>[];
+      final old = debugPrint;
+      debugPrint = (message, {wrapWidth}) => lines.add(message ?? '');
+      addTearDown(() => debugPrint = old);
+      final engine = ChatEngine(
+        models: models(),
+        pipelineLoader: (llm) async => ChatPipeline(pack, linker, llm),
+        llmFactory: (path) => _FakeGemma(path)..reply = reply,
+      );
+      await engine.prepare();
+      await engine.answer('how to prevent krait bites at night');
+      final line = lines.singleWhere((l) => l.startsWith('SG_CHAT_TIMING '));
+      return jsonDecode(line.substring('SG_CHAT_TIMING '.length)) as Map<String, dynamic>;
+    }
+
+    final normal = await logged('Keep a safe distance [1].');
+    expect(normal['refused'], isFalse);
+    expect(normal['k'], 8);
+    final refused = await logged("I don't have reliable information on that.");
+    expect(refused['refused'], isTrue);
   });
 
   test('a failed load does not leave "Loading the chat model…" on', () async {
