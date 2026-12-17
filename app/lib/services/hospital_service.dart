@@ -220,13 +220,19 @@ class HospitalService {
     return out;
   }
 
-  /// Nearest first, but hospitals that say they have no emergency department
-  /// or that list only a specialty (eye, dental...) go after the rest.
+  /// Nearest first, prioritizing snakebite/antivenom/toxicology hospitals
+  /// first, followed by general/emergency hospitals, and placing hospitals
+  /// with no emergency department or unrelated specialties (eye, dental...) last.
   static List<Hospital> sortedByDistance(
     List<Hospital> hospitals,
     GeoPoint from,
   ) {
-    int rank(Hospital h) => (h.emergency == false || h.isSpecialtyOnly) ? 1 : 0;
+    int rank(Hospital h) {
+      if (h.isSnakeCare) return 0;
+      if (h.emergency == false || h.isSpecialtyOnly) return 2;
+      return 1;
+    }
+
     final list = [...hospitals];
     list.sort((a, b) {
       final ra = rank(a), rb = rank(b);

@@ -155,4 +155,19 @@ void main() {
       await folder.delete(recursive: true);
     }
   });
+
+  test('sortedByDistance puts snakebite hospitals first, then general, then specialty', () {
+    const me = GeoPoint(12.97, 77.59);
+    const hospitals = [
+      Hospital(name: 'Bright Eye Care', location: GeoPoint(12.971, 77.591)),
+      Hospital(name: 'City General Hospital', location: GeoPoint(12.972, 77.592)),
+      Hospital(name: 'District Snakebite & Antivenom Centre', location: GeoPoint(12.980, 77.600)),
+    ];
+    final sorted = HospitalService.sortedByDistance(hospitals, me);
+    expect(sorted.map((h) => h.name), [
+      'District Snakebite & Antivenom Centre',
+      'City General Hospital',
+      'Bright Eye Care',
+    ]);
+  });
 }
