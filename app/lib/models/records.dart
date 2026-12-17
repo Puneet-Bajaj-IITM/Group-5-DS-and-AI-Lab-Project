@@ -209,6 +209,17 @@ class Hospital {
   /// OSM `healthcare:speciality`, e.g. "ophthalmology", when mapped.
   final String? speciality;
 
+  /// True when the hospital's name or speciality explicitly indicates
+  /// snakebite, antivenom, toxicology, or poison care.
+  bool get isSnakeCare {
+    final text = '${name.toLowerCase()} ${speciality?.toLowerCase() ?? ''}';
+    return _snakeCare.hasMatch(text);
+  }
+
+  static final _snakeCare = RegExp(
+    r'\b(snake|snakebite|antivenom|anti-venom|anti\s+venom|asv|venom|toxicolog\w*|poison\w*)\b',
+  );
+
   /// A specialty-only hospital (eye, dental, maternity...) is a poor first
   /// stop for a snakebite, so it is listed after general ones.
   bool get isSpecialtyOnly {
